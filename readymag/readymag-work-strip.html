@@ -1,0 +1,624 @@
+<!--
+  batty.studio — ROUTE A: the whole work strip (tiles, labels, scroll/grid switch, lightbox) in one Code widget.
+  Paste everything in this file into: Code widget → "Widget Code".
+  Keep "Use iFrame" OFF (the lightbox needs to reach the page body).
+  To add a project: copy one { … } block in PROJECTS and edit it. That's the whole update.
+-->
+<div class="bw-work" data-bw-root></div>
+
+<style>
+  :root {
+    --bw-bg: #d7cde5;            /* lavender page */
+    --bw-ink: #0b0016;           /* near-black purple */
+    --bw-rule: rgba(11, 0, 22, .85);
+    --bw-font: inherit;          /* swap for your Readymag text font name, e.g. "Inter Display" */
+    --bw-script: inherit;        /* optional: your script face for small accents */
+    --bw-ease: cubic-bezier(.2, .7, .15, 1);
+  }
+
+  .bw-work, .bw-work * , .bw-lb, .bw-lb *, .bw-cursor { box-sizing: border-box; }
+  .bw-work {
+    position: relative; width: 100%; height: 100%;
+    font-family: var(--bw-font); color: var(--bw-ink);
+    -webkit-font-smoothing: antialiased; user-select: none;
+  }
+  .bw-track {
+    display: flex; height: calc(100% - var(--bw-switch-h, 0px)); width: 100%;
+    border-bottom: 1px solid var(--bw-rule);
+  }
+  .bw-tile {
+    position: relative; display: flex; flex-direction: column;
+    min-width: 0; color: inherit; text-decoration: none; outline: none;
+    container-type: inline-size;
+  }
+  .bw-media {
+    position: relative; height: var(--bw-media-h, 70vh); overflow: hidden;
+    background: #c9bcdb;
+  }
+  .bw-media img, .bw-media video {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; display: block; pointer-events: none;
+    transform: scale(1.001); transition: transform .9s var(--bw-ease), filter .6s var(--bw-ease);
+  }
+  .bw-tile:hover .bw-media img, .bw-tile:hover .bw-media video,
+  .bw-tile:focus-visible .bw-media img { transform: scale(1.035); }
+
+  /* ---- labels row (matches: "name (meta)" right-aligned, rule above) ---- */
+  .bw-label {
+    height: var(--bw-label-h, 48px); display: flex; align-items: center; justify-content: flex-end;
+    gap: .3em; padding: 0 .8em; border-top: 1px solid var(--bw-rule);
+    font-size: clamp(13px, 1.25vw, 22px); letter-spacing: -.01em; line-height: 1;
+    white-space: nowrap; overflow: hidden;
+  }
+  .bw-t { flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; }
+  .bw-m { font-size: .72em; opacity: .9; flex: 0 0 auto; }
+  .bw-g {
+    flex: 0 0 auto; display: inline-grid; place-items: center;
+    width: 1.15em; height: 1.15em; border-radius: 50%; font-size: .8em;
+    transition: transform .5s var(--bw-ease), background .3s, color .3s;
+  }
+  /* glyph language: filled = leaves the page, outlined = opens over the page */
+  .is-case .bw-g { background: var(--bw-ink); color: var(--bw-bg); }
+  .is-lb   .bw-g { border: 1px solid var(--bw-ink); }
+  .is-case:hover .bw-g { transform: translateX(3px) rotate(-45deg); }
+  .is-lb:hover   .bw-g { transform: rotate(90deg); background: var(--bw-ink); color: var(--bw-bg); }
+  .bw-tile:hover .bw-t { text-decoration: underline; text-underline-offset: .18em; text-decoration-thickness: 1px; }
+
+  /* ---- badge: the one "where this goes" signal. OPTIONS.cursor sets how it reacts ----
+     follow = leaves its corner and trails the pointer · expand = grows in place · split = hidden on desktop, bubble cursor instead */
+  .bw-badge {
+    position: absolute; z-index: 2; top: 4%; right: 4%; display: flex; align-items: center; justify-content: center; gap: .3em;
+    box-sizing: border-box; border-radius: 999px; pointer-events: none; white-space: nowrap;
+    transition: rotate .5s var(--bw-ease), scale .5s var(--bw-ease), background .3s, color .3s, border-color .3s, padding .45s var(--bw-ease), opacity .25s;
+  }
+  .bw-x { display: none; font-size: 15px; }
+  .is-case .bw-badge {           /* the existing black "featured >" disc, now = case study */
+    width: clamp(56px, 26%, 140px); aspect-ratio: 1; padding: 0 .8em; white-space: normal; text-align: center; line-height: 1.05;
+    background: var(--bw-ink); color: #fff; font-size: 15px; font-size: clamp(10px, 4cqw, 19px); rotate: 8deg;
+  }
+  .is-lb .bw-badge {             /* quieter outlined "+" = opens on this page */
+    height: 48px; min-width: 48px; padding: 0; border: 1px solid rgba(255,255,255,.9); color: #fff; font-size: 24px; line-height: 1;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); background: rgba(11,0,22,.18);
+  }
+  /* open state: following (follow), hovered (expand), or keyboard focus (every mode) */
+  .is-case.bw-on .bw-badge, .is-case:focus-visible .bw-badge,
+  html[data-bw-cursor="expand"] .is-case:hover .bw-badge { rotate: 0deg; }
+  .is-case:focus-visible .bw-badge,
+  html[data-bw-cursor="expand"] .is-case:hover .bw-badge { scale: 1.08; background: #a57fe0; color: var(--bw-ink); }
+  .is-lb.bw-on .bw-badge, .is-lb:focus-visible .bw-badge,
+  html[data-bw-cursor="expand"] .is-lb:hover .bw-badge {
+    background: rgba(215,205,229,.94); color: var(--bw-ink); border-color: var(--bw-ink); padding: 0 1em;
+  }
+  .is-lb.bw-on .bw-x, .is-lb:focus-visible .bw-x, html[data-bw-cursor="expand"] .is-lb:hover .bw-x { display: inline; }
+  .bw-on .bw-badge { will-change: translate; }
+  /* split: no badge on desktop until keyboard focus; touch keeps it */
+  @media (hover: hover) and (pointer: fine) {
+    html[data-bw-cursor="split"] .bw-badge { opacity: 0; }
+    html[data-bw-cursor="split"] :focus-visible .bw-badge { opacity: 1; }
+  }
+  .bw-nat:focus-visible { outline: 2px solid var(--bw-ink); outline-offset: -4px; }
+  .bw-nat.is-case .bw-badge { width: 120px; font-size: 15px; }   /* native widgets have no size container: fixed size */
+
+  /* ---- layout: rail (horizontal scroll, peeking next tile) ---- */
+  .bw-work[data-layout="rail"] .bw-track {
+    overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
+  }
+  .bw-work[data-layout="rail"] .bw-track::-webkit-scrollbar { display: none; }
+  .bw-work[data-layout="rail"] .bw-tile { flex: 0 0 var(--bw-tile-w, 33.333%); scroll-snap-align: start; }
+  .bw-work[data-layout="rail"].is-dragging .bw-track { scroll-snap-type: none; cursor: grabbing; }
+
+  /* ---- visitor view switch: its own slim row under the strip, right-aligned (above the logo) ---- */
+  .bw-switch {
+    position: absolute; right: 0; bottom: 0; z-index: 3; height: var(--bw-switch-h, 40px);
+    display: flex; align-items: center; justify-content: flex-end; gap: .2em; padding: 0 .55em;
+    font-size: clamp(12px, .95vw, 16px);
+  }
+  .bw-switch button {
+    font: inherit; color: var(--bw-ink); background: none; border: 0; padding: .35em .25em; cursor: pointer; opacity: .55;
+    text-underline-offset: .2em; text-decoration-thickness: 1px; transition: opacity .2s;
+  }
+  .bw-switch button:hover { opacity: 1; }
+  .bw-switch button[aria-pressed="true"] { opacity: 1; text-decoration: underline; }
+  .bw-switch span { opacity: .4; }
+  /* overlay (e.g. the bat) layered on a tile; plays on hover */
+  .bw-media .bw-ov { position: absolute; z-index: 1; pointer-events: none; display: block; }
+  .bw-media .bw-ov img, .bw-media .bw-ov video {
+    position: static; width: 100%; height: auto; object-fit: contain; transform: none !important; transition: none;
+  }
+  /* "shot": stacked frames, one visible at a time (same as a Readymag Shot) */
+  .bw-media .bw-shot img + img { position: absolute; left: 0; top: 0; }
+  .bw-media .bw-shot img { opacity: 0; }
+  .bw-media .bw-shot img.on { opacity: 1; }
+  @media (max-width: 639px) { .bw-switch { display: none; } }
+
+
+  /* ---- layout: grid (rows of 3) ---- */
+  .bw-work[data-layout="grid"] .bw-track { flex-wrap: wrap; border-bottom: 0; }
+  .bw-work[data-layout="grid"] .bw-label { border-bottom: 1px solid var(--bw-rule); }
+  .bw-work[data-layout="grid"] .bw-tile { flex: 0 0 var(--bw-tile-w, 33.333%); }
+
+  /* ---- rail arrows ---- */
+  .bw-arrow {
+    position: absolute; top: calc(var(--bw-media-h) / 2); z-index: 3; translate: 0 -50%;
+    width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--bw-ink);
+    background: var(--bw-bg); color: var(--bw-ink); font: inherit; font-size: 18px; cursor: pointer;
+    opacity: 0; pointer-events: none; transition: opacity .3s, transform .4s var(--bw-ease);
+  }
+  .bw-work:not([data-layout="rail"]) .bw-arrow { display: none; }
+  .bw-arrow.prev { left: 14px; } .bw-arrow.next { right: 14px; }
+  .bw-work:hover .bw-arrow.on, .bw-arrow.on:focus-visible { opacity: 1; pointer-events: auto; }
+  .bw-arrow:hover { background: var(--bw-ink); color: var(--bw-bg); }
+
+  /* ---- cursor follower (mounted on <body>) ---- */
+  .bw-cursor {
+    position: fixed; left: 0; top: 0; z-index: 2147483000; pointer-events: none;
+    width: 104px; height: 104px; margin: 14px 0 0 14px; border-radius: 50%;   /* offset below-right: never covers the click point */
+    display: grid; place-items: center; text-align: center; line-height: 1.05;
+    font-family: var(--bw-font); font-size: 14px; letter-spacing: -.01em;
+    opacity: 0; transform: scale(.4); transition: opacity .25s, transform .45s var(--bw-ease), background .25s;
+  }
+  .bw-cursor.on { opacity: 1; transform: scale(1); }
+  .bw-cursor[data-kind="case"] { background: var(--bw-ink); color: #fff; }
+  .bw-cursor[data-kind="lb"] { background: rgba(215,205,229,.92); color: var(--bw-ink); border: 1px solid var(--bw-ink); }
+  @media (hover: none), (pointer: coarse) { .bw-cursor { display: none; } }
+
+  /* ---- lightbox (mounted on <body>) ---- */
+  .bw-lb {
+    position: fixed; inset: 0; z-index: 2147483001; display: grid;
+    grid-template-rows: auto 1fr auto; font-family: var(--bw-font); color: var(--bw-ink);
+    background: rgba(215, 205, 229, .94); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    opacity: 0; visibility: hidden; transition: opacity .45s var(--bw-ease), visibility 0s .45s;
+    overscroll-behavior: contain;
+  }
+  .bw-lb.open { opacity: 1; visibility: visible; transition: opacity .45s var(--bw-ease); }
+  .bw-lb-top, .bw-lb-bot {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 1em;
+    padding: 16px 22px; font-size: clamp(15px, 1.4vw, 24px); letter-spacing: -.01em;
+  }
+  .bw-lb-top { border-bottom: 1px solid var(--bw-rule); }
+  .bw-lb-bot { border-top: 1px solid var(--bw-rule); font-size: clamp(12px, 1vw, 16px); }
+  .bw-lb-title small { font-size: .7em; }
+  .bw-lb button {
+    font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0;
+  }
+  .bw-lb-close { text-decoration: underline; text-underline-offset: .18em; text-decoration-thickness: 1px; }
+  .bw-lb-stage { position: relative; display: grid; place-items: center; min-height: 0; padding: 3vh 5vw; touch-action: pan-y; }
+  .bw-lb-fig { margin: 0; width: 100%; height: 100%; min-height: 0; display: grid; place-items: center; }
+  .bw-lb-fig img, .bw-lb-fig video {
+    max-width: 100%; max-height: 100%; object-fit: contain; display: block;
+    clip-path: inset(0 0 0 0 round 22px);
+    animation: bw-in .8s var(--bw-ease) both;
+  }
+  @keyframes bw-in {
+    from { clip-path: inset(12% 8% 12% 8% round 22px); transform: translateY(18px) scale(.98); opacity: 0; }
+    to   { clip-path: inset(0 0 0 0 round 22px); transform: none; opacity: 1; }
+  }
+  .bw-lb-nav {
+    position: absolute; top: 50%; translate: 0 -50%; width: 46px; height: 46px; border-radius: 50%;
+    border: 1px solid var(--bw-ink) !important; display: grid; place-items: center; font-size: 18px !important;
+    background: var(--bw-bg) !important; transition: background .25s, color .25s;
+  }
+  .bw-lb-nav:hover { background: var(--bw-ink) !important; color: var(--bw-bg) !important; }
+  .bw-lb-nav.prev { left: 1.4vw; } .bw-lb-nav.next { right: 1.4vw; }
+  .bw-lb-nav[hidden] { display: none; }
+  .bw-lb-count { font-variant-numeric: tabular-nums; }
+  /* shown instead of the browser's broken-image icon when a URL doesn't load */
+  .bw-missing img, .bw-missing video { display: none; }
+  .bw-miss {
+    position: absolute; inset: 0; display: grid; place-content: center; gap: .4em; padding: 1.2em;
+    text-align: center; background: #c9bcdb; color: var(--bw-ink); font-size: 14px; line-height: 1.3;
+  }
+  .bw-miss b { font-weight: 400; font-size: 1.4em; }
+  .bw-miss code { font-size: 11px; opacity: .75; overflow-wrap: anywhere; }
+  .bw-lb-fig.bw-missing { position: relative; min-height: 50vh; }
+  .bw-lb-cap { text-align: right; max-width: 70ch; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bw-work *, .bw-lb *, .bw-cursor { transition: none !important; animation: none !important; }
+  }
+</style>
+
+<script>
+(function boot() {
+  // waits for <body> so it also works when pasted into the project-wide code fields
+  if (!document.body) { document.addEventListener("DOMContentLoaded", boot); return; }
+  /* ------------------------------------------------------------------
+     EDIT HERE. One block per project, in display order.
+     type: "case"     → tile links to a page (href). Filled ● indicator.
+     type: "lightbox" → tile opens an overlay with `images`. Outlined ○ indicator.
+     thumb: image URL (jpg/webp). video: optional looping mp4 shown in the tile.
+     images: what the lightbox shows (can differ from the thumb). Strings or
+             { src, alt, caption }. .mp4/.webm entries play as video.
+  ------------------------------------------------------------------ */
+  var GH_USER = "theybatty";   // your GitHub username
+  var ASSET = "https://cdn.jsdelivr.net/gh/" + GH_USER + "/battystudio@main/assets/";
+
+  /*PROJECTS_START*/
+  var PROJECTS = [
+    { slug: "cubeflow", title: "cubeflow", meta: "coming soon", type: "lightbox",
+      thumb: ASSET + "cubeflow/thumb.jpg",
+      images: [ { src: ASSET + "cubeflow/01.jpg", alt: "cubeflow detail" } ] },
+    { slug: "batty-sound", title: "batty.sound", meta: "subvert.fm", type: "lightbox",
+      thumb: ASSET + "batty-sound/thumb.jpg",
+      images: [ ASSET + "batty-sound/01.jpg", ASSET + "batty-sound/02.jpg" ],
+      // the bat inside the tile (scrolls with it). Delete this line to keep the bat a Readymag widget.
+      overlay: { frames: [ ASSET + "shared/bat-1.png", ASSET + "shared/bat-2.png", ASSET + "shared/bat-3.png", ASSET + "shared/bat-4.png" ],
+                 fps: 12, left: "6%", top: "3%", width: "92%" } },
+    { slug: "plume", title: "plume", meta: "case study", type: "case",
+      href: "/plume", thumb: ASSET + "plume/thumb.jpg" },
+    { slug: "project-04", title: "project 04", meta: "placeholder", type: "lightbox",
+      thumb: ASSET + "project-04/thumb.jpg", images: [ ASSET + "project-04/01.jpg" ] },
+    { slug: "project-05", title: "project 05", meta: "placeholder", type: "lightbox",
+      thumb: ASSET + "project-05/thumb.jpg", images: [ ASSET + "project-05/01.jpg" ] },
+    { slug: "project-06", title: "project 06", meta: "placeholder", type: "lightbox",
+      thumb: ASSET + "project-06/thumb.jpg", images: [ ASSET + "project-06/01.jpg" ] }
+  ];
+  /*PROJECTS_END*/
+
+  var OPTIONS = {
+    layout: "rail",        // "rail" | "grid" (starting view)
+    switcher: true,        // show the "scroll / grid" toggle to visitors
+    switchH: 40,           // px row reserved under the strip for that toggle (make the widget this much taller)
+    visible: 3.3,          // rail: tiles in view (the .3 peek = "there's more →")
+    ratio: 0.965,          // tile width / height when the widget has no height
+    labelH: 48,            // px height of the label row
+    renderStrip: true,     // false = lightbox + cursor only, for native Readymag widgets linked to #lb-slug
+    cursor: "split",       // "follow" (badge becomes the cursor) | "expand" (badge grows in place) | "split" (bubble cursor, badge on touch only)
+    nativeBadges: false,   // true = add badges to linked Readymag widgets (Route B); remove the hand-placed "featured" circle then
+    caseLinks: ["/plume"], // links to these count as "case study" (native widgets and the split-mode cursor)
+    caseLabel: "case study&nbsp;→",
+    lbLabel: "view&nbsp;+"
+  };
+  /*OPTIONS_END*/
+
+  var root = document.querySelector("[data-bw-root]:not([data-bw-ready])");
+  if (!root && OPTIONS.renderStrip) return;
+  if (!root) { root = document.createElement("div"); root.className = "bw-work"; root.setAttribute("data-bw-root", ""); document.body.appendChild(root); }
+  if (window.__bwRoute) { console.warn("[bw-work] route " + window.__bwRoute + " is already running on this page — use one route only, remove the other paste."); return; }
+  window.__bwRoute = OPTIONS.renderStrip ? "A" : "B";
+  console.info("[bw-work] route " + window.__bwRoute + " running, " + PROJECTS.length + " projects");
+  if (OPTIONS.renderStrip && (root.parentElement === document.body || root.parentElement === document.head))
+    console.warn("[bw-work] Route A is in the project-wide code, so it has no box to draw in. Paste it into a Code widget on the page instead.");
+  root.setAttribute("data-bw-ready", "1");
+  if (!OPTIONS.renderStrip) { root.style.height = "0"; root.style.pointerEvents = "none"; }   // Route B: draws nothing, blocks nothing
+  var BY = {}; PROJECTS.forEach(function (p) { BY[p.slug] = p; });
+  var fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var isSafari = /^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent);
+  var MODE = OPTIONS.cursor || "follow";
+  if (MODE === "follow" && reduce) MODE = "expand";            // reduced motion: nothing chases the pointer
+  document.documentElement.setAttribute("data-bw-cursor", MODE);
+  var isVid = function (s) { return /\.(mp4|webm|mov)(\?|$)/i.test(s); };
+  var norm = function (it) { return typeof it === "string" ? { src: it, alt: "" } : it; };
+
+  /* ---------- strip ---------- */
+  var track, prevBtn, nextBtn, dragged = false, autoH = null;
+  if (OPTIONS.renderStrip) {
+    root.setAttribute("data-layout", OPTIONS.layout);
+    track = document.createElement("div"); track.className = "bw-track";
+    PROJECTS.forEach(function (p) {
+      var a = document.createElement("a");
+      var isCase = p.type === "case";
+      a.className = "bw-tile " + (isCase ? "is-case" : "is-lb");
+      a.href = isCase ? p.href : "#lb-" + p.slug;
+      a.setAttribute("data-slug", p.slug);
+      a.setAttribute("aria-label", p.title + (isCase ? " — read the case study" : " — open gallery"));
+      if (isCase && p.newTab) { a.target = "_blank"; a.rel = "noopener"; }
+      var media = '<div class="bw-media">' +
+        (p.video && !reduce
+          ? '<video muted loop playsinline preload="metadata" poster="' + (p.thumb || "") + '" src="' + p.video + '"></video>'
+          : '<img alt="" decoding="async" src="' + p.thumb + '">') +
+        overlayHTML(p.overlay) +
+        badgeHTML(isCase) + "</div>";
+      a.innerHTML = media +
+        '<span class="bw-label"><span class="bw-t">' + p.title + "</span>" +
+        (p.meta ? '<span class="bw-m">(' + p.meta + ")</span>" : "") +
+        '<span class="bw-g" aria-hidden="true">' + (isCase ? "→" : "+") + "</span></span>";
+      a.addEventListener("pointerenter", function () {
+        if (!isCase && p.images && p.images[0]) { var im = new Image(); im.src = norm(p.images[0]).src; }
+      });
+      if (p.overlay) wireOverlay(a, p.overlay);
+      wireFollow(a, a.querySelector(".bw-media"));
+      var m = a.querySelector(".bw-media img, .bw-media video");
+      m.addEventListener("error", function () { missing(a.querySelector(".bw-media"), p.video && !reduce ? p.video : p.thumb, p.title); });
+      track.appendChild(a);
+    });
+    autoH = root.offsetHeight < 80;                          // widget/container gave no height → size from width
+    root.appendChild(track);
+
+    {
+      prevBtn = mkArrow("prev", "←", -1); nextBtn = mkArrow("next", "→", 1);
+      track.addEventListener("scroll", syncArrows, { passive: true });
+      // mouse drag (trackpads/touch scroll natively; vertical wheel is left alone so the page never gets stuck)
+      var sx = 0, sl = 0, down = false;
+      track.addEventListener("pointerdown", function (e) {
+        if (e.pointerType !== "mouse" || e.button !== 0 || root.getAttribute("data-layout") !== "rail") return;
+        down = true; dragged = false; sx = e.clientX; sl = track.scrollLeft;
+      });
+      window.addEventListener("pointermove", function (e) {
+        if (!down) return;
+        var dx = e.clientX - sx;
+        if (!dragged && Math.abs(dx) > 6) { dragged = true; root.classList.add("is-dragging"); }
+        if (dragged) { track.scrollLeft = sl - dx; e.preventDefault(); }
+      });
+      window.addEventListener("pointerup", function () {
+        if (!down) return; down = false;
+        if (dragged) {
+          root.classList.remove("is-dragging");
+          setTimeout(function () { dragged = false; }, 0);
+          snapNearest();
+        }
+      });
+      track.addEventListener("dragstart", function (e) { e.preventDefault(); });
+    }
+
+    // only play loops that are on screen
+    if ("IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (ents) {
+        ents.forEach(function (en) {
+          var v = en.target; if (en.isIntersecting) { var pr = v.play(); if (pr && pr.catch) pr.catch(function(){}); } else v.pause();
+        });
+      }, { threshold: 0.15 });
+      root.querySelectorAll(".bw-media > video").forEach(function (v) { io.observe(v); });
+    }
+
+    if (OPTIONS.switcher) {
+      try { var saved = localStorage.getItem("bw-layout"); if (saved === "rail" || saved === "grid") OPTIONS.layout = saved; } catch (e) {}
+      var sw = document.createElement("div"); sw.className = "bw-switch"; sw.setAttribute("role", "group"); sw.setAttribute("aria-label", "view");
+      sw.innerHTML = '<button type="button" data-l="rail">scroll</button><span>/</span><button type="button" data-l="grid">grid</button>';
+      sw.addEventListener("click", function (e) {
+        var b = e.target.closest("button"); if (!b) return;
+        try { localStorage.setItem("bw-layout", b.getAttribute("data-l")); } catch (er) {}
+        window.bwSetLayout(b.getAttribute("data-l"));
+      });
+      root.appendChild(sw);
+    }
+    var ro = new ResizeObserver(layout); ro.observe(root); layout();
+  }
+  if (fine && MODE === "split") initCursor();
+  if (OPTIONS.nativeBadges) { decorateNative(); watchNative(); }
+
+  function mkArrow(cls, txt, dir) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "bw-arrow " + cls; b.textContent = txt;
+    b.setAttribute("aria-label", dir < 0 ? "previous projects" : "more projects");
+    b.addEventListener("click", function () { track.scrollBy({ left: dir * tileW(), behavior: reduce ? "auto" : "smooth" }); });
+    root.appendChild(b); return b;
+  }
+  function tileW() { var t = track.querySelector(".bw-tile"); return t ? t.getBoundingClientRect().width / scaleX() : 300; }
+  function scaleX() { var r = root.getBoundingClientRect(); return root.offsetWidth ? r.width / root.offsetWidth : 1; }
+  function snapNearest() {
+    var w = tileW(); track.scrollTo({ left: Math.round(track.scrollLeft / w) * w, behavior: "smooth" });
+  }
+  function syncArrows() {
+    if (!prevBtn) return;
+    var max = track.scrollWidth - track.clientWidth - 2;
+    prevBtn.classList.toggle("on", track.scrollLeft > 2);
+    nextBtn.classList.toggle("on", track.scrollLeft < max);
+  }
+  function layout() {
+    var W = root.offsetWidth, H = root.offsetHeight, L = OPTIONS.labelH, n = PROJECTS.length;
+    var mode = OPTIONS.layout;
+    if (W < 640 && mode !== "grid") mode = "rail";          // phones: always swipe
+    root.setAttribute("data-layout", mode);
+    root.querySelectorAll(".bw-switch button").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-l") === mode); });
+    var rows = mode === "grid" ? Math.ceil(n / 3) : 1;
+    var S = OPTIONS.switcher && W >= 640 ? OPTIONS.switchH : 0;
+    root.style.setProperty("--bw-switch-h", S + "px");
+    if (autoH) { H = Math.round(rows * (W / (W < 640 && mode !== "grid" ? 1.2 : 3) / OPTIONS.ratio + L)) + S; root.style.height = H + "px"; }
+    var mediaH = (H - S) / rows - L, tw = "33.333%";
+    if (mode === "rail") tw = (100 / (W < 640 ? 1.2 : OPTIONS.visible)) + "%";
+    root.style.setProperty("--bw-media-h", Math.max(60, mediaH) + "px");
+    root.style.setProperty("--bw-label-h", L + "px");
+    root.style.setProperty("--bw-tile-w", tw);
+    syncArrows();
+  }
+
+  /* overlay: { frames: ["bat-1.png", "bat-2.png", "bat-3.png"], fps: 12,     ← shot route: your own frames, swapped by code (sharpest)
+                 src: "bat.gif", still: "bat-1.png",                            ← single animated file route
+                 webm: "bat.webm", mov: "bat.mov",                              ← video route (alpha)
+                 left: "30%", top: "0%", width: "55%", hover: true }           ← placement, play on hover */
+  function overlayHTML(o) {
+    if (!o) return "";
+    var pos = "left:" + (o.left || "20%") + ";top:" + (o.top || "0%") + ";width:" + (o.width || "60%");
+    if (o.frames) return '<span class="bw-ov bw-shot" aria-hidden="true" style="' + pos + '">' +
+      o.frames.map(function (f, i) { return '<img alt="" src="' + f + '"' + (i ? "" : ' class="on"') + ">"; }).join("") + "</span>";
+    var vsrc = isSafari ? (o.mov || o.webm) : (o.webm || o.mov);
+    var inner = vsrc
+      ? '<video muted playsinline loop preload="auto"' + (o.hover === false ? " autoplay" : "") + ' src="' + vsrc + '"></video>'
+      : '<img alt="" src="' + (o.hover === false || reduce ? o.src : (o.still || o.src)) + '">';
+    return '<span class="bw-ov" aria-hidden="true" style="' + pos + '">' + inner + "</span>";
+  }
+  function wireOverlay(a, o) {
+    if (o.frames) {
+      var fr = a.querySelectorAll(".bw-shot img"), k = 0, tick = 0;
+      var step = function () { fr[k].classList.remove("on"); k = (k + 1) % fr.length; fr[k].classList.add("on"); };
+      var play = function () { if (!tick && !reduce) tick = setInterval(step, 1000 / (o.fps || 12)); };
+      var stop = function () { clearInterval(tick); tick = 0; fr[k].classList.remove("on"); k = 0; fr[0].classList.add("on"); };
+      if (o.hover === false) play(); else { a.addEventListener("pointerenter", play); a.addEventListener("pointerleave", stop); }
+      return;
+    }
+    if (o.hover === false || reduce) return;
+    var v = a.querySelector(".bw-ov video"), im = a.querySelector(".bw-ov img");
+    if (im && o.still) { var pre = new Image(); pre.src = o.src; }
+    a.addEventListener("pointerenter", function () {
+      if (v) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }
+      if (im && o.still) im.src = o.src;                     // swap to the animated file (restarts from frame 1)
+    });
+    a.addEventListener("pointerleave", function () {
+      if (v) { v.pause(); v.currentTime = 0; }
+      if (im && o.still) im.src = o.still;
+    });
+  }
+
+  // a URL that fails to load shows which file is missing, and logs it, instead of a broken-image icon
+  function missing(box, url, title) {
+    if (!box || box.querySelector(".bw-miss")) return;
+    console.warn("[bw-work] couldn't load:", url);
+    box.classList.add("bw-missing");
+    var d = document.createElement("div"); d.className = "bw-miss";
+    var b = document.createElement("b"); b.textContent = title;
+    var t = document.createElement("span"); t.textContent = "image not found";
+    var c = document.createElement("code"); c.textContent = url || "(no URL set)";
+    d.appendChild(b); d.appendChild(t); d.appendChild(c); box.appendChild(d);
+  }
+
+  /* ---------- badge ---------- */
+  function badgeHTML(isCase) {
+    return '<span class="bw-badge" aria-hidden="true">' + (isCase ? OPTIONS.caseLabel : '<span class="bw-x">view</span><span>+</span>') + "</span>";
+  }
+
+  /* follow: the badge leaves its corner and trails the pointer (16px below-right, flips near edges), springs back on leave */
+  function wireFollow(el, box) {
+    var bd = el.querySelector(".bw-badge"); if (!bd || !box) return;
+    var tx = 0, ty = 0, cx = 0, cy = 0, raf = 0, on = false;
+    function loop() {
+      cx += (tx - cx) * .2; cy += (ty - cy) * .2;
+      bd.style.translate = cx.toFixed(1) + "px " + cy.toFixed(1) + "px";
+      if (on || Math.abs(cx) + Math.abs(cy) > .5) raf = requestAnimationFrame(loop); else { bd.style.translate = ""; raf = 0; }
+    }
+    function release() { if (!on) return; on = false; tx = ty = 0; el.classList.remove("bw-on"); if (!raf) raf = requestAnimationFrame(loop); }
+    el.addEventListener("pointermove", function (e) {
+      if (MODE !== "follow" || e.pointerType !== "mouse" || !fine || root.classList.contains("is-dragging")) return release();
+      var r = box.getBoundingClientRect(), s = box.offsetWidth ? r.width / box.offsetWidth : 1;   // undo Readymag's scale
+      var bw = box.offsetWidth, bh = box.offsetHeight, px = (e.clientX - r.left) / s, py = (e.clientY - r.top) / s;
+      if (px < 0 || py < 0 || px > bw || py > bh) return release();                             // e.g. over the label row
+      var w = bd.offsetWidth, h = bd.offsetHeight, x = px + 16, y = py + 16;
+      if (x + w > bw - 8) x = px - 16 - w;
+      if (y + h > bh - 8) y = py - 16 - h;
+      tx = Math.max(8, x) - bd.offsetLeft; ty = Math.max(8, y) - bd.offsetTop;
+      if (!on) { on = true; el.classList.add("bw-on"); }
+      if (!raf) raf = requestAnimationFrame(loop);
+    });
+    el.addEventListener("pointerleave", release);
+  }
+
+  /* Route B: give linked Readymag widgets (#lb-… or a caseLinks page, at least 120px) the same badge */
+  function decorateNative() {
+    document.querySelectorAll("a[href]").forEach(function (a) {
+      if (a.__bw || a.closest(".bw-work")) return;
+      var h = a.getAttribute("href"), kind = null;
+      if (h.indexOf("#lb-") > -1 && BY[h.split("#lb-")[1]]) kind = "lb";
+      else for (var i = 0; i < OPTIONS.caseLinks.length; i++) if (h.indexOf(OPTIONS.caseLinks[i]) > -1) kind = "case";
+      if (!kind) return;
+      var box = [a].concat([].slice.call(a.querySelectorAll("div"))).filter(function (n) { var r = n.getBoundingClientRect(); return r.width >= 120 && r.height >= 120; })[0];
+      if (!box) return;                                                                        // text links stay plain
+      a.__bw = 1; a.classList.add("bw-nat", kind === "case" ? "is-case" : "is-lb");
+      if (getComputedStyle(box).position === "static") box.style.position = "relative";
+      box.insertAdjacentHTML("beforeend", badgeHTML(kind === "case"));
+      wireFollow(a, box);
+      console.info("[bw-work] badge added to link:", h);
+    });
+  }
+  function watchNative() {
+    var t = 0;
+    new MutationObserver(function () { clearTimeout(t); t = setTimeout(decorateNative, 250); }).observe(document.body, { childList: true, subtree: true });
+    setTimeout(decorateNative, 600); setTimeout(decorateNative, 1800);
+    setTimeout(function () {
+      if (!document.querySelector(".bw-nat")) console.warn("[bw-work] no linked widgets found yet. Link a picture/video widget (Website URL) to #lb-" + PROJECTS[0].slug + " or to " + OPTIONS.caseLinks[0] + ".");
+    }, 3000);
+  }
+
+  /* ---------- split mode: a separate bubble cursor for strip tiles + large native links to #lb-… or a case-study page ---------- */
+  function initCursor() {
+    var c = document.querySelector(".bw-cursor");
+    if (c) return;                                            // already running from another instance
+    c = document.createElement("div"); c.className = "bw-cursor"; c.setAttribute("aria-hidden", "true"); document.body.appendChild(c);
+    var x = 0, y = 0, cx = 0, cy = 0, raf = 0;
+    function loop() { cx += (x - cx) * .22; cy += (y - cy) * .22; c.style.translate = cx + "px " + cy + "px"; raf = requestAnimationFrame(loop); }
+    function kindOf(e) {
+      var a = e.target.closest && e.target.closest("a[href]"); if (!a) return null;
+      if (a.classList.contains("bw-tile")) return e.target.closest(".bw-media") && !a.closest(".is-dragging") ? (a.classList.contains("is-case") ? "case" : "lb") : null;
+      var r = e.target.getBoundingClientRect(); if (r.width < 120 || r.height < 120) return null;   // skip text links
+      var h = a.getAttribute("href");
+      if (h.indexOf("#lb-") > -1 && BY[h.split("#lb-")[1]]) return "lb";
+      for (var i = 0; i < OPTIONS.caseLinks.length; i++) if (h.indexOf(OPTIONS.caseLinks[i]) > -1) return "case";
+      return null;
+    }
+    document.addEventListener("pointermove", function (e) {
+      x = e.clientX; y = e.clientY;
+      var kind = lb.classList.contains("open") ? null : kindOf(e);
+      if (kind) {
+        if (c.getAttribute("data-kind") !== kind) { c.setAttribute("data-kind", kind); c.innerHTML = kind === "case" ? "read<br>case study →" : "view +"; }
+        if (!c.classList.contains("on")) { cx = x; cy = y; c.classList.add("on"); }
+        if (!raf) loop();
+      } else if (c.classList.contains("on")) { c.classList.remove("on"); cancelAnimationFrame(raf); raf = 0; }
+    }, { passive: true });
+  }
+
+  /* ---------- lightbox (one per page, on <body> so Readymag transforms can't trap it) ---------- */
+  var lb = document.querySelector(".bw-lb"), cur = null, idx = 0, lastFocus = null;
+  if (!lb) {
+    lb = document.createElement("div"); lb.className = "bw-lb";
+    lb.setAttribute("role", "dialog"); lb.setAttribute("aria-modal", "true"); lb.setAttribute("aria-hidden", "true");
+    lb.innerHTML =
+      '<div class="bw-lb-top"><span class="bw-lb-title"></span><button type="button" class="bw-lb-close">close ×</button></div>' +
+      '<div class="bw-lb-stage"><button type="button" class="bw-lb-nav prev" aria-label="previous">←</button>' +
+      '<figure class="bw-lb-fig"></figure>' +
+      '<button type="button" class="bw-lb-nav next" aria-label="next">→</button></div>' +
+      '<div class="bw-lb-bot"><span class="bw-lb-count"></span><span class="bw-lb-cap"></span></div>';
+    document.body.appendChild(lb);
+  }
+  var $ = function (s) { return lb.querySelector(s); };
+  $(".bw-lb-close").onclick = close;
+  $(".bw-lb-nav.prev").onclick = function () { go(-1); };
+  $(".bw-lb-nav.next").onclick = function () { go(1); };
+  lb.addEventListener("click", function (e) { if (e.target === lb || e.target.classList.contains("bw-lb-stage") || e.target.classList.contains("bw-lb-fig")) close(); });
+  lb.addEventListener("wheel", function (e) { e.preventDefault(); }, { passive: false });
+  var tx = null;
+  $(".bw-lb-stage").addEventListener("pointerdown", function (e) { tx = e.clientX; });
+  $(".bw-lb-stage").addEventListener("pointerup", function (e) { if (tx !== null && Math.abs(e.clientX - tx) > 50) go(e.clientX < tx ? 1 : -1); tx = null; });
+  // capture phase so Readymag's own arrow-key page navigation doesn't fire underneath
+  window.addEventListener("keydown", function (e) {
+    if (!lb.classList.contains("open")) return;
+    if (e.key === "Escape") close(); else if (e.key === "ArrowRight") go(1); else if (e.key === "ArrowLeft") go(-1); else return;
+    e.preventDefault(); e.stopPropagation();
+  }, true);
+
+  function open(slug) {
+    var p = BY[slug]; if (!p || !p.images || !p.images.length) return;
+    cur = p; idx = 0; lastFocus = document.activeElement;
+    $(".bw-lb-title").innerHTML = p.title + (p.meta ? " <small>(" + p.meta + ")</small>" : "");
+    render(); lb.classList.add("open"); lb.setAttribute("aria-hidden", "false");
+    setTimeout(function () { $(".bw-lb-close").focus({ preventScroll: true }); }, 30);
+  }
+  function close() {
+    lb.classList.remove("open"); lb.setAttribute("aria-hidden", "true");
+    var v = lb.querySelector("video"); if (v) v.pause();
+    if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+  }
+  function go(d) { if (!cur || cur.images.length < 2) return; idx = (idx + d + cur.images.length) % cur.images.length; render(); }
+  function render() {
+    var it = norm(cur.images[idx]), fig = $(".bw-lb-fig"), many = cur.images.length > 1;
+    fig.innerHTML = isVid(it.src)
+      ? '<video src="' + it.src + '" autoplay muted loop playsinline controls></video>'
+      : '<img src="' + it.src + '" alt="' + (it.alt || cur.title) + '">';
+    var lm = fig.firstChild; lm.addEventListener("error", function () { missing(fig, it.src, cur.title); });
+    $(".bw-lb-count").textContent = many ? (idx + 1) + "/" + cur.images.length : "";
+    $(".bw-lb-cap").textContent = it.caption || cur.caption || "";
+    $(".bw-lb-nav.prev").hidden = $(".bw-lb-nav.next").hidden = !many;
+    if (many) { var nx = norm(cur.images[(idx + 1) % cur.images.length]); if (!isVid(nx.src)) (new Image()).src = nx.src; }
+  }
+
+  /* ---------- routing: any link on the page to "#lb-slug" opens that lightbox ---------- */
+  if (!window.__bwLbBound) {
+    window.__bwLbBound = true;
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest('a[href*="#lb-"]');
+      var tile = e.target.closest && e.target.closest(".bw-tile");
+      if (tile && dragged) { e.preventDefault(); e.stopPropagation(); return; }
+      if (!a) return;
+      var slug = a.getAttribute("href").split("#lb-")[1];
+      if (BY[slug]) { e.preventDefault(); e.stopPropagation(); open(slug); }
+    }, true);
+    var fromHash = function () {
+      var m = location.hash.match(/^#lb-(.+)$/);
+      if (m && BY[m[1]]) { open(m[1]); history.replaceState(null, "", location.pathname + location.search); }
+    };
+    window.addEventListener("hashchange", fromHash); fromHash();
+  }
+  window.bwLightbox = { open: open, close: close };
+  window.bwSetLayout = function (m) { OPTIONS.layout = m; track && (track.scrollLeft = 0); layout(); };
+})();
+</script>
