@@ -18,12 +18,13 @@
 
   .bw-work, .bw-work * , .bw-lb, .bw-lb *, .bw-cursor { box-sizing: border-box; }
   .bw-work {
-    position: relative; width: 100%; height: 100%;
+    position: relative; width: 100%; height: 100%; pointer-events: none;   /* only the strip itself takes clicks */
     font-family: var(--bw-font); color: var(--bw-ink);
     -webkit-font-smoothing: antialiased; user-select: none;
   }
+  .bw-track, .bw-switch, .bw-arrow { pointer-events: auto; }
   .bw-track {
-    display: flex; height: calc(100% - var(--bw-switch-h, 0px)); width: 100%;
+    display: flex; width: 100%; margin-top: var(--bw-top, 0px);
     border-bottom: 1px solid var(--bw-rule);
   }
   .bw-tile {
@@ -35,25 +36,32 @@
     position: relative; height: var(--bw-media-h, 70vh); overflow: hidden;
     background: #c9bcdb;
   }
-  .bw-media img, .bw-media video {
+  /* image transform = drift (parallax, set per frame) × base zoom × hover zoom; hover zoom eases via @property */
+  @property --hv { syntax: "<number>"; inherits: true; initial-value: 1; }
+  .bw-media { transform: skewX(var(--sk, 0deg)); transform-origin: 50% 100%; }
+  .bw-media > img, .bw-media > video {
     position: absolute; inset: 0; width: 100%; height: 100%;
     object-fit: cover; display: block; pointer-events: none;
-    transform: scale(1.001); transition: transform .9s var(--bw-ease), filter .6s var(--bw-ease);
+    transform: translate3d(var(--px, 0px), 0, 0) scale(calc(var(--s, 1.001) * var(--hv, 1)));
+    transition: --hv .9s var(--bw-ease), filter .6s var(--bw-ease);
   }
-  .bw-tile:hover .bw-media img, .bw-tile:hover .bw-media video,
-  .bw-tile:focus-visible .bw-media img { transform: scale(1.035); }
+  .bw-tile:hover .bw-media > img, .bw-tile:hover .bw-media > video,
+  .bw-tile:focus-visible .bw-media > img { --hv: 1.035; }
 
   /* ---- labels row (matches: "name (meta)" right-aligned, rule above) ---- */
   .bw-label {
     height: var(--bw-label-h, 48px); display: flex; align-items: center; justify-content: flex-end;
     gap: .3em; padding: 0 .8em; border-top: 1px solid var(--bw-rule);
-    font-size: clamp(13px, 1.25vw, 22px); letter-spacing: -.01em; line-height: 1;
+    font-size: var(--bw-label-fs, 16px); letter-spacing: -.01em; line-height: 1;
     white-space: nowrap; overflow: hidden;
   }
   .bw-t { flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; }
   .bw-m { font-size: .72em; opacity: .9; flex: 0 0 auto; }
+  /* icons are drawn, not typed, so they sit dead-centre in their circles in any font */
+  .bw-i { display: block; width: 62%; height: 62%; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+  .bw-i.inl { display: inline-block; width: .8em; height: .8em; vertical-align: -.06em; margin-left: .15em; }
   .bw-g {
-    flex: 0 0 auto; display: inline-grid; place-items: center;
+    flex: 0 0 auto; display: inline-grid; place-items: center; line-height: 0;
     width: 1.15em; height: 1.15em; border-radius: 50%; font-size: .8em;
     transition: transform .5s var(--bw-ease), background .3s, color .3s;
   }
@@ -71,13 +79,15 @@
     box-sizing: border-box; border-radius: 999px; pointer-events: none; white-space: nowrap;
     transition: rotate .5s var(--bw-ease), scale .5s var(--bw-ease), background .3s, color .3s, border-color .3s, padding .45s var(--bw-ease), opacity .25s;
   }
-  .bw-x { display: none; font-size: 15px; }
+  .bw-x { display: none; font-size: 15px; line-height: 1; }
+  .is-lb .bw-badge .bw-i { width: 22px; height: 22px; }
+  .is-lb.bw-on .bw-badge .bw-i, .is-lb:focus-visible .bw-badge .bw-i, html[data-bw-cursor="expand"] .is-lb:hover .bw-badge .bw-i { width: 15px; height: 15px; }
   .is-case .bw-badge {           /* the existing black "featured >" disc, now = case study */
     width: clamp(56px, 26%, 140px); aspect-ratio: 1; padding: 0 .8em; white-space: normal; text-align: center; line-height: 1.05;
     background: var(--bw-ink); color: #fff; font-size: 15px; font-size: clamp(10px, 4cqw, 19px); rotate: 8deg;
   }
   .is-lb .bw-badge {             /* quieter outlined "+" = opens on this page */
-    height: 48px; min-width: 48px; padding: 0; border: 1px solid rgba(255,255,255,.9); color: #fff; font-size: 24px; line-height: 1;
+    height: 48px; min-width: 48px; padding: 0; border: 1px solid rgba(255,255,255,.9); color: #fff; font-size: 24px; line-height: 0;
     backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); background: rgba(11,0,22,.18);
   }
   /* open state: following (follow), hovered (expand), or keyboard focus (every mode) */
@@ -101,18 +111,19 @@
 
   /* ---- layout: rail (horizontal scroll, peeking next tile) ---- */
   .bw-work[data-layout="rail"] .bw-track {
-    overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory;
+    overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory;   /* touch keeps native snapping */
     scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
   }
   .bw-work[data-layout="rail"] .bw-track::-webkit-scrollbar { display: none; }
   .bw-work[data-layout="rail"] .bw-tile { flex: 0 0 var(--bw-tile-w, 33.333%); scroll-snap-align: start; }
   .bw-work[data-layout="rail"].is-dragging .bw-track { scroll-snap-type: none; cursor: grabbing; }
+  .bw-work.is-smooth[data-layout="rail"] .bw-track { scroll-snap-type: none; }   /* desktop: GSAP settles on tiles instead */
 
   /* ---- visitor view switch: its own slim row under the strip, right-aligned (above the logo) ---- */
   .bw-switch {
     position: absolute; right: 0; bottom: 0; z-index: 3; height: var(--bw-switch-h, 40px);
     display: flex; align-items: center; justify-content: flex-end; gap: .2em; padding: 0 .55em;
-    font-size: clamp(12px, .95vw, 16px);
+    font-size: var(--bw-switch-fs, 13px);
   }
   .bw-switch button {
     font: inherit; color: var(--bw-ink); background: none; border: 0; padding: .35em .25em; cursor: pointer; opacity: .55;
@@ -122,14 +133,16 @@
   .bw-switch button[aria-pressed="true"] { opacity: 1; text-decoration: underline; }
   .bw-switch span { opacity: .4; }
   /* overlay (e.g. the bat) layered on a tile; plays on hover */
-  .bw-media .bw-ov { position: absolute; z-index: 1; pointer-events: none; display: block; }
-  .bw-media .bw-ov img, .bw-media .bw-ov video {
+  .bw-media .bw-ov, .bw-float .bw-ov { position: absolute; z-index: 1; pointer-events: none; display: block; }
+  /* floating layer: the bat sits above the strip so it can overhang the top, clipped at its tile's right edge */
+  .bw-float { position: absolute; top: 0; left: 0; z-index: 2; pointer-events: none; }
+  .bw-float .bw-ov img, .bw-media .bw-ov img, .bw-media .bw-ov video {
     position: static; width: 100%; height: auto; object-fit: contain; transform: none !important; transition: none;
   }
   /* "shot": stacked frames, one visible at a time (same as a Readymag Shot) */
-  .bw-media .bw-shot img + img { position: absolute; left: 0; top: 0; }
-  .bw-media .bw-shot img { opacity: 0; }
-  .bw-media .bw-shot img.on { opacity: 1; }
+  .bw-shot img + img { position: absolute !important; left: 0; top: 0; }
+  .bw-shot img { opacity: 0; }
+  .bw-shot img.on { opacity: 1; }
   @media (max-width: 639px) { .bw-switch { display: none; } }
 
 
@@ -140,12 +153,14 @@
 
   /* ---- rail arrows ---- */
   .bw-arrow {
-    position: absolute; top: calc(var(--bw-media-h) / 2); z-index: 3; translate: 0 -50%;
+    position: absolute; top: calc(var(--bw-top, 0px) + var(--bw-media-h) / 2); z-index: 3; translate: 0 -50%;
+    display: grid; place-items: center; padding: 0; line-height: 0;
     width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--bw-ink);
     background: var(--bw-bg); color: var(--bw-ink); font: inherit; font-size: 18px; cursor: pointer;
     opacity: 0; pointer-events: none; transition: opacity .3s, transform .4s var(--bw-ease);
   }
   .bw-work:not([data-layout="rail"]) .bw-arrow { display: none; }
+  .bw-arrow .bw-i, .bw-lb-nav .bw-i { width: 18px; height: 18px; }
   .bw-arrow.prev { left: 14px; } .bw-arrow.next { right: 14px; }
   .bw-work:hover .bw-arrow.on, .bw-arrow.on:focus-visible { opacity: 1; pointer-events: auto; }
   .bw-arrow:hover { background: var(--bw-ink); color: var(--bw-bg); }
@@ -196,7 +211,7 @@
   }
   .bw-lb-nav {
     position: absolute; top: 50%; translate: 0 -50%; width: 46px; height: 46px; border-radius: 50%;
-    border: 1px solid var(--bw-ink) !important; display: grid; place-items: center; font-size: 18px !important;
+    border: 1px solid var(--bw-ink) !important; display: grid; place-items: center; font-size: 18px !important; line-height: 0;
     background: var(--bw-bg) !important; transition: background .25s, color .25s;
   }
   .bw-lb-nav:hover { background: var(--bw-ink) !important; color: var(--bw-bg) !important; }
@@ -214,8 +229,29 @@
   .bw-lb-fig.bw-missing { position: relative; min-height: 50vh; }
   .bw-lb-cap { text-align: right; max-width: 70ch; }
 
+  /* ---- grid view: a full-screen index over the page (Readymag widgets can't be pushed down) ---- */
+  .bw-index {
+    position: fixed; inset: 0; z-index: 2147482990; overflow-y: auto; overscroll-behavior: contain;
+    background: rgba(215, 205, 229, .97); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    font-family: var(--bw-font); color: var(--bw-ink);
+    opacity: 0; visibility: hidden; transition: opacity .4s var(--bw-ease), visibility 0s .4s;
+  }
+  .bw-index.open { opacity: 1; visibility: visible; transition: opacity .4s var(--bw-ease); }
+  .bw-ix-top {
+    position: sticky; top: 0; z-index: 3; display: flex; align-items: baseline; justify-content: space-between; gap: 1em;
+    padding: 16px 22px; background: var(--bw-bg); border-bottom: 1px solid var(--bw-rule); font-size: clamp(15px, 1.4vw, 24px);
+  }
+  .bw-ix-top small { font-size: .7em; }
+  .bw-ix-top button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: .18em; text-decoration-thickness: 1px; }
+  .bw-ix-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @media (max-width: 900px) { .bw-ix-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .bw-ix-grid { grid-template-columns: minmax(0, 1fr); } }
+  .bw-ix-grid .bw-tile { border-bottom: 1px solid var(--bw-rule); }
+  .bw-ix-grid .bw-media { height: auto; aspect-ratio: var(--bw-ratio, .977); }
+  .bw-ix-grid .bw-label { font-size: clamp(13px, 1.25vw, 22px); height: 48px; }
+
   @media (prefers-reduced-motion: reduce) {
-    .bw-work *, .bw-lb *, .bw-cursor { transition: none !important; animation: none !important; }
+    .bw-work *, .bw-lb *, .bw-cursor, .bw-index { transition: none !important; animation: none !important; }
   }
 </style>
 
@@ -237,16 +273,18 @@
   /*PROJECTS_START*/
   var PROJECTS = [
     { slug: "cubeflow", title: "cubeflow", meta: "coming soon", type: "lightbox",
-      thumb: ASSET + "cubeflow/thumb.jpg",
+      thumb: ASSET + "cubeflow/thumb-3.jpg",
       images: [ { src: ASSET + "cubeflow/01.jpg", alt: "cubeflow detail" } ] },
     { slug: "batty-sound", title: "batty.sound", meta: "subvert.fm", type: "lightbox",
-      thumb: ASSET + "batty-sound/thumb.jpg",
+      thumb: ASSET + "batty-sound/thumb-3.jpg", video: ASSET + "batty-sound/loop-1.mp4",
       images: [ ASSET + "batty-sound/01.jpg", ASSET + "batty-sound/02.jpg" ],
       // the bat inside the tile (scrolls with it). Delete this line to keep the bat a Readymag widget.
-      overlay: { frames: [ ASSET + "shared/bat-1.png", ASSET + "shared/bat-2.png", ASSET + "shared/bat-3.png", ASSET + "shared/bat-4.png" ],
-                 fps: 12, left: "6%", top: "3%", width: "92%" } },
+      // the bat: floats above the strip (overhangs the top, clipped at this tile's right edge), cycles on hover.
+      // frame 4 first = the texture showing at rest on the live site
+      overlay: { float: true, frames: [ ASSET + "shared/bat-4.webp", ASSET + "shared/bat-1.webp", ASSET + "shared/bat-2.webp", ASSET + "shared/bat-3.webp" ],
+                 fps: 12, left: "33.33%", top: "-9.83%", width: "80.07%" } },
     { slug: "plume", title: "plume", meta: "case study", type: "case",
-      href: "/plume", thumb: ASSET + "plume/thumb.jpg" },
+      href: "/plume", thumb: ASSET + "plume/thumb-3.jpg" },
     { slug: "project-04", title: "project 04", meta: "placeholder", type: "lightbox",
       thumb: ASSET + "project-04/thumb.jpg", images: [ ASSET + "project-04/01.jpg" ] },
     { slug: "project-05", title: "project 05", meta: "placeholder", type: "lightbox",
@@ -257,17 +295,26 @@
   /*PROJECTS_END*/
 
   var OPTIONS = {
-    layout: "rail",        // "rail" | "grid" (starting view)
+    layout: "rail",        // starting view: "rail" (scroll)
+    gridMode: "overlay",   // "overlay": grid opens full-screen over the page | "fit": grid squeezes into the widget box
     switcher: true,        // show the "scroll / grid" toggle to visitors
     switchH: 40,           // px row reserved under the strip for that toggle (make the widget this much taller)
     visible: 3.3,          // rail: tiles in view (the .3 peek = "there's more →")
-    ratio: 0.965,          // tile width / height when the widget has no height
+    ratio: 0.977,          // tile width / height, measured from your original tiles (keeps the same crop)
+    keepRatio: true,       // true: tile height follows the ratio; the console prints the widget height to use
+    overhang: 0,           // px of empty space above the strip for the bat to overhang into (raise if Readymag clips it)
+    textScale: 1,          // multiply all strip text sizes (e.g. 0.9 = 10% smaller)
+    // motion (needs GSAP on the page; without it everything still works, just without these)
+    intro: "shutter",      // load-in, one tile at a time: "shutter" | "focus" | "deal" | "none"
+    smooth: true,          // desktop: momentum drag, glide-and-settle on tiles, eased arrows
+    parallax: 0.06,        // images drift inside their tiles as the strip moves (0 = off)
+    skew: 2.5,             // max lean in degrees at full speed (0 = off)
     labelH: 48,            // px height of the label row
     renderStrip: true,     // false = lightbox + cursor only, for native Readymag widgets linked to #lb-slug
     cursor: "split",       // "follow" (badge becomes the cursor) | "expand" (badge grows in place) | "split" (bubble cursor, badge on touch only)
     nativeBadges: false,   // true = add badges to linked Readymag widgets (Route B); remove the hand-placed "featured" circle then
     caseLinks: ["/plume"], // links to these count as "case study" (native widgets and the split-mode cursor)
-    caseLabel: "case study&nbsp;→",
+    caseLabel: "case study",
     lbLabel: "view&nbsp;+"
   };
   /*OPTIONS_END*/
@@ -289,11 +336,17 @@
   var MODE = OPTIONS.cursor || "follow";
   if (MODE === "follow" && reduce) MODE = "expand";            // reduced motion: nothing chases the pointer
   document.documentElement.setAttribute("data-bw-cursor", MODE);
+  var ICON = {
+    plus: '<svg class="bw-i" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>',
+    right: '<svg class="bw-i" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5"/></svg>',
+    left: '<svg class="bw-i" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8h-11M7 3.5 2.5 8 7 12.5"/></svg>'
+  };
+  var inl = function (svg) { return svg.replace('class="bw-i"', 'class="bw-i inl"'); };
   var isVid = function (s) { return /\.(mp4|webm|mov)(\?|$)/i.test(s); };
   var norm = function (it) { return typeof it === "string" ? { src: it, alt: "" } : it; };
 
   /* ---------- strip ---------- */
-  var track, prevBtn, nextBtn, dragged = false, autoH = null;
+  var track, prevBtn, nextBtn, dragged = false, autoH = null, floats = [], ix = null;
   if (OPTIONS.renderStrip) {
     root.setAttribute("data-layout", OPTIONS.layout);
     track = document.createElement("div"); track.className = "bw-track";
@@ -309,16 +362,19 @@
         (p.video && !reduce
           ? '<video muted loop playsinline preload="metadata" poster="' + (p.thumb || "") + '" src="' + p.video + '"></video>'
           : '<img alt="" decoding="async" src="' + p.thumb + '">') +
-        overlayHTML(p.overlay) +
+        (p.overlay && !p.overlay.float ? overlayHTML(p.overlay) : "") +
         badgeHTML(isCase) + "</div>";
       a.innerHTML = media +
         '<span class="bw-label"><span class="bw-t">' + p.title + "</span>" +
         (p.meta ? '<span class="bw-m">(' + p.meta + ")</span>" : "") +
-        '<span class="bw-g" aria-hidden="true">' + (isCase ? "→" : "+") + "</span></span>";
+        '<span class="bw-g" aria-hidden="true">' + (isCase ? ICON.right : ICON.plus) + "</span></span>";
       a.addEventListener("pointerenter", function () {
         if (!isCase && p.images && p.images[0]) { var im = new Image(); im.src = norm(p.images[0]).src; }
       });
-      if (p.overlay) wireOverlay(a, p.overlay);
+      if (p.overlay && p.overlay.float) {
+        var fl = document.createElement("div"); fl.className = "bw-float"; fl.innerHTML = overlayHTML(p.overlay);
+        floats.push({ el: fl, tile: a }); wireOverlay(a, p.overlay, fl);
+      } else if (p.overlay) wireOverlay(a, p.overlay);
       wireFollow(a, a.querySelector(".bw-media"));
       var m = a.querySelector(".bw-media img, .bw-media video");
       m.addEventListener("error", function () { missing(a.querySelector(".bw-media"), p.video && !reduce ? p.video : p.thumb, p.title); });
@@ -326,28 +382,29 @@
     });
     autoH = root.offsetHeight < 80;                          // widget/container gave no height → size from width
     root.appendChild(track);
+    floats.forEach(function (f) { root.appendChild(f.el); });
 
     {
-      prevBtn = mkArrow("prev", "←", -1); nextBtn = mkArrow("next", "→", 1);
-      track.addEventListener("scroll", syncArrows, { passive: true });
+      prevBtn = mkArrow("prev", ICON.left, -1); nextBtn = mkArrow("next", ICON.right, 1);
+      track.addEventListener("scroll", function () { syncArrows(); placeFloats(); onScrollIdle(); }, { passive: true });
       // mouse drag (trackpads/touch scroll natively; vertical wheel is left alone so the page never gets stuck)
       var sx = 0, sl = 0, down = false;
       track.addEventListener("pointerdown", function (e) {
         if (e.pointerType !== "mouse" || e.button !== 0 || root.getAttribute("data-layout") !== "rail") return;
-        down = true; dragged = false; sx = e.clientX; sl = track.scrollLeft;
+        down = true; dragged = false; sx = e.clientX; sl = track.scrollLeft; samples = []; killGlide();
       });
       window.addEventListener("pointermove", function (e) {
         if (!down) return;
         var dx = e.clientX - sx;
         if (!dragged && Math.abs(dx) > 6) { dragged = true; root.classList.add("is-dragging"); }
-        if (dragged) { track.scrollLeft = sl - dx; e.preventDefault(); }
+        if (dragged) { killGlide(); track.scrollLeft = sl - dx; sampleDrag(); e.preventDefault(); }
       });
       window.addEventListener("pointerup", function () {
         if (!down) return; down = false;
         if (dragged) {
           root.classList.remove("is-dragging");
           setTimeout(function () { dragged = false; }, 0);
-          snapNearest();
+          throwRelease();
         }
       });
       track.addEventListener("dragstart", function (e) { e.preventDefault(); });
@@ -364,32 +421,131 @@
     }
 
     if (OPTIONS.switcher) {
-      try { var saved = localStorage.getItem("bw-layout"); if (saved === "rail" || saved === "grid") OPTIONS.layout = saved; } catch (e) {}
+      try { var saved = localStorage.getItem("bw-layout"); if (OPTIONS.gridMode !== "overlay" && (saved === "rail" || saved === "grid")) OPTIONS.layout = saved; } catch (e) {}
       var sw = document.createElement("div"); sw.className = "bw-switch"; sw.setAttribute("role", "group"); sw.setAttribute("aria-label", "view");
       sw.innerHTML = '<button type="button" data-l="rail">scroll</button><span>/</span><button type="button" data-l="grid">grid</button>';
       sw.addEventListener("click", function (e) {
         var b = e.target.closest("button"); if (!b) return;
-        try { localStorage.setItem("bw-layout", b.getAttribute("data-l")); } catch (er) {}
-        window.bwSetLayout(b.getAttribute("data-l"));
+        var l = b.getAttribute("data-l");
+        if (OPTIONS.gridMode === "overlay") { if (l === "grid") openIndex(); else closeIndex(); return; }
+        try { localStorage.setItem("bw-layout", l); } catch (er) {}
+        window.bwSetLayout(l);
       });
       root.appendChild(sw);
     }
     var ro = new ResizeObserver(layout); ro.observe(root); layout();
+    if (OPTIONS.smooth && fine) root.classList.add("is-smooth");
+    setTimeout(function () { whenGsap(startMotion); armIntro(); }, 0);   // after the motion helpers below are defined
   }
   if (fine && MODE === "split") initCursor();
   if (OPTIONS.nativeBadges) { decorateNative(); watchNative(); }
 
   function mkArrow(cls, txt, dir) {
     var b = document.createElement("button");
-    b.type = "button"; b.className = "bw-arrow " + cls; b.textContent = txt;
+    b.type = "button"; b.className = "bw-arrow " + cls; b.innerHTML = txt;
     b.setAttribute("aria-label", dir < 0 ? "previous projects" : "more projects");
-    b.addEventListener("click", function () { track.scrollBy({ left: dir * tileW(), behavior: reduce ? "auto" : "smooth" }); });
+    b.addEventListener("click", function () { var w = tileW(); glideTo((Math.round(track.scrollLeft / w) + dir) * w, 0.9, "power3.inOut"); });
     root.appendChild(b); return b;
   }
   function tileW() { var t = track.querySelector(".bw-tile"); return t ? t.getBoundingClientRect().width / scaleX() : 300; }
   function scaleX() { var r = root.getBoundingClientRect(); return root.offsetWidth ? r.width / root.offsetWidth : 1; }
-  function snapNearest() {
-    var w = tileW(); track.scrollTo({ left: Math.round(track.scrollLeft / w) * w, behavior: "smooth" });
+  function snapNearest() { var w = tileW(); glideTo(Math.round(track.scrollLeft / w) * w, 0.7, "power3.out"); }
+
+  /* ---------- motion: smooth glide, momentum throw, idle settle, speed-based drift + lean ---------- */
+  function G() { return window.gsap; }
+  var glide = null, samples = [], idleT = 0, gliding = false;
+  function maxScroll() { return track.scrollWidth - track.clientWidth; }
+  function glideTo(x, dur, ease) {
+    x = Math.max(0, Math.min(maxScroll(), x));
+    if (!G() || reduce || !OPTIONS.smooth) { track.scrollTo({ left: x, behavior: reduce ? "auto" : "smooth" }); return; }
+    killGlide(); gliding = true;
+    glide = G().to(track, { scrollLeft: x, duration: dur, ease: ease, overwrite: true, onComplete: function () { gliding = false; } });
+  }
+  function killGlide() { if (glide) { glide.kill(); glide = null; } gliding = false; }
+  function sampleDrag() { var t = performance.now(); samples.push([t, track.scrollLeft]); while (samples.length && t - samples[0][0] > 100) samples.shift(); }
+  function throwRelease() {
+    var w = tileW(), v = 0;                                     // px per second over the last ~100ms of the drag
+    if (samples.length > 1) { var a = samples[0], b = samples[samples.length - 1]; v = (b[1] - a[1]) / Math.max(16, b[0] - a[0]) * 1000; }
+    var target = Math.round((track.scrollLeft + v * 0.32) / w) * w; // project the throw, land on a tile
+    var dist = Math.abs(target - track.scrollLeft);
+    glideTo(target, Math.min(1.3, 0.45 + dist / 2200), "expo.out");
+  }
+  // trackpad / wheel: keep the Mac's own momentum, then settle on the nearest tile once it stops
+  function onScrollIdle() {
+    clearTimeout(idleT);
+    if (gliding || root.classList.contains("is-dragging") || !OPTIONS.smooth || !fine) return;
+    idleT = setTimeout(function () { if (!gliding) snapNearest(); }, 140);
+  }
+  // per frame: images drift opposite to their distance from centre; tiles lean with speed, then ease back
+  function startMotion() {
+    var gs = G(); if (!gs || reduce || (!OPTIONS.parallax && !OPTIONS.skew)) return;
+    var last = track.scrollLeft, sv = 0, imgs = [].slice.call(track.querySelectorAll(".bw-media > img, .bw-media > video"));
+    imgs.forEach(function (im) { im.style.setProperty("--s", 1 + OPTIONS.parallax * 2.2); });
+    var sk = 0;
+    gs.ticker.add(function () {
+      if (root.getAttribute("data-layout") !== "rail") return;
+      var x = track.scrollLeft, v = x - last; last = x;
+      sv += (v - sv) * 0.2;
+      if (OPTIONS.skew) {
+        var target = Math.max(-OPTIONS.skew, Math.min(OPTIONS.skew, -sv * 0.12));
+        sk += (target - sk) * 0.12;                                 // eases toward the target, and back to 0 when the strip stops
+        if (Math.abs(sk) < 0.005) sk = 0;
+        track.style.setProperty("--sk", sk.toFixed(3) + "deg");
+      }
+      if (OPTIONS.parallax) {
+        var cw = track.clientWidth, mid = x + cw / 2;
+        imgs.forEach(function (im) {
+          var t = im.parentNode.parentNode, c = t.offsetLeft + t.offsetWidth / 2;
+          im.style.setProperty("--px", (-(c - mid) / cw * OPTIONS.parallax * t.offsetWidth).toFixed(1) + "px");
+        });
+      }
+    });
+  }
+
+  /* ---------- load-in: one tile at a time (rail on first view, grid each time it opens) ---------- */
+  var INTRO = {
+    shutter: function (gs, tiles, stagger) {          // image rises from a slit with a counter-zoom; label and rule wipe across
+      var m = tiles.map(function (t) { return t.querySelector(".bw-media"); }), im = tiles.map(function (t) { return t.querySelector(".bw-media > img, .bw-media > video"); }).filter(Boolean);
+      var lab = tiles.map(function (t) { return t.querySelector(".bw-label"); }), bd = tiles.map(function (t) { return t.querySelector(".bw-badge, .bw-g"); });
+      return gs.timeline()
+        .fromTo(m, { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.15, ease: "expo.inOut", stagger: stagger, clearProps: "clipPath" }, 0)
+        .fromTo(im, { "--hv": 1.28 }, { "--hv": 1, duration: 1.6, ease: "expo.out", stagger: stagger, clearProps: "--hv" }, 0.15)
+        .fromTo(lab, { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.9, ease: "power3.inOut", stagger: stagger, clearProps: "clipPath" }, 0.35)
+        .fromTo(bd, { scale: 0 }, { scale: 1, duration: 0.6, ease: "back.out(2)", stagger: stagger, clearProps: "scale,transform" }, 0.9);
+    },
+    focus: function (gs, tiles, stagger) {            // matches your headline: blur-to-sharp, a touch of scale
+      return gs.timeline().fromTo(tiles, { opacity: 0, filter: "blur(18px)", scale: 0.96 }, { opacity: 1, filter: "blur(0px)", scale: 1, duration: 1.3, ease: "power2.out", stagger: stagger, clearProps: "filter,opacity,scale,transform" });
+    },
+    deal: function (gs, tiles, stagger) {             // tiles start stacked in the first slot, then deal out to their places
+      var x0 = tiles[0].offsetLeft;
+      tiles.forEach(function (t, i) { t.style.zIndex = String(tiles.length - i); t.style.position = "relative"; });
+      return gs.timeline().from(tiles, { x: function (i, t) { return x0 - t.offsetLeft; }, y: 24, rotation: function (i) { return (i % 2 ? -1 : 1) * (2 + i); }, opacity: function (i) { return i ? 1 : 0; },
+        duration: 1.2, ease: "expo.out", stagger: stagger, clearProps: "transform,opacity,zIndex" });
+    }
+  };
+  function introTiles(tiles, isGrid) {
+    var gs = G(), kind = OPTIONS.intro;
+    if (!gs || reduce || !INTRO[kind] || !tiles.length) return null;
+    var stagger = isGrid ? { each: 0.09, grid: "auto", from: "start" } : 0.14;
+    if (isGrid && kind === "deal") kind = "shutter";        // dealing is a rail idea; the grid cascades instead
+    return INTRO[kind](gs, tiles, stagger);
+  }
+  function armIntro() {
+    if (OPTIONS.intro === "none" || reduce) return;
+    whenGsap(function (gs) {
+      var tiles = [].slice.call(track.querySelectorAll(".bw-tile")), W = root.offsetWidth;
+      var inView = tiles.filter(function (t) { return t.offsetLeft - track.scrollLeft < W; });   // only what's on screen; the rest just appear
+      var tl = introTiles(inView, false); if (!tl) return;
+      tl.pause(0);                                                   // hidden until the strip scrolls into view
+      floats.forEach(function (f) { gs.set(f.el, { opacity: 0 }); tl.to(f.el, { opacity: 1, duration: 0.6, ease: "power2.out", clearProps: "opacity" }, 0.9); });
+      var io = new IntersectionObserver(function (ents) {
+        if (ents.some(function (e) { return e.isIntersecting; })) { io.disconnect(); tl.play(0); }
+      }, { threshold: 0.25 });
+      io.observe(root);
+    });
+  }
+  function whenGsap(cb) {
+    var n = 0; (function wait() { if (window.gsap) return cb(window.gsap); if (++n < 40) setTimeout(wait, 75); })();   // up to 3s
   }
   function syncArrows() {
     if (!prevBtn) return;
@@ -399,20 +555,47 @@
   }
   function layout() {
     var W = root.offsetWidth, H = root.offsetHeight, L = OPTIONS.labelH, n = PROJECTS.length;
-    var mode = OPTIONS.layout;
+    var mode = OPTIONS.gridMode === "overlay" ? "rail" : OPTIONS.layout;
     if (W < 640 && mode !== "grid") mode = "rail";          // phones: always swipe
     root.setAttribute("data-layout", mode);
-    root.querySelectorAll(".bw-switch button").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-l") === mode); });
+    setPressed(ix && ix.classList.contains("open") ? "grid" : mode);
     var rows = mode === "grid" ? Math.ceil(n / 3) : 1;
-    var S = OPTIONS.switcher && W >= 640 ? OPTIONS.switchH : 0;
+    var S = OPTIONS.switcher && W >= 640 ? OPTIONS.switchH : 0, TOP = OPTIONS.overhang || 0;
+    var per = mode === "rail" ? (W < 640 ? 1.2 : OPTIONS.visible) : 3;
+    var mediaH;
+    if (OPTIONS.keepRatio || autoH) {
+      mediaH = W / per / OPTIONS.ratio;                       // same crop as the original tiles
+      H = Math.round(TOP + rows * (mediaH + L) + S); root.style.height = H + "px";
+      if (lastH !== H) { lastH = H; console.info("[bw-work] strip height " + H + "px at width " + W + "px: set the Code widget to this height (" + (S ? "incl. " + S + "px switch row" : "") + (TOP ? ", " + TOP + "px overhang" : "") + ")."); }
+    } else mediaH = (H - S - TOP) / rows - L;
+    var tw = mode === "rail" ? (100 / per) + "%" : "33.333%";
+    var t = OPTIONS.textScale || 1;
+    root.style.setProperty("--bw-top", TOP + "px");
     root.style.setProperty("--bw-switch-h", S + "px");
-    if (autoH) { H = Math.round(rows * (W / (W < 640 && mode !== "grid" ? 1.2 : 3) / OPTIONS.ratio + L)) + S; root.style.height = H + "px"; }
-    var mediaH = (H - S) / rows - L, tw = "33.333%";
-    if (mode === "rail") tw = (100 / (W < 640 ? 1.2 : OPTIONS.visible)) + "%";
     root.style.setProperty("--bw-media-h", Math.max(60, mediaH) + "px");
     root.style.setProperty("--bw-label-h", L + "px");
     root.style.setProperty("--bw-tile-w", tw);
-    syncArrows();
+    root.style.setProperty("--bw-ratio", OPTIONS.ratio);
+    // text follows the widget's own width (Readymag scales the widget, so viewport units would double up)
+    root.style.setProperty("--bw-label-fs", Math.max(11, Math.min(26, W * 0.0128 * t)).toFixed(2) + "px");
+    root.style.setProperty("--bw-switch-fs", Math.max(10, Math.min(17, W * 0.0097 * t)).toFixed(2) + "px");
+    syncArrows(); placeFloats();
+  }
+  var lastH = 0;
+  function setPressed(m) { root.querySelectorAll(".bw-switch button").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-l") === m); }); }
+
+  /* keep each floating overlay over its tile: free to overhang the top, clipped at the tile's right edge and the strip's sides */
+  function placeFloats() {
+    floats.forEach(function (f) {
+      var m = f.tile.querySelector(".bw-media"); if (!m) return;
+      // tiles are positioned relative to the widget root, so offsets already include the overhang margin
+      var x = f.tile.offsetLeft - (track ? track.scrollLeft : 0), y = f.tile.offsetTop;
+      var w = m.offsetWidth, h = m.offsetHeight, W = root.offsetWidth;
+      var st = f.el.style; st.left = x + "px"; st.top = y + "px"; st.width = w + "px"; st.height = h + "px";
+      var cl = Math.max(0, -x), cr = Math.max(0, x + w - W);
+      st.clipPath = "inset(-" + Math.ceil(h) + "px " + cr + "px 0 " + cl + "px)";
+      st.visibility = x > W || x + w < 0 ? "hidden" : "visible";
+    });
   }
 
   /* overlay: { frames: ["bat-1.png", "bat-2.png", "bat-3.png"], fps: 12,     ← shot route: your own frames, swapped by code (sharpest)
@@ -430,9 +613,10 @@
       : '<img alt="" src="' + (o.hover === false || reduce ? o.src : (o.still || o.src)) + '">';
     return '<span class="bw-ov" aria-hidden="true" style="' + pos + '">' + inner + "</span>";
   }
-  function wireOverlay(a, o) {
+  function wireOverlay(a, o, scope) {
+    scope = scope || a;
     if (o.frames) {
-      var fr = a.querySelectorAll(".bw-shot img"), k = 0, tick = 0;
+      var fr = scope.querySelectorAll(".bw-shot img"), k = 0, tick = 0;
       var step = function () { fr[k].classList.remove("on"); k = (k + 1) % fr.length; fr[k].classList.add("on"); };
       var play = function () { if (!tick && !reduce) tick = setInterval(step, 1000 / (o.fps || 12)); };
       var stop = function () { clearInterval(tick); tick = 0; fr[k].classList.remove("on"); k = 0; fr[0].classList.add("on"); };
@@ -440,7 +624,7 @@
       return;
     }
     if (o.hover === false || reduce) return;
-    var v = a.querySelector(".bw-ov video"), im = a.querySelector(".bw-ov img");
+    var v = scope.querySelector(".bw-ov video"), im = scope.querySelector(".bw-ov img");
     if (im && o.still) { var pre = new Image(); pre.src = o.src; }
     a.addEventListener("pointerenter", function () {
       if (v) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }
@@ -466,7 +650,7 @@
 
   /* ---------- badge ---------- */
   function badgeHTML(isCase) {
-    return '<span class="bw-badge" aria-hidden="true">' + (isCase ? OPTIONS.caseLabel : '<span class="bw-x">view</span><span>+</span>') + "</span>";
+    return '<span class="bw-badge" aria-hidden="true">' + (isCase ? "<span>" + OPTIONS.caseLabel + inl(ICON.right) + "</span>" : '<span class="bw-x">view</span>' + ICON.plus) + "</span>";
   }
 
   /* follow: the badge leaves its corner and trails the pointer (16px below-right, flips near edges), springs back on leave */
@@ -540,7 +724,7 @@
       x = e.clientX; y = e.clientY;
       var kind = lb.classList.contains("open") ? null : kindOf(e);
       if (kind) {
-        if (c.getAttribute("data-kind") !== kind) { c.setAttribute("data-kind", kind); c.innerHTML = kind === "case" ? "read<br>case study →" : "view +"; }
+        if (c.getAttribute("data-kind") !== kind) { c.setAttribute("data-kind", kind); c.innerHTML = kind === "case" ? "read<br>case study" + inl(ICON.right) : "view" + inl(ICON.plus); }
         if (!c.classList.contains("on")) { cx = x; cy = y; c.classList.add("on"); }
         if (!raf) loop();
       } else if (c.classList.contains("on")) { c.classList.remove("on"); cancelAnimationFrame(raf); raf = 0; }
@@ -554,9 +738,9 @@
     lb.setAttribute("role", "dialog"); lb.setAttribute("aria-modal", "true"); lb.setAttribute("aria-hidden", "true");
     lb.innerHTML =
       '<div class="bw-lb-top"><span class="bw-lb-title"></span><button type="button" class="bw-lb-close">close ×</button></div>' +
-      '<div class="bw-lb-stage"><button type="button" class="bw-lb-nav prev" aria-label="previous">←</button>' +
+      '<div class="bw-lb-stage"><button type="button" class="bw-lb-nav prev" aria-label="previous">' + ICON.left + '</button>' +
       '<figure class="bw-lb-fig"></figure>' +
-      '<button type="button" class="bw-lb-nav next" aria-label="next">→</button></div>' +
+      '<button type="button" class="bw-lb-nav next" aria-label="next">' + ICON.right + '</button></div>' +
       '<div class="bw-lb-bot"><span class="bw-lb-count"></span><span class="bw-lb-cap"></span></div>';
     document.body.appendChild(lb);
   }
@@ -619,6 +803,37 @@
     window.addEventListener("hashchange", fromHash); fromHash();
   }
   window.bwLightbox = { open: open, close: close };
-  window.bwSetLayout = function (m) { OPTIONS.layout = m; track && (track.scrollLeft = 0); layout(); };
+  window.bwSetLayout = function (m) {
+    if (OPTIONS.gridMode === "overlay") { if (m === "grid") openIndex(); else closeIndex(); return; }
+    OPTIONS.layout = m; track && (track.scrollLeft = 0); layout();
+  };
+
+  /* ---------- grid view as a full-screen index (built once from the strip's own tiles) ---------- */
+  function openIndex() {
+    if (!track) return;
+    if (!ix) {
+      ix = document.createElement("div"); ix.className = "bw-index"; ix.setAttribute("role", "dialog"); ix.setAttribute("aria-modal", "true"); ix.setAttribute("aria-label", "all projects");
+      ix.innerHTML = '<div class="bw-ix-top"><span>all projects <small>(' + PROJECTS.length + ')</small></span><button type="button" class="bw-ix-close">close ×</button></div><div class="bw-ix-grid"></div>';
+      ix.style.setProperty("--bw-ratio", OPTIONS.ratio);
+      var g = ix.querySelector(".bw-ix-grid");
+      track.querySelectorAll(".bw-tile").forEach(function (t) {
+        var c = t.cloneNode(true); c.classList.remove("bw-on");
+        var bd = c.querySelector(".bw-badge"); if (bd) bd.style.translate = "";
+        c.querySelectorAll("video").forEach(function (v) { v.muted = true; v.autoplay = true; });
+        c.querySelectorAll(".bw-media > img, .bw-media > video").forEach(function (m) { m.style.removeProperty("--px"); m.style.removeProperty("--s"); });
+        c.addEventListener("click", function () { if (c.classList.contains("is-case")) closeIndex(); });
+        g.appendChild(c);
+      });
+      ix.querySelector(".bw-ix-close").onclick = closeIndex;
+      document.body.appendChild(ix);
+    }
+    ix.classList.add("open"); setPressed("grid");
+    introTiles([].slice.call(ix.querySelectorAll(".bw-tile")), true);
+    setTimeout(function () { ix.querySelector(".bw-ix-close").focus({ preventScroll: true }); }, 30);
+  }
+  function closeIndex() { if (ix) ix.classList.remove("open"); setPressed("rail"); }
+  window.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && ix && ix.classList.contains("open") && !lb.classList.contains("open")) { closeIndex(); e.stopPropagation(); }
+  }, true);
 })();
 </script>
