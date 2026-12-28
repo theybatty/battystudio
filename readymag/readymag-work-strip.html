@@ -8,10 +8,13 @@
 
 <style>
   :root {
-    --bw-bg: #d7cde5;            /* lavender page */
-    --bw-ink: #0b0016;           /* near-black purple */
-    --bw-rule: rgba(11, 0, 22, .85);
-    --bw-font: inherit;          /* swap for your Readymag text font name, e.g. "Inter Display" */
+    --bw-bg: #ddd5e9;            /* page lavender, as on battystudio.xyz */
+    --bw-ink: #000;
+    --bw-rule: #000;
+    --bw-font: "Inter Tight", Helvetica, Arial, sans-serif;   /* your Readymag text font (weight 400 everywhere on the site) */
+    --bw-balloon-ink: #ddd5e9;   /* text on the black balloon, as on "featured" */
+    /* the "featured" balloon from the live site: black disc with the highlight cut out */
+    --bw-balloon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill-rule='evenodd' d='M50 0a50 50 0 1 1 0 100A50 50 0 1 1 50 0ZM41.6 13.4C41.4 10.6 45.5 7.6 52 7.3C61 6.9 70 10.2 76.5 15.7C80 18.8 81.6 22.6 80.8 25.6C80.3 27.7 78.8 28.6 77.6 27.6C73 24.1 69.5 20.6 64.5 18.3C59 15.8 52 15.6 45 16C42.8 16.1 41.7 15.2 41.6 13.4Z'/%3E%3C/svg%3E");
     --bw-script: inherit;        /* optional: your script face for small accents */
     --bw-ease: cubic-bezier(.2, .7, .15, 1);
   }
@@ -19,7 +22,9 @@
   .bw-work, .bw-work * , .bw-lb, .bw-lb *, .bw-cursor { box-sizing: border-box; }
   .bw-work {
     position: relative; width: 100%; height: 100%; pointer-events: none;   /* only the strip itself takes clicks */
-    font-family: var(--bw-font); color: var(--bw-ink);
+    font-family: var(--bw-font); font-weight: 400; color: var(--bw-ink);
+    -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip; overflow-y: visible;   /* the bat may overhang the top, never widen the page */
     -webkit-font-smoothing: antialiased; user-select: none;
   }
   .bw-track, .bw-switch, .bw-arrow { pointer-events: auto; }
@@ -48,15 +53,25 @@
   .bw-tile:hover .bw-media > img, .bw-tile:hover .bw-media > video,
   .bw-tile:focus-visible .bw-media > img { --hv: 1.035; }
 
+  .bw-play {
+    position: absolute; left: calc(var(--k, 1) * 12px); bottom: calc(var(--k, 1) * 12px); z-index: 3;
+    width: max(26px, calc(var(--k, 1) * 30px)); height: max(26px, calc(var(--k, 1) * 30px));
+    padding: 0; border: 0; background: none; color: rgb(218, 190, 217); cursor: pointer; pointer-events: auto;
+  }
+  .bw-play svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .bw-play .bw-ring { transform: rotate(-90deg); transform-origin: 28px 28px; }
+  .bw-play .bw-pa { display: none; } .bw-play.is-on .bw-pa { display: inline; } .bw-play.is-on .bw-pl { display: none; }
+  .bw-play:focus-visible { outline: 2px solid var(--bw-balloon-ink); outline-offset: 2px; border-radius: 50%; }
+
   /* ---- labels row (matches: "name (meta)" right-aligned, rule above) ---- */
   .bw-label {
     height: var(--bw-label-h, 48px); display: flex; align-items: center; justify-content: flex-end;
     gap: .3em; padding: 0 .8em; border-top: 1px solid var(--bw-rule);
-    font-size: var(--bw-label-fs, 16px); letter-spacing: -.01em; line-height: 1;
+    font-size: max(11px, calc(var(--k, 1) * 15px)); line-height: calc(var(--k, 1) * 20px); letter-spacing: normal; font-weight: 400;
     white-space: nowrap; overflow: hidden;
   }
   .bw-t { flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; }
-  .bw-m { font-size: .72em; opacity: .9; flex: 0 0 auto; }
+  .bw-m { font-size: calc(11em / 15); flex: 0 0 auto; }   /* 11px next to the 15px title */
   /* icons are drawn, not typed, so they sit dead-centre in their circles in any font */
   .bw-i { display: block; width: 62%; height: 62%; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
   .bw-i.inl { display: inline-block; width: .8em; height: .8em; vertical-align: -.06em; margin-left: .15em; }
@@ -76,30 +91,15 @@
      follow = leaves its corner and trails the pointer · expand = grows in place · split = hidden on desktop, bubble cursor instead */
   .bw-badge {
     position: absolute; z-index: 2; top: 4%; right: 4%; display: flex; align-items: center; justify-content: center; gap: .3em;
-    box-sizing: border-box; border-radius: 999px; pointer-events: none; white-space: nowrap;
-    transition: rotate .5s var(--bw-ease), scale .5s var(--bw-ease), background .3s, color .3s, border-color .3s, padding .45s var(--bw-ease), opacity .25s;
+    width: 19%; min-width: 58px; aspect-ratio: 1; pointer-events: none; white-space: nowrap; line-height: 1.05; flex-direction: column; gap: .15em;
+    background: #000; color: var(--bw-balloon-ink); font-size: max(10px, 3.1cqw); -webkit-font-smoothing: antialiased;
+    -webkit-mask: var(--bw-balloon) center / 100% 100% no-repeat; mask: var(--bw-balloon) center / 100% 100% no-repeat;
+    transition: scale .5s var(--bw-ease), opacity .25s;
   }
-  .bw-x { display: none; font-size: 15px; line-height: 1; }
-  .is-lb .bw-badge .bw-i { width: 22px; height: 22px; }
-  .is-lb.bw-on .bw-badge .bw-i, .is-lb:focus-visible .bw-badge .bw-i, html[data-bw-cursor="expand"] .is-lb:hover .bw-badge .bw-i { width: 15px; height: 15px; }
-  .is-case .bw-badge {           /* the existing black "featured >" disc, now = case study */
-    width: clamp(56px, 26%, 140px); aspect-ratio: 1; padding: 0 .8em; white-space: normal; text-align: center; line-height: 1.05;
-    background: var(--bw-ink); color: #fff; font-size: 15px; font-size: clamp(10px, 4cqw, 19px); rotate: 8deg;
-  }
-  .is-lb .bw-badge {             /* quieter outlined "+" = opens on this page */
-    height: 48px; min-width: 48px; padding: 0; border: 1px solid rgba(255,255,255,.9); color: #fff; font-size: 24px; line-height: 0;
-    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); background: rgba(11,0,22,.18);
-  }
-  /* open state: following (follow), hovered (expand), or keyboard focus (every mode) */
-  .is-case.bw-on .bw-badge, .is-case:focus-visible .bw-badge,
-  html[data-bw-cursor="expand"] .is-case:hover .bw-badge { rotate: 0deg; }
-  .is-case:focus-visible .bw-badge,
-  html[data-bw-cursor="expand"] .is-case:hover .bw-badge { scale: 1.08; background: #a57fe0; color: var(--bw-ink); }
-  .is-lb.bw-on .bw-badge, .is-lb:focus-visible .bw-badge,
-  html[data-bw-cursor="expand"] .is-lb:hover .bw-badge {
-    background: rgba(215,205,229,.94); color: var(--bw-ink); border-color: var(--bw-ink); padding: 0 1em;
-  }
-  .is-lb.bw-on .bw-x, .is-lb:focus-visible .bw-x, html[data-bw-cursor="expand"] .is-lb:hover .bw-x { display: inline; }
+  .bw-badge .bw-i { width: .85em; height: .85em; }
+  .bw-badge > span { display: flex; flex-direction: column; align-items: center; gap: .15em; }
+  .bw-x { display: inline; }
+  .bw-tile:focus-visible .bw-badge, html[data-bw-cursor="expand"] .bw-tile:hover .bw-badge { scale: 1.08; }
   .bw-on .bw-badge { will-change: translate; }
   /* split: no badge on desktop until keyboard focus; touch keeps it */
   @media (hover: hover) and (pointer: fine) {
@@ -121,9 +121,9 @@
 
   /* ---- visitor view switch: its own slim row under the strip, right-aligned (above the logo) ---- */
   .bw-switch {
-    position: absolute; right: 0; bottom: 0; z-index: 3; height: var(--bw-switch-h, 40px);
+    position: absolute; right: 0; bottom: 0; z-index: 25; height: var(--bw-switch-h, 40px);
     display: flex; align-items: center; justify-content: flex-end; gap: .2em; padding: 0 .55em;
-    font-size: var(--bw-switch-fs, 13px);
+    font-size: max(10px, calc(var(--k, 1) * 13px));
   }
   .bw-switch button {
     font: inherit; color: var(--bw-ink); background: none; border: 0; padding: .35em .25em; cursor: pointer; opacity: .55;
@@ -135,7 +135,7 @@
   /* overlay (e.g. the bat) layered on a tile; plays on hover */
   .bw-media .bw-ov, .bw-float .bw-ov { position: absolute; z-index: 1; pointer-events: none; display: block; }
   /* floating layer: the bat sits above the strip so it can overhang the top, clipped at its tile's right edge */
-  .bw-float { position: absolute; top: 0; left: 0; z-index: 2; pointer-events: none; }
+  .bw-float { position: absolute; top: 0; left: 0; z-index: 20; pointer-events: none; }   /* always above the cards, also mid-deal */
   .bw-float .bw-ov img, .bw-media .bw-ov img, .bw-media .bw-ov video {
     position: static; width: 100%; height: auto; object-fit: contain; transform: none !important; transition: none;
   }
@@ -153,7 +153,7 @@
 
   /* ---- rail arrows ---- */
   .bw-arrow {
-    position: absolute; top: calc(var(--bw-top, 0px) + var(--bw-media-h) / 2); z-index: 3; translate: 0 -50%;
+    position: absolute; top: calc(var(--bw-top, 0px) + var(--bw-media-h) / 2); z-index: 25; translate: 0 -50%;
     display: grid; place-items: center; padding: 0; line-height: 0;
     width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--bw-ink);
     background: var(--bw-bg); color: var(--bw-ink); font: inherit; font-size: 18px; cursor: pointer;
@@ -168,14 +168,16 @@
   /* ---- cursor follower (mounted on <body>) ---- */
   .bw-cursor {
     position: fixed; left: 0; top: 0; z-index: 2147483000; pointer-events: none;
-    width: 104px; height: 104px; margin: 14px 0 0 14px; border-radius: 50%;   /* offset below-right: never covers the click point */
-    display: grid; place-items: center; text-align: center; line-height: 1.05;
-    font-family: var(--bw-font); font-size: 14px; letter-spacing: -.01em;
+    width: var(--bw-cur, 104px); height: var(--bw-cur, 104px); margin: 14px 0 0 14px;   /* offset below-right: never covers the click point */
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .2em; text-align: center; line-height: 1; white-space: nowrap;
+    -webkit-font-smoothing: antialiased;
+    font-family: var(--bw-font); font-weight: 400; font-size: var(--bw-cur-fs, 13px);
+    background: #000; color: var(--bw-balloon-ink);
+    -webkit-mask: var(--bw-balloon) center / 100% 100% no-repeat; mask: var(--bw-balloon) center / 100% 100% no-repeat;
     opacity: 0; transform: scale(.4); transition: opacity .25s, transform .45s var(--bw-ease), background .25s;
   }
   .bw-cursor.on { opacity: 1; transform: scale(1); }
-  .bw-cursor[data-kind="case"] { background: var(--bw-ink); color: #fff; }
-  .bw-cursor[data-kind="lb"] { background: rgba(215,205,229,.92); color: var(--bw-ink); border: 1px solid var(--bw-ink); }
+  .bw-cursor .bw-i { width: .85em; height: .85em; }
   @media (hover: none), (pointer: coarse) { .bw-cursor { display: none; } }
 
   /* ---- lightbox (mounted on <body>) ---- */
@@ -237,18 +239,27 @@
     opacity: 0; visibility: hidden; transition: opacity .4s var(--bw-ease), visibility 0s .4s;
   }
   .bw-index.open { opacity: 1; visibility: visible; transition: opacity .4s var(--bw-ease); }
-  .bw-ix-top {
-    position: sticky; top: 0; z-index: 3; display: flex; align-items: baseline; justify-content: space-between; gap: 1em;
-    padding: 16px 22px; background: var(--bw-bg); border-bottom: 1px solid var(--bw-rule); font-size: clamp(15px, 1.4vw, 24px);
+  .bw-ix-top {   /* sizes are design px x page scale (--k), like the rest of the site: 20px nav, -1px tracking */
+    position: sticky; top: 0; z-index: 3; display: flex; align-items: flex-start; justify-content: space-between; gap: 1em;
+    min-height: calc(var(--k) * 50px); padding: calc(var(--k) * 1px) calc(var(--k) * 10px) calc(var(--k) * 8px);
+    background: var(--bw-bg); border-bottom: 1px solid var(--bw-rule);
+    font-size: max(15px, calc(var(--k) * 20px)); line-height: calc(var(--k) * 20px); letter-spacing: calc(var(--k) * -1px);
   }
-  .bw-ix-top small { font-size: .7em; }
+  .bw-ix-top small { font-size: calc(13em / 20); letter-spacing: normal; }
+  /* /plume: "batty.studio", 38px, -1px tracking, centred, widget top at -5px, 52px line */
+  .bw-ix-logo {
+    position: absolute; left: 50%; top: calc(var(--k) * -5px); translate: -50% 0; white-space: nowrap; pointer-events: none;
+    font-family: var(--bw-logo-font, serif); font-weight: 400; font-size: calc(var(--k) * 38px); line-height: calc(var(--k) * 52px);
+    letter-spacing: calc(var(--k) * -1px); color: rgb(4, 3, 3);
+  }
+  img.bw-ix-logo { width: calc(var(--k) * 96px); height: auto; top: calc(var(--k) * 6px); }
   .bw-ix-top button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: .18em; text-decoration-thickness: 1px; }
   .bw-ix-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   @media (max-width: 900px) { .bw-ix-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 560px) { .bw-ix-grid { grid-template-columns: minmax(0, 1fr); } }
   .bw-ix-grid .bw-tile { border-bottom: 1px solid var(--bw-rule); }
   .bw-ix-grid .bw-media { height: auto; aspect-ratio: var(--bw-ratio, .977); }
-  .bw-ix-grid .bw-label { font-size: clamp(13px, 1.25vw, 22px); height: 48px; }
+  .bw-ix-grid .bw-label { height: calc(var(--k) * 48px); }
 
   @media (prefers-reduced-motion: reduce) {
     .bw-work *, .bw-lb *, .bw-cursor, .bw-index { transition: none !important; animation: none !important; }
@@ -280,8 +291,8 @@
       images: [ ASSET + "batty-sound/01.jpg", ASSET + "batty-sound/02.jpg" ],
       // the bat inside the tile (scrolls with it). Delete this line to keep the bat a Readymag widget.
       // the bat: floats above the strip (overhangs the top, clipped at this tile's right edge), cycles on hover.
-      // frame 4 first = the texture showing at rest on the live site
-      overlay: { float: true, frames: [ ASSET + "shared/bat-4.webp", ASSET + "shared/bat-1.webp", ASSET + "shared/bat-2.webp", ASSET + "shared/bat-3.webp" ],
+      // first frame = the one showing before and after hover: bat-1, the heaviest line weight
+      overlay: { float: true, frames: [ ASSET + "shared/bat-1.webp", ASSET + "shared/bat-2.webp", ASSET + "shared/bat-3.webp", ASSET + "shared/bat-4.webp" ],
                  fps: 12, left: "33.33%", top: "-9.83%", width: "80.07%" } },
     { slug: "plume", title: "plume", meta: "case study", type: "case",
       href: "/plume", thumb: ASSET + "plume/thumb-3.jpg" },
@@ -305,7 +316,10 @@
     overhang: 0,           // px of empty space above the strip for the bat to overhang into (raise if Readymag clips it)
     textScale: 1,          // multiply all strip text sizes (e.g. 0.9 = 10% smaller)
     // motion (needs GSAP on the page; without it everything still works, just without these)
-    intro: "shutter",      // load-in, one tile at a time: "shutter" | "focus" | "deal" | "none"
+    intro: "deal",         // strip load-in, one tile at a time: "deal" | "focus" | "shutter" | "none"
+    gridIntro: "focus",    // grid load-in each time it opens (deal is a rail idea, so the grid uses focus)
+    designW: 1026,         // your Readymag page width; outside Readymag, sizes scale from it
+    logo: { text: "batty.studio", font: '"p22-roanoke-script", hwwt', img: "" },   // grid header; copies the font of your on-page logo when it finds one
     smooth: true,          // desktop: momentum drag, glide-and-settle on tiles, eased arrows
     parallax: 0.06,        // images drift inside their tiles as the strip moves (0 = off)
     skew: 2.5,             // max lean in degrees at full speed (0 = off)
@@ -344,6 +358,35 @@
   var inl = function (svg) { return svg.replace('class="bw-i"', 'class="bw-i inl"'); };
   var isVid = function (s) { return /\.(mp4|webm|mov)(\?|$)/i.test(s); };
   var norm = function (it) { return typeof it === "string" ? { src: it, alt: "" } : it; };
+  // play / pause drawn as on your Readymag video widget: icon + faint ring + progress arc
+  var PLAY = '<button type="button" class="bw-play" aria-label="Play video"><svg viewBox="0 0 56 56" fill="none" aria-hidden="true">' +
+    '<path class="bw-pl" d="M21 34.7V21.3c0-2.33 2.54-3.77 4.54-2.57l11.17 6.7c1.94 1.17 1.94 3.98 0 5.15l-11.17 6.7c-2 1.2-4.54-.24-4.54-2.57Z" fill="currentColor" stroke="currentColor" stroke-width="2"/>' +
+    '<path class="bw-pa" d="M23 20v16M33 20v16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' +
+    '<circle cx="28" cy="28" r="23" stroke="currentColor" stroke-width="2" opacity=".1"/>' +
+    '<circle class="bw-ring" cx="28" cy="28" r="23" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="144.51" stroke-dashoffset="144.51"/></svg></button>';
+  var videosReady = false;                                   // tiles show their poster until the load-in has finished
+  function wireVideo(scope, auto) {
+    scope.querySelectorAll(".bw-media > video").forEach(function (v) {
+      var b = v.parentNode.querySelector(".bw-play"), ring = b && b.querySelector(".bw-ring"), raf = 0;
+      if (!b || v._bw) return; v._bw = 1;
+      function draw() { if (v.duration) ring.style.strokeDashoffset = (144.51 * (1 - v.currentTime / v.duration)).toFixed(2); raf = v.paused ? 0 : requestAnimationFrame(draw); }
+      v.addEventListener("play", function () { b.classList.add("is-on"); b.setAttribute("aria-label", "Pause video"); if (!raf) draw(); });
+      v.addEventListener("pause", function () { b.classList.remove("is-on"); b.setAttribute("aria-label", "Play video"); });
+      b.addEventListener("click", function (e) {
+        e.preventDefault(); e.stopPropagation();             // the tile link stays put
+        if (v.paused) { v._userPaused = false; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } else { v._userPaused = true; v.pause(); }
+      });
+      b.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
+      if (auto) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }
+    });
+  }
+  function tryPlay(v) { if (videosReady && !v._userPaused && v._inView) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } }
+  function releaseVideos() { videosReady = true; root.querySelectorAll(".bw-media > video").forEach(tryPlay); }
+  function pageScale() {                                    // Readymag's own page scale (design px → screen px)
+    var e = document.querySelector("[pagescale]"); var s = e && parseFloat(e.getAttribute("pagescale"));
+    return s || window.innerWidth / (OPTIONS.designW || 1026);
+  }
+  var inRM = !!root.closest(".rmwidget");
 
   /* ---------- strip ---------- */
   var track, prevBtn, nextBtn, dragged = false, autoH = null, floats = [], ix = null;
@@ -360,7 +403,7 @@
       if (isCase && p.newTab) { a.target = "_blank"; a.rel = "noopener"; }
       var media = '<div class="bw-media">' +
         (p.video && !reduce
-          ? '<video muted loop playsinline preload="metadata" poster="' + (p.thumb || "") + '" src="' + p.video + '"></video>'
+          ? '<video muted loop playsinline preload="metadata" poster="' + (p.thumb || "") + '" src="' + p.video + '"></video>' + PLAY
           : '<img alt="" decoding="async" src="' + p.thumb + '">') +
         (p.overlay && !p.overlay.float ? overlayHTML(p.overlay) : "") +
         badgeHTML(isCase) + "</div>";
@@ -414,11 +457,12 @@
     if ("IntersectionObserver" in window) {
       var io = new IntersectionObserver(function (ents) {
         ents.forEach(function (en) {
-          var v = en.target; if (en.isIntersecting) { var pr = v.play(); if (pr && pr.catch) pr.catch(function(){}); } else v.pause();
+          var v = en.target; v._inView = en.isIntersecting; if (en.isIntersecting) tryPlay(v); else v.pause();
         });
       }, { threshold: 0.15 });
       root.querySelectorAll(".bw-media > video").forEach(function (v) { io.observe(v); });
     }
+    wireVideo(root, false);
 
     if (OPTIONS.switcher) {
       try { var saved = localStorage.getItem("bw-layout"); if (OPTIONS.gridMode !== "overlay" && (saved === "rail" || saved === "grid")) OPTIONS.layout = saved; } catch (e) {}
@@ -524,20 +568,37 @@
     }
   };
   function introTiles(tiles, isGrid) {
-    var gs = G(), kind = OPTIONS.intro;
+    var gs = G(), kind = isGrid ? (OPTIONS.gridIntro || OPTIONS.intro) : OPTIONS.intro;
     if (!gs || reduce || !INTRO[kind] || !tiles.length) return null;
     var stagger = isGrid ? { each: 0.09, grid: "auto", from: "start" } : 0.14;
-    if (isGrid && kind === "deal") kind = "shutter";        // dealing is a rail idea; the grid cascades instead
+    if (isGrid && kind === "deal") kind = "focus";          // dealing is a rail idea
     return INTRO[kind](gs, tiles, stagger);
   }
+  // the bat floats outside its tile, so it gets the same move as that tile, at the same moment
+  function introFloat(gs, tl, f, i, inView) {
+    var kind = OPTIONS.intro, at = i * 0.14, el = f.el, t = f.tile;
+    if (kind === "deal") {
+      var ox = t.offsetLeft - (track ? track.scrollLeft : 0) + t.offsetWidth / 2 - (parseFloat(el.style.left) || 0);
+      var oy = t.offsetTop + t.offsetHeight / 2 - (parseFloat(el.style.top) || 0);
+      gs.set(el, { transformOrigin: ox + "px " + oy + "px" });
+      tl.from(el, { x: inView[0].offsetLeft - t.offsetLeft, y: 24, rotation: (i % 2 ? -1 : 1) * (2 + i), duration: 1.2, ease: "expo.out", clearProps: "transform,transformOrigin" }, at);
+    } else if (kind === "focus") {
+      tl.fromTo(el, { opacity: 0, filter: "blur(18px)", scale: 0.96 }, { opacity: 1, filter: "blur(0px)", scale: 1, duration: 1.3, ease: "power2.out", clearProps: "filter,opacity,scale,transform" }, at);
+    } else {
+      tl.fromTo(el, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.9, ease: "expo.out", clearProps: "opacity,transform" }, at + 0.45);
+    }
+  }
   function armIntro() {
-    if (OPTIONS.intro === "none" || reduce) return;
+    if (OPTIONS.intro === "none" || reduce || !INTRO[OPTIONS.intro]) { setTimeout(releaseVideos, 400); return; }
+    var fallback = setTimeout(releaseVideos, 3500);           // no GSAP on the page: just start
     whenGsap(function (gs) {
+      clearTimeout(fallback);
       var tiles = [].slice.call(track.querySelectorAll(".bw-tile")), W = root.offsetWidth;
       var inView = tiles.filter(function (t) { return t.offsetLeft - track.scrollLeft < W; });   // only what's on screen; the rest just appear
-      var tl = introTiles(inView, false); if (!tl) return;
+      var tl = introTiles(inView, false); if (!tl) { releaseVideos(); return; }
+      floats.forEach(function (f) { var i = inView.indexOf(f.tile); if (i > -1) introFloat(gs, tl, f, i, inView); });
+      tl.eventCallback("onComplete", releaseVideos);              // the video starts on its poster, then plays once it has landed
       tl.pause(0);                                                   // hidden until the strip scrolls into view
-      floats.forEach(function (f) { gs.set(f.el, { opacity: 0 }); tl.to(f.el, { opacity: 1, duration: 0.6, ease: "power2.out", clearProps: "opacity" }, 0.9); });
       var io = new IntersectionObserver(function (ents) {
         if (ents.some(function (e) { return e.isIntersecting; })) { io.disconnect(); tl.play(0); }
       }, { threshold: 0.25 });
@@ -576,9 +637,8 @@
     root.style.setProperty("--bw-label-h", L + "px");
     root.style.setProperty("--bw-tile-w", tw);
     root.style.setProperty("--bw-ratio", OPTIONS.ratio);
-    // text follows the widget's own width (Readymag scales the widget, so viewport units would double up)
-    root.style.setProperty("--bw-label-fs", Math.max(11, Math.min(26, W * 0.0128 * t)).toFixed(2) + "px");
-    root.style.setProperty("--bw-switch-fs", Math.max(10, Math.min(17, W * 0.0097 * t)).toFixed(2) + "px");
+    // sizes are the site's design px: inside Readymag that is already true (k = 1); elsewhere scale from the page width
+    root.style.setProperty("--k", ((inRM ? 1 : W / (OPTIONS.designW || 1026)) * t).toFixed(4));
     syncArrows(); placeFloats();
   }
   var lastH = 0;
@@ -709,6 +769,8 @@
     var c = document.querySelector(".bw-cursor");
     if (c) return;                                            // already running from another instance
     c = document.createElement("div"); c.className = "bw-cursor"; c.setAttribute("aria-hidden", "true"); document.body.appendChild(c);
+    function size() { var k = pageScale(); c.style.setProperty("--bw-cur", Math.round(Math.max(64, Math.min(116, 66 * k))) + "px"); c.style.setProperty("--bw-cur-fs", Math.max(11, 11.5 * k).toFixed(1) + "px"); }
+    size(); window.addEventListener("resize", size);
     var x = 0, y = 0, cx = 0, cy = 0, raf = 0;
     function loop() { cx += (x - cx) * .22; cy += (y - cy) * .22; c.style.translate = cx + "px " + cy + "px"; raf = requestAnimationFrame(loop); }
     function kindOf(e) {
@@ -724,7 +786,7 @@
       x = e.clientX; y = e.clientY;
       var kind = lb.classList.contains("open") ? null : kindOf(e);
       if (kind) {
-        if (c.getAttribute("data-kind") !== kind) { c.setAttribute("data-kind", kind); c.innerHTML = kind === "case" ? "read<br>case study" + inl(ICON.right) : "view" + inl(ICON.plus); }
+        if (c.getAttribute("data-kind") !== kind) { c.setAttribute("data-kind", kind); c.innerHTML = kind === "case" ? "<span>" + OPTIONS.caseLabel + "</span>" + ICON.right : "<span>view</span>" + ICON.plus; }
         if (!c.classList.contains("on")) { cx = x; cy = y; c.classList.add("on"); }
         if (!raf) loop();
       } else if (c.classList.contains("on")) { c.classList.remove("on"); cancelAnimationFrame(raf); raf = 0; }
@@ -789,6 +851,7 @@
   if (!window.__bwLbBound) {
     window.__bwLbBound = true;
     document.addEventListener("click", function (e) {
+      if (e.target.closest && e.target.closest(".bw-play")) return;   // play / pause stays on the tile
       var a = e.target.closest && e.target.closest('a[href*="#lb-"]');
       var tile = e.target.closest && e.target.closest(".bw-tile");
       if (tile && dragged) { e.preventDefault(); e.stopPropagation(); return; }
@@ -813,23 +876,41 @@
     if (!track) return;
     if (!ix) {
       ix = document.createElement("div"); ix.className = "bw-index"; ix.setAttribute("role", "dialog"); ix.setAttribute("aria-modal", "true"); ix.setAttribute("aria-label", "all projects");
-      ix.innerHTML = '<div class="bw-ix-top"><span>all projects <small>(' + PROJECTS.length + ')</small></span><button type="button" class="bw-ix-close">close ×</button></div><div class="bw-ix-grid"></div>';
+      ix.innerHTML = '<div class="bw-ix-top"><span>all projects <small>(' + PROJECTS.length + ')</small></span>' + logoHTML() + '<button type="button" class="bw-ix-close">close ×</button></div><div class="bw-ix-grid"></div>';
       ix.style.setProperty("--bw-ratio", OPTIONS.ratio);
       var g = ix.querySelector(".bw-ix-grid");
       track.querySelectorAll(".bw-tile").forEach(function (t) {
         var c = t.cloneNode(true); c.classList.remove("bw-on");
         var bd = c.querySelector(".bw-badge"); if (bd) bd.style.translate = "";
-        c.querySelectorAll("video").forEach(function (v) { v.muted = true; v.autoplay = true; });
+        c.querySelectorAll("video").forEach(function (v) { v.muted = true; v._bw = 0; });
         c.querySelectorAll(".bw-media > img, .bw-media > video").forEach(function (m) { m.style.removeProperty("--px"); m.style.removeProperty("--s"); });
         c.addEventListener("click", function () { if (c.classList.contains("is-case")) closeIndex(); });
         g.appendChild(c);
       });
       ix.querySelector(".bw-ix-close").onclick = closeIndex;
       document.body.appendChild(ix);
+      wireVideo(ix, true);
+      window.addEventListener("resize", function () { ix.style.setProperty("--k", pageScale().toFixed(4)); });
     }
+    ix.style.setProperty("--k", pageScale().toFixed(4));
     ix.classList.add("open"); setPressed("grid");
     introTiles([].slice.call(ix.querySelectorAll(".bw-tile")), true);
     setTimeout(function () { ix.querySelector(".bw-ix-close").focus({ preventScroll: true }); }, 30);
+  }
+  // grid header logo: the same face as your logo on the page (found by its text), else OPTIONS.logo.font if loaded, else the image
+  function logoHTML() {
+    var L = OPTIONS.logo || {}, txt = L.text || "batty.studio", fam = "";
+    var all = document.querySelectorAll("body *:not(script):not(style)");
+    for (var i = 0; i < all.length && !fam; i++) {
+      var e = all[i];
+      if (e.children.length === 0 && e.textContent.trim() === txt && !e.closest(".bw-work, .bw-index, .bw-lb")) fam = getComputedStyle(e).fontFamily;
+    }
+    if (!fam && L.font && document.fonts) {
+      var names = L.font.split(",").map(function (n) { return n.trim().replace(/["']/g, ""); });
+      document.fonts.forEach(function (f) { if (!fam && f.status === "loaded" && names.indexOf(f.family.replace(/["']/g, "")) > -1) fam = L.font; });
+    }
+    if (fam) return '<span class="bw-ix-logo" style="--bw-logo-font:' + fam.replace(/"/g, "&quot;") + '">' + txt + "</span>";
+    return L.img ? '<img class="bw-ix-logo" alt="' + txt + '" src="' + L.img + '">' : '<span class="bw-ix-logo">' + txt + "</span>";
   }
   function closeIndex() { if (ix) ix.classList.remove("open"); setPressed("rail"); }
   window.addEventListener("keydown", function (e) {
