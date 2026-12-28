@@ -306,11 +306,15 @@
   /*PROJECTS_END*/
 
   var OPTIONS = {
-    layout: "rail",        // starting view: "rail" (scroll)
-    gridMode: "overlay",   // "overlay": grid opens full-screen over the page | "fit": grid squeezes into the widget box
+    layout: "rail",        // this page's view: "rail" (scroll page) | "grid" (grid page)
+    gridMode: "page",      // "page": grid is its own Readymag page (below) | "overlay": full-screen over this page | "fit": squeezes into the widget box
+    scrollPage: "/",       // page mode: address of the scroll page (your homepage)
+    gridPage: "/grid",     // page mode: address of the grid page (duplicate of the homepage)
+    row2: "[data-bw-row2]",// grid page: projects 4+ go into this element (a second Code widget under the bio / logo)
     switcher: true,        // show the "scroll / grid" toggle to visitors
     switchH: 40,           // px row reserved under the strip for that toggle (make the widget this much taller)
-    visible: 3.3,          // rail: tiles in view (the .3 peek = "there's more →")
+    peek: 28,              // scroll: design px of the 4th tile showing at the right, just enough to say "drag →" (0 = use "visible")
+    visible: 3.3,          // scroll, when peek is 0: tiles in view
     ratio: 0.977,          // tile width / height, measured from your original tiles (keeps the same crop)
     keepRatio: true,       // true: tile height follows the ratio; the console prints the widget height to use
     overhang: 0,           // px of empty space above the strip for the bat to overhang into (raise if Readymag clips it)
@@ -423,6 +427,7 @@
       m.addEventListener("error", function () { missing(a.querySelector(".bw-media"), p.video && !reduce ? p.video : p.thumb, p.title); });
       track.appendChild(a);
     });
+    if (OPTIONS.gridMode === "page" && OPTIONS.layout === "grid") mountRow2();
     autoH = root.offsetHeight < 80;                          // widget/container gave no height → size from width
     root.appendChild(track);
     floats.forEach(function (f) { root.appendChild(f.el); });
@@ -461,16 +466,18 @@
         });
       }, { threshold: 0.15 });
       root.querySelectorAll(".bw-media > video").forEach(function (v) { io.observe(v); });
+      if (r2) r2.querySelectorAll(".bw-media > video").forEach(function (v) { io.observe(v); });
     }
     wireVideo(root, false);
 
     if (OPTIONS.switcher) {
-      try { var saved = localStorage.getItem("bw-layout"); if (OPTIONS.gridMode !== "overlay" && (saved === "rail" || saved === "grid")) OPTIONS.layout = saved; } catch (e) {}
+      try { var saved = localStorage.getItem("bw-layout"); if (OPTIONS.gridMode === "fit" && (saved === "rail" || saved === "grid")) OPTIONS.layout = saved; } catch (e) {}
       var sw = document.createElement("div"); sw.className = "bw-switch"; sw.setAttribute("role", "group"); sw.setAttribute("aria-label", "view");
       sw.innerHTML = '<button type="button" data-l="rail">scroll</button><span>/</span><button type="button" data-l="grid">grid</button>';
       sw.addEventListener("click", function (e) {
         var b = e.target.closest("button"); if (!b) return;
         var l = b.getAttribute("data-l");
+        if (OPTIONS.gridMode === "page") { if (l !== OPTIONS.layout) location.href = l === "grid" ? OPTIONS.gridPage : OPTIONS.scrollPage; return; }
         if (OPTIONS.gridMode === "overlay") { if (l === "grid") openIndex(); else closeIndex(); return; }
         try { localStorage.setItem("bw-layout", l); } catch (er) {}
         window.bwSetLayout(l);
@@ -483,6 +490,52 @@
   }
   if (fine && MODE === "split") initCursor();
   if (OPTIONS.nativeBadges) { decorateNative(); watchNative(); }
+
+  /* ---------- grid page: second row in its own box (Readymag can't push widgets down, so it gets its own Code widget) ---------- */
+  var r2, r2Tiles = r2Tiles || [];   // no reset here: mountRow2() may already have run above
+  function mountRow2() {
+    r2Tiles = [].slice.call(track.querySelectorAll(".bw-tile")).slice(3);
+    if (!r2Tiles.length) return;
+    r2Tiles.forEach(function (t) { t.remove(); });           // off row 1 straight away, so nothing jumps
+    var n = 0;
+    (function find() {
+      var host = document.querySelector(OPTIONS.row2);
+      if (!host) {
+        if (++n < 50) return setTimeout(find, 100);          // Readymag may add the other widget a moment later (5s max)
+        console.warn("[bw-work] no " + OPTIONS.row2 + " on this page: projects 4+ stay in row 1. Add a Code widget under the bio / logo with <div data-bw-row2></div>.");
+        r2Tiles.forEach(function (t) { track.appendChild(t); }); layout(); return;
+      }
+      r2 = document.createElement("div"); r2.className = "bw-work bw-row2"; r2.setAttribute("data-layout", "grid");
+      var t2 = document.createElement("div"); t2.className = "bw-track"; r2.appendChild(t2);
+      r2Tiles.forEach(function (t) { t2.appendChild(t); });
+      host.appendChild(r2);
+      wireVideo(r2, false);
+      if (typeof io !== "undefined" && io) r2.querySelectorAll(".bw-media > video").forEach(function (v) { io.observe(v); });
+      new ResizeObserver(layoutRow2).observe(r2); layoutRow2();
+      armRow2Intro();
+    })();
+  }
+  function cols(W) { return W < 640 ? 2 : 3; }               // phones: two across
+  function layoutRow2() {
+    if (!r2) return;
+    var W = r2.offsetWidth, L = OPTIONS.labelH, c = cols(W), rows = Math.ceil(r2Tiles.length / c);
+    var mediaH = W / c / OPTIONS.ratio, H = Math.round(rows * (mediaH + L));
+    r2.style.height = H + "px";
+    if (r2._h !== H) { r2._h = H; console.info("[bw-work] row 2 height " + H + "px at width " + W + "px: set the row 2 Code widget to this height."); }
+    var st = r2.style, inRM2 = !!r2.closest(".rmwidget");
+    st.setProperty("--bw-top", "0px"); st.setProperty("--bw-switch-h", "0px"); st.setProperty("--bw-media-h", mediaH + "px");
+    st.setProperty("--bw-label-h", L + "px"); st.setProperty("--bw-tile-w", (100 / c) + "%"); st.setProperty("--bw-ratio", OPTIONS.ratio);
+    st.setProperty("--k", ((inRM2 ? 1 : W / (OPTIONS.designW || 1026)) * (OPTIONS.textScale || 1)).toFixed(4));
+  }
+  function armRow2Intro() {
+    if (reduce) return;
+    whenGsap(function (gs) {
+      var tl = introTiles(r2Tiles, true); if (!tl) return;
+      tl.pause(0);
+      var o = new IntersectionObserver(function (ents) { if (ents.some(function (e) { return e.isIntersecting; })) { o.disconnect(); tl.play(0); } }, { threshold: 0.2 });
+      o.observe(r2);
+    });
+  }
 
   function mkArrow(cls, txt, dir) {
     var b = document.createElement("button");
@@ -575,8 +628,8 @@
     return INTRO[kind](gs, tiles, stagger);
   }
   // the bat floats outside its tile, so it gets the same move as that tile, at the same moment
-  function introFloat(gs, tl, f, i, inView) {
-    var kind = OPTIONS.intro, at = i * 0.14, el = f.el, t = f.tile;
+  function introFloat(gs, tl, f, i, inView, kind, isGrid) {
+    kind = kind || OPTIONS.intro; var at = i * (isGrid ? 0.09 : 0.14), el = f.el, t = f.tile;
     if (kind === "deal") {
       var ox = t.offsetLeft - (track ? track.scrollLeft : 0) + t.offsetWidth / 2 - (parseFloat(el.style.left) || 0);
       var oy = t.offsetTop + t.offsetHeight / 2 - (parseFloat(el.style.top) || 0);
@@ -589,14 +642,17 @@
     }
   }
   function armIntro() {
-    if (OPTIONS.intro === "none" || reduce || !INTRO[OPTIONS.intro]) { setTimeout(releaseVideos, 400); return; }
+    var k0 = OPTIONS.layout === "grid" && OPTIONS.gridMode === "page" ? (OPTIONS.gridIntro || OPTIONS.intro) : OPTIONS.intro;
+    if (k0 === "none" || reduce || !INTRO[k0 === "deal" && OPTIONS.layout === "grid" ? "focus" : k0]) { setTimeout(releaseVideos, 400); return; }
     var fallback = setTimeout(releaseVideos, 3500);           // no GSAP on the page: just start
     whenGsap(function (gs) {
       clearTimeout(fallback);
       var tiles = [].slice.call(track.querySelectorAll(".bw-tile")), W = root.offsetWidth;
       var inView = tiles.filter(function (t) { return t.offsetLeft - track.scrollLeft < W; });   // only what's on screen; the rest just appear
-      var tl = introTiles(inView, false); if (!tl) { releaseVideos(); return; }
-      floats.forEach(function (f) { var i = inView.indexOf(f.tile); if (i > -1) introFloat(gs, tl, f, i, inView); });
+      var isGrid = root.getAttribute("data-layout") === "grid";
+      var tl = introTiles(inView, isGrid); if (!tl) { releaseVideos(); return; }
+      var fk = isGrid ? (OPTIONS.gridIntro === "deal" ? "focus" : OPTIONS.gridIntro || OPTIONS.intro) : OPTIONS.intro;
+      floats.forEach(function (f) { var i = inView.indexOf(f.tile); if (i > -1) introFloat(gs, tl, f, i, inView, fk, isGrid); });
       tl.eventCallback("onComplete", releaseVideos);              // the video starts on its poster, then plays once it has landed
       tl.pause(0);                                                   // hidden until the strip scrolls into view
       var io = new IntersectionObserver(function (ents) {
@@ -617,19 +673,21 @@
   function layout() {
     var W = root.offsetWidth, H = root.offsetHeight, L = OPTIONS.labelH, n = PROJECTS.length;
     var mode = OPTIONS.gridMode === "overlay" ? "rail" : OPTIONS.layout;
+    n = track ? track.querySelectorAll(".bw-tile").length : n;
     if (W < 640 && mode !== "grid") mode = "rail";          // phones: always swipe
     root.setAttribute("data-layout", mode);
     setPressed(ix && ix.classList.contains("open") ? "grid" : mode);
-    var rows = mode === "grid" ? Math.ceil(n / 3) : 1;
+    var c = cols(W), rows = mode === "grid" ? Math.ceil(n / c) : 1;
     var S = OPTIONS.switcher && W >= 640 ? OPTIONS.switchH : 0, TOP = OPTIONS.overhang || 0;
-    var per = mode === "rail" ? (W < 640 ? 1.2 : OPTIONS.visible) : 3;
+    var kk = inRM ? 1 : W / (OPTIONS.designW || 1026);       // design px → px here
+    var per = mode !== "rail" ? c : W < 640 ? 1.2 : OPTIONS.peek ? W / ((W - OPTIONS.peek * kk) / 3) : OPTIONS.visible;
     var mediaH;
     if (OPTIONS.keepRatio || autoH) {
       mediaH = W / per / OPTIONS.ratio;                       // same crop as the original tiles
       H = Math.round(TOP + rows * (mediaH + L) + S); root.style.height = H + "px";
       if (lastH !== H) { lastH = H; console.info("[bw-work] strip height " + H + "px at width " + W + "px: set the Code widget to this height (" + (S ? "incl. " + S + "px switch row" : "") + (TOP ? ", " + TOP + "px overhang" : "") + ")."); }
     } else mediaH = (H - S - TOP) / rows - L;
-    var tw = mode === "rail" ? (100 / per) + "%" : "33.333%";
+    var tw = (100 / per) + "%";
     var t = OPTIONS.textScale || 1;
     root.style.setProperty("--bw-top", TOP + "px");
     root.style.setProperty("--bw-switch-h", S + "px");
@@ -867,6 +925,7 @@
   }
   window.bwLightbox = { open: open, close: close };
   window.bwSetLayout = function (m) {
+    if (OPTIONS.gridMode === "page") { if (m !== OPTIONS.layout) location.href = m === "grid" ? OPTIONS.gridPage : OPTIONS.scrollPage; return; }
     if (OPTIONS.gridMode === "overlay") { if (m === "grid") openIndex(); else closeIndex(); return; }
     OPTIONS.layout = m; track && (track.scrollLeft = 0); layout();
   };
