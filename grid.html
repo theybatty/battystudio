@@ -1,0 +1,1426 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>batty.studio — work</title>
+<meta name="robots" content="noindex">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Inter Tight as a variable font, so the in-between weights from your Readymag text styles (275, 315, 350, 438) exist -->
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@100..900&display=swap" rel="stylesheet">
+<style>
+
+/* Laid out like the Readymag page: every position and size is the design px from battystudio.xyz (1026 wide),
+   scaled to the window the same way Readymag scales the page. --u = one design px. */
+:root{--page:#ddd5e9;--ink:#000;--u:calc(100vw / 1026);color-scheme:light}
+html,body{margin:0;background:var(--page);color:var(--ink);overflow-x:clip}
+body{font-family:"Inter Tight",Helvetica,Arial,sans-serif;font-weight:400;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+/* never put overflow:hidden/auto on body: with html clipped it turns body into a second scroll box, and Firefox and Safari
+   then hand the first flick to body (which can't scroll), so the page needed two flicks. html's overflow-x:clip is enough. */
+a{color:inherit;text-decoration:none}
+.pg{position:relative;height:calc(var(--u) * var(--ph, 796))}
+.w{position:absolute;margin:0;left:calc(var(--u) * var(--x));top:calc(var(--u) * var(--y));width:calc(var(--u) * var(--w))}
+/* Readymag text styles (weights are the variable-axis values from the live page) */
+.nav{font-size:calc(var(--u) * 20);line-height:calc(var(--u) * 20);letter-spacing:calc(var(--u) * -1);font-weight:315}           /* "lg nav" */
+.sub{font-size:calc(var(--u) * 13);line-height:calc(var(--u) * 24);white-space:nowrap}
+.sub sup{font-size:.833em;line-height:0}
+.p1{font-weight:438}
+.p2{font-weight:275;color:#2c2c2c;text-decoration:line-through;text-decoration-thickness:max(1px,var(--u))}
+.p2 sup{text-decoration:inherit;text-decoration-line:line-through;text-decoration-thickness:max(1px,var(--u))}
+.mm{text-align:right}
+.mm a{text-decoration:underline;text-underline-offset:calc(var(--u) * 6);text-decoration-thickness:max(1px,var(--u))}
+.bio{font-size:calc(var(--u) * 28);line-height:calc(var(--u) * 32);letter-spacing:calc(var(--u) * -1);font-weight:350}             /* "Large" */
+.contact{font-size:calc(var(--u) * 21);line-height:calc(var(--u) * 27);letter-spacing:calc(var(--u) * -.3);font-weight:400;text-align:right;opacity:0;will-change:transform,opacity}   /* "Medium" */
+.contact a{text-decoration:underline;text-underline-offset:calc(var(--u) * 5);text-decoration-thickness:max(1px,var(--u))}
+.logo{display:flex;justify-content:center;align-items:center;height:calc(var(--u) * 52)}
+/* Roanoke lettering is outlined to SVG at build time (make_lettering.py): no font file or Adobe kit needed on the page.
+   The real words sit in .vh for screen readers and search; the SVG is aria-hidden. Sizes in design px from lettering.json */
+.vh{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.lt{display:inline-block;overflow:visible;fill:currentColor}
+.logo .lt{display:block}
+.logo .sig-text{font-family:"Roanoke Script",var(--adobe-family, "Roanoke Script"),serif;font-size:calc(var(--u) * 57);line-height:calc(var(--u) * 52);letter-spacing:calc(var(--u) * -1);white-space:nowrap}
+.strip{left:0;width:100%}
+.rule{height:0;border-top:max(1px,calc(var(--u) * 1.25)) solid var(--ink)}
+/* footer: stuck to the page bottom, as the global widgets on the live site */
+.foot{top:calc(var(--u) * (var(--ph, 796) - var(--b)))}
+/* measured on battystudio.xyz: © line 26/37 -1 wght 350; links 14/18 wght 482 lowercase; asterisks 23px wght 482. Each piece sits at its live x / its glyph top */
+.copy{font-size:calc(var(--u) * 26);line-height:calc(var(--u) * 37);letter-spacing:calc(var(--u) * -1);white-space:nowrap;font-weight:350}
+.copy em{font-style:normal;font-family:"Roanoke Script",var(--adobe-family, "Roanoke Script"),"Inter Tight",sans-serif}   /* Roanoke 26px, -1 tracking: 97.9 design px wide, as live */
+.lk{font-size:calc(var(--u) * 14);line-height:1.21;text-transform:lowercase;white-space:nowrap;font-weight:482;width:auto!important}
+.star{font-size:calc(var(--u) * 23);line-height:1.21;font-weight:482;width:auto!important}
+/* link hover: Readymag's dotted underline (#d285f8, square dots ~1 design px, 1.15 thick) */
+.sub a,.lk{background-repeat:no-repeat;background-position:0 100%;background-size:0% calc(var(--u) * 1.15);
+  background-image:repeating-linear-gradient(90deg,#d285f8 0 var(--u),transparent var(--u) calc(var(--u) * 2))}
+.sub a:hover,.lk:hover,.sub a:focus-visible,.lk:focus-visible{background-size:100% calc(var(--u) * 1.15)}
+/* phones: Readymag has its own phone layout; here everything just stacks */
+@media (max-width:640px){
+  .pg{height:auto;padding-bottom:24px}
+  .w{position:static;width:auto;margin:0 16px}
+  .nav,.sub{font-size:16px;line-height:20px}.sub{font-size:13px}
+  .ltr,.rule{display:none}
+  .strip{margin:16px 0}
+  .bio{font-size:22px;line-height:26px;letter-spacing:-.5px;margin-top:16px}
+  .logo{justify-content:flex-end;height:auto;margin-top:16px}.logo img.sig{width:150px}
+  .contact{font-size:17px;line-height:22px;margin-top:24px}
+  .copy{font-size:17px;line-height:24px;margin-top:32px;white-space:normal}.lk,.star{display:inline-block;margin:8px 0 0 16px;font-size:13px}.star{display:none}
+}
+</style></head><body>
+<main class="pg" style="--ph:1237">
+  <div class="w nav" style="--x:9;--y:1.5;--w:78">my work</div>
+  <div class="w sub p1" style="--x:16;--y:18.5;--w:59"><a href="https://battystudio.xyz/plume">plume<sup>(1)</sup></a></div>
+  <div class="w sub" style="--x:17;--y:34.5;--w:90"><a href="https://digital-aura-demo.framer.website/" target="_blank" rel="noopener">digital aura<sup>(2)</sup></a></div>
+  <img class="w ltr" style="--x:456;--y:9.95;--w:113" src="assets/shared/it-gla-fl.svg" alt="IT GLA FL">
+  <div class="w nav mm" style="--x:930;--y:1.5;--w:86"><a href="https://www.subvert.fm/darkcore-truth/ungated" target="_blank" rel="noopener">my music</a></div>
+  <div class="w strip" style="--x:0;--y:61;--w:1026">
+<div class="bw-work" data-bw-root></div>
+
+<style>
+  :root {
+    --bw-bg: #ddd5e9;            /* page lavender, as on battystudio.xyz */
+    --bw-ink: #000;
+    --bw-rule: #000;
+    --bw-font: "Inter Tight", Helvetica, Arial, sans-serif;   /* your Readymag text font (weight 400 everywhere on the site) */
+    --bw-balloon-ink: #ddd5e9;   /* text on the black balloon, as on "featured" */
+    /* the "featured" balloon from the live site: black disc with the highlight cut out */
+    --bw-balloon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill-rule='evenodd' d='M50 0a50 50 0 1 1 0 100A50 50 0 1 1 50 0ZM41.6 13.4C41.4 10.6 45.5 7.6 52 7.3C61 6.9 70 10.2 76.5 15.7C80 18.8 81.6 22.6 80.8 25.6C80.3 27.7 78.8 28.6 77.6 27.6C73 24.1 69.5 20.6 64.5 18.3C59 15.8 52 15.6 45 16C42.8 16.1 41.7 15.2 41.6 13.4Z'/%3E%3C/svg%3E");
+    --bw-script: inherit;        /* optional: your script face for small accents */
+    --bw-ease: cubic-bezier(.2, .7, .15, 1);
+  }
+
+  .bw-work, .bw-work * , .bw-lb, .bw-lb *, .bw-cursor { box-sizing: border-box; }
+  .bw-work {
+    position: relative; width: 100%; height: 100%; pointer-events: none;   /* only the strip itself takes clicks */
+    font-family: var(--bw-font); font-weight: 400; color: var(--bw-ink);
+    --bw-line: max(1px, calc(var(--k, 1) * 1.25px));   /* one weight for every frame and rule: 1.25 design px (Readymag's 1px lines are drawn unsnapped, so they read ~1.2) */
+    -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip; overflow-y: visible;   /* the bat may overhang the top, never widen the page */
+    -webkit-font-smoothing: antialiased; user-select: none;
+  }
+  .bw-track, .bw-switch, .bw-arrow { pointer-events: auto; }
+  .bw-track {
+    display: flex; width: 100%; margin-top: var(--bw-top, 0px);
+    border-bottom: var(--bw-line, max(1px, calc(var(--k, 1) * 1.25px))) solid var(--bw-rule);
+  }
+  .bw-tile {
+    position: relative; display: flex; flex-direction: column;
+    min-width: 0; color: inherit; text-decoration: none; outline: none;
+    container-type: inline-size;
+  }
+  .bw-media {
+    position: relative; height: var(--bw-media-h, 70vh); overflow: hidden;
+    background: #c9bcdb;
+  }
+  .bw-media::after {   /* the 1px black frame your Readymag pictures and video have */
+    content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    border: var(--bw-line, max(1px, calc(var(--k, 1) * 1.25px))) solid #000; border-right-width: 0;   /* neighbours share one line */
+  }
+  .bw-tile:last-child .bw-media::after, .bw-work.is-dealing .bw-media::after, .bw-ix-grid .bw-tile:nth-child(3n) .bw-media::after,
+  .bw-work[data-layout="grid"] .bw-tile:nth-child(3n) .bw-media::after { border-right-width: var(--bw-line, max(1px, calc(var(--k, 1) * 1.25px))); }
+  @media (max-width: 639px) { .bw-work[data-layout="grid"] .bw-tile:nth-child(2n) .bw-media::after { border-right-width: var(--bw-line, max(1px, calc(var(--k, 1) * 1.25px))); } }
+  /* image transform = drift (parallax, set per frame) × base zoom × hover zoom; hover zoom eases via @property */
+  @property --hv { syntax: "<number>"; inherits: true; initial-value: 1; }
+  /* WebGL layer: one canvas per card under its frame; the <img>/<video> stays for layout, playback and no-GL fallback */
+  .bw-glc { position: absolute; left: 0; width: 100%; z-index: 0; display: block; pointer-events: none; }
+  .bw-gl .bw-track { position: relative; z-index: 1; }
+  /* a card WebGL has picked up: its DOM picture + frame go see-through, the canvas underneath draws them */
+  /* WebGL only takes over while something moves sideways (load-in, drag, swipe, settle). At rest, and during page scroll,
+     the real images show and the canvas sleeps: page scrolling stays 100% native and nothing redraws per frame. */
+  .bw-work:not(.bw-gl-live) .bw-glc { visibility: hidden; }
+  .is-pixel .bw-media > img { image-rendering: pixelated; }
+  .bw-gl-live .bw-media.bw-gl-on { background: transparent; transform: none; }
+  .bw-gl-live .bw-media.bw-gl-on > img, .bw-gl-live .bw-media.bw-gl-on > video { opacity: 0 !important; }
+  .bw-gl-live .bw-media.bw-gl-on::after { border-color: transparent; }
+  html { overscroll-behavior-x: none; }   /* a sideways swipe at the strip's end never turns into the browser's "back" */
+  /* drag bend: while the strip moves, cards turn on a shallow drum (--by, set per frame); lean (--sk) stays available */
+  .bw-media { transform: perspective(calc(var(--k, 1) * 1500px)) rotateY(var(--by, 0deg)) skewX(var(--sk, 0deg)); transform-origin: 50% 100%; }
+  .bw-float { transform: perspective(calc(var(--k, 1) * 1500px)) rotateY(var(--by, 0deg)); }
+  .bw-media > img, .bw-media > video {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; display: block; pointer-events: none;
+    transform: translate3d(var(--px, 0px), 0, 0) scale(calc(var(--s, 1.001) * var(--hv, 1)));
+    transition: --hv .9s var(--bw-ease), filter .6s var(--bw-ease);
+  }
+  .bw-tile:hover .bw-media > img, .bw-tile:hover .bw-media > video,
+  .bw-tile:focus-visible .bw-media > img { --hv: 1.035; }
+
+  .bw-play {
+    position: absolute; left: calc(var(--k, 1) * 12px); bottom: calc(var(--k, 1) * 12px); z-index: 3;
+    width: max(26px, calc(var(--k, 1) * 30px)); height: max(26px, calc(var(--k, 1) * 30px));
+    padding: 0; border: 0; background: none; color: rgb(218, 190, 217); cursor: pointer; pointer-events: auto;
+  }
+  .bw-play svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .bw-play .bw-ring { transform: rotate(-90deg); transform-origin: 28px 28px; }
+  .bw-play .bw-pa { display: none; } .bw-play.is-on .bw-pa { display: inline; } .bw-play.is-on .bw-pl { display: none; }
+  .bw-play:focus-visible { outline: 2px solid var(--bw-balloon-ink); outline-offset: 2px; border-radius: 50%; }
+
+  /* ---- labels row (matches: "name (meta)" right-aligned, rule above) ---- */
+  .bw-label {
+    /* as the live labels: right-aligned under each tile, 6px below it, 15px title + 11px meta on one baseline */
+    height: var(--bw-label-h, 30px); display: flex; align-items: baseline; justify-content: flex-end;
+    gap: .27em; padding: calc(var(--k, 1) * 6px) calc(var(--k, 1) * 6px) 0 .8em; box-sizing: border-box;   /* the tile frame is the line above */
+    font-size: max(11px, calc(var(--k, 1) * 15px)); line-height: calc(var(--k, 1) * 20px); letter-spacing: normal; font-weight: 400;
+    white-space: nowrap; overflow: hidden;
+  }
+  .bw-tx { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: inherit; }
+
+  /* hover: the dotted underline your Readymag links show (#d285f8, square dots, ~3.5px under the baseline) */
+  .bw-tx { --bw-dot: calc(var(--k, 1) * 1px); background-repeat: no-repeat; background-position: 0 100%; background-size: 100% calc(var(--k, 1) * 1.15px);
+    background-image: repeating-linear-gradient(90deg, var(--bw-hover-line, #d285f8) 0 var(--bw-dot), transparent var(--bw-dot) calc(var(--bw-dot) * 2)); background-size: 0% calc(var(--k, 1) * 1.15px); }
+  .bw-tx:hover, .bw-tile:focus-visible .bw-tx { background-size: 100% calc(var(--k, 1) * 1.15px); }   /* only on the text, as Readymag */
+  @media (hover: hover) and (pointer: fine) { .bw-label .bw-g { display: none; } }   /* desktop: the balloon cursor says it; touch keeps the glyph */
+  .bw-label .bw-g { align-self: center; }
+  .bw-m { font-size: calc(11em / 15); flex: 0 0 auto; }   /* 11px next to the 15px title */
+  /* icons are drawn, not typed, so they sit dead-centre in their circles in any font */
+  .bw-i { display: block; width: 62%; height: 62%; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+  .bw-i.inl { display: inline-block; width: .8em; height: .8em; vertical-align: -.06em; margin-left: .15em; }
+  .bw-g {
+    flex: 0 0 auto; display: inline-grid; place-items: center; line-height: 0;
+    width: 1.15em; height: 1.15em; border-radius: 50%; font-size: .8em;
+    transition: transform .5s var(--bw-ease), background .3s, color .3s;
+  }
+  /* glyph language: filled = leaves the page, outlined = opens over the page */
+  .is-case .bw-g { background: var(--bw-ink); color: var(--bw-bg); }
+  .is-lb   .bw-g { border: 1px solid var(--bw-ink); }
+  .is-case:hover .bw-g { transform: translateX(3px) rotate(-45deg); }
+  .is-lb:hover   .bw-g { transform: rotate(90deg); background: var(--bw-ink); color: var(--bw-bg); }
+  /* (hover underline: see .bw-tx above) */
+
+  /* ---- badge: the one "where this goes" signal. OPTIONS.cursor sets how it reacts ----
+     follow = leaves its corner and trails the pointer · expand = grows in place · split = hidden on desktop, bubble cursor instead */
+  .bw-badge {
+    position: absolute; z-index: 2; top: 4%; right: 4%; display: flex; align-items: center; justify-content: center; gap: .3em;
+    width: 24%; min-width: 66px; aspect-ratio: 1; pointer-events: none; white-space: nowrap; line-height: 1; gap: .3em;
+    background: #000; color: var(--bw-balloon-ink); font-size: max(9px, 2.8cqw); -webkit-font-smoothing: antialiased;
+    -webkit-mask: var(--bw-balloon) center / 100% 100% no-repeat; mask: var(--bw-balloon) center / 100% 100% no-repeat;
+    transition: scale .5s var(--bw-ease), opacity .25s;
+  }
+  .bw-badge .bw-i { width: .85em; height: .85em; translate: 0 var(--bw-glyph-drop, .1em); }
+  .bw-badge > span { display: flex; align-items: center; gap: .3em; }
+  .bw-x { display: inline; }
+  .bw-tile:focus-visible .bw-badge, html[data-bw-cursor="expand"] .bw-tile:hover .bw-badge { scale: 1.08; }
+  .bw-on .bw-badge { will-change: translate; }
+  /* split: no badge on desktop until keyboard focus; touch keeps it */
+  @media (hover: hover) and (pointer: fine) {
+    html[data-bw-cursor="split"] .bw-badge { opacity: 0; }
+    html[data-bw-cursor="split"] :focus-visible .bw-badge { opacity: 1; }
+  }
+  .bw-nat:focus-visible { outline: 2px solid var(--bw-ink); outline-offset: -4px; }
+  .bw-nat.is-case .bw-badge { width: 120px; font-size: 15px; }   /* native widgets have no size container: fixed size */
+
+  /* ---- layout: rail (horizontal scroll, peeking next tile) ---- */
+  .bw-work[data-layout="rail"] .bw-track {
+    overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory;   /* touch keeps native snapping */
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    /* no overscroll-behavior here: "contain" made browsers keep a slightly diagonal two-finger flick on the strip,
+       so the page needed a second flick to scroll. Vertical scrolling is now fully native. */
+  }
+  .bw-work[data-layout="rail"] .bw-track::-webkit-scrollbar { display: none; }
+  .bw-work.bw-wheel[data-layout="rail"] .bw-track { overflow-x: hidden; }   /* desktop: not a native scroller (see bw-wheel in the script) */
+  .bw-work[data-layout="rail"] .bw-tile { flex: 0 0 var(--bw-tile-w, 33.333%); scroll-snap-align: start; }
+  .bw-work[data-layout="rail"].is-dragging .bw-track { scroll-snap-type: none; cursor: grabbing; }
+  .bw-work.is-smooth[data-layout="rail"] .bw-track { scroll-snap-type: none; }   /* desktop: GSAP settles on tiles instead */
+
+  /* ---- visitor view switch: a small outline pill (same language as the test bar), one step below the label meta size.
+     Right edge on the logo lettering's right edge (same on scroll and grid); sits 8 design px under the strip's bottom line ---- */
+  .bw-switch {
+    position: absolute; z-index: 110; right: var(--bw-switch-r, 0px); top: calc(100% - var(--bw-switch-h, 27px) + var(--k, 1) * 8px);
+    display: flex; align-items: center; padding: 0 .55em; font-size: max(10px, calc(var(--k, 1) * 9.5px)); letter-spacing: .01em; line-height: 1;
+    background: var(--bw-bg); border: 1px solid rgba(0, 0, 0, .6); border-radius: 99px;   /* lighter than the frame lines: it's a control, not part of the grid */
+  }
+  .bw-switch button {
+    font: inherit; color: var(--bw-ink); background: none; border: 0; padding: .46em .4em; line-height: 1; cursor: pointer; opacity: .5;
+    text-underline-offset: .24em; text-decoration-thickness: max(1px, calc(var(--k, 1) * 1px)); transition: opacity .2s;   /* same proportions as the live site's underlined links ("Get in touch!": 5px under 21px text) */
+  }
+  .bw-switch button:hover, .bw-switch button:focus-visible { opacity: 1; }
+  .bw-switch button:focus-visible { outline: 1px solid var(--bw-ink); outline-offset: 1px; border-radius: 4px; }
+  .bw-switch button[aria-pressed="true"] { opacity: 1; text-decoration: underline; }
+  .bw-switch i { font-style: normal; opacity: .35; }
+  /* overlay (e.g. the bat) layered on a tile; plays on hover */
+  .bw-media .bw-ov, .bw-float .bw-ov { position: absolute; z-index: 1; pointer-events: none; display: block; }
+  /* floating layer: the bat sits above the strip so it can overhang the top, clipped at its tile's right edge */
+  .bw-float { position: absolute; top: 0; left: 0; z-index: 100; pointer-events: none; }   /* always above the cards, also mid-deal */
+  /* "featured": the cursor's black balloon, parked on the project's top-right corner. Floats down + pulses once when the load-in lands;
+     steps aside while the balloon is your cursor (hovering any tile), so there's only ever one on screen */
+  /* measured from the live widgets: icon 77x76 at x940.3 y55.6 (5.4 over the strip's top, 8.7 in from the tile's right),
+     "featured" 13px weight 438 #ddd5e9, arrow 11px, sitting ~5px below the shape's centre (under its highlight) */
+  .bw-feat {
+    position: absolute; top: calc(var(--k, 1) * -5.4px); right: calc(var(--k, 1) * 8.7px);
+    width: max(66px, calc(var(--k, 1) * 77px)); height: max(65px, calc(var(--k, 1) * 76px));
+    display: flex; align-items: center; justify-content: center; gap: .25em; padding-top: calc(var(--k, 1) * 10px);
+    font-family: var(--bw-font); font-weight: 438; font-size: max(11px, calc(var(--k, 1) * 13px)); line-height: 1; white-space: nowrap;
+    background: #000; color: var(--bw-balloon-ink); -webkit-font-smoothing: antialiased;
+    -webkit-mask: var(--bw-balloon) center / 100% 100% no-repeat; mask: var(--bw-balloon) center / 100% 100% no-repeat;
+    opacity: 0; transition: opacity .3s, scale .45s var(--bw-ease);
+  }
+  .bw-feat .bw-i { width: .8em; height: .8em; translate: 0 var(--bw-glyph-drop, .08em); }   /* the live arrow is 11px next to 13px text */
+  /* Readymag load animation, copied step for step: delay .7s · .8s ease-out fade in + move 3 right / 10 down ·
+     then .5s ease-both steps of scale 90% / 100% (two pulses) */
+  .bw-work.bw-feat-in .bw-feat { opacity: 1; animation: bw-feat-in 2.8s linear backwards; }   /* starts after the nudge (see featIn) */
+  @keyframes bw-feat-in {
+    0%      { opacity: 0; translate: calc(var(--k, 1) * -3px) calc(var(--k, 1) * -10px); scale: 1; animation-timing-function: ease-out; }
+    28.571% { opacity: 1; translate: 0 0; scale: 1;   animation-timing-function: ease-in-out; }
+    46.429% { scale: .9;  animation-timing-function: ease-in-out; }
+    64.286% { scale: 1;   animation-timing-function: ease-in-out; }
+    82.143% { scale: .9;  animation-timing-function: ease-in-out; }
+    100%    { opacity: 1; translate: 0 0; scale: 1; }
+  }
+  .bw-featf { transition: opacity .25s; }
+  html.bw-cur-on .bw-featf { opacity: 0; }                     /* the cursor balloon takes over while you hover a tile */
+  .is-feat .bw-badge { display: none; }                                    /* on touch, featured stands in for this tile's badge */
+  .bw-float .bw-ov img, .bw-media .bw-ov img, .bw-media .bw-ov video {
+    position: static; width: 100%; height: auto; object-fit: contain; transform: none !important; transition: none;
+  }
+  /* "shot": stacked frames, one visible at a time (same as a Readymag Shot) */
+  .bw-shot img + img { position: absolute !important; left: 0; top: 0; }
+  .bw-shot img { opacity: 0; }
+  .bw-shot img.on { opacity: 1; }
+  @media (max-width: 639px) { .bw-switch { display: none; } }
+
+
+  /* ---- layout: grid (rows of 3) ---- */
+  .bw-work[data-layout="grid"] .bw-track { flex-wrap: wrap; border-bottom: 0; }
+  .bw-work[data-layout="grid"] .bw-label { border-bottom: var(--bw-line, max(1px, calc(var(--k, 1) * 1.25px))) solid var(--bw-rule); }
+  .bw-work[data-layout="grid"] .bw-tile { flex: 0 0 var(--bw-tile-w, 33.333%); }
+
+  /* ---- rail arrows ---- */
+  /* same icon set as the play button: 56-unit grid, thin ring, 2-unit stroke, no disc.
+     White + difference blend = it inverts whatever sits behind it, so it reads on photos, video and the lavender page alike. */
+  .bw-arrow {
+    position: absolute; top: calc(var(--bw-top, 0px) + var(--bw-media-h) / 2); z-index: 110; translate: 0 -50%;
+    display: grid; place-items: center; padding: 0; line-height: 0; border: 0; background: none;
+    width: max(40px, calc(var(--k, 1) * 38px)); height: max(40px, calc(var(--k, 1) * 38px));   /* 40px+ hit area; the ring itself is ~30 design px like play */
+    color: #fff; mix-blend-mode: difference; cursor: pointer;
+    opacity: 0; pointer-events: none; transition: opacity .35s;
+  }
+  .bw-arrow svg { display: block; width: 80%; height: 80%; overflow: visible; }
+  .bw-arrow .bw-ar { transition: transform .45s var(--bw-ease); }
+  .bw-work:not([data-layout="rail"]) .bw-arrow { display: none; }
+  .bw-lb-nav .bw-i { width: 18px; height: 18px; }
+  .bw-arrow.prev { left: calc(var(--k, 1) * 8px); } .bw-arrow.next { right: calc(var(--k, 1) * 8px); }
+  .bw-arrow.on { opacity: 1; pointer-events: auto; }                       /* always shown while there is more to see: it is the drag cue */
+  .bw-arrow.next:hover .bw-ar { transform: translateX(3px); } .bw-arrow.prev:hover .bw-ar { transform: translateX(-3px); }
+  .bw-arrow.prev { display: none; }
+  .bw-arrow.next { width: max(40px, calc(var(--k, 1) * 40px)); }
+  .bw-arrow .bw-dragi { width: 100%; height: auto; overflow: visible; }
+  .bw-dragi path { stroke: currentColor; stroke-width: var(--bw-line); vector-effect: non-scaling-stroke; stroke-linecap: square; stroke-linejoin: miter; transition: transform .45s var(--bw-ease); }
+  .bw-arrow.next:hover .bw-dragi .l { transform: translateX(-2px); } .bw-arrow.next:hover .bw-dragi .r { transform: translateX(2px); }
+  .bw-arrow:focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 50%; }
+
+  /* ---- cursor follower (mounted on <body>) ---- */
+  .bw-cursor {
+    position: fixed; left: 0; top: 0; z-index: 2147483000; pointer-events: none;
+    width: var(--bw-cur, 104px); height: var(--bw-cur, 104px); margin: 14px 0 0 14px;   /* offset below-right: never covers the click point */
+    display: flex; align-items: center; justify-content: center; gap: .3em; text-align: center; line-height: 1; white-space: nowrap;
+    -webkit-font-smoothing: antialiased;
+    font-family: var(--bw-font); font-weight: 400; font-size: var(--bw-cur-fs, 13px);
+    background: #000; color: var(--bw-balloon-ink);
+    -webkit-mask: var(--bw-balloon) center / 100% 100% no-repeat; mask: var(--bw-balloon) center / 100% 100% no-repeat;
+    opacity: 0; transform: scale(.4); transition: opacity .25s, transform .45s var(--bw-ease), background .25s;
+  }
+  .bw-cursor.on { opacity: 1; transform: scale(1); }
+  /* over dark parts of a tile the balloon turns lavender with black type (the page's own two colours, swapped) */
+  .bw-cursor { transition: opacity .25s, transform .45s var(--bw-ease), background .3s, color .3s; }
+  .bw-cursor.inv, .is-dark .bw-badge, .is-dark + .bw-featf .bw-feat { background: var(--bw-balloon-ink); color: #000; }
+  .bw-cursor .bw-i { width: .85em; height: .85em; translate: 0 var(--bw-glyph-drop, .1em); }   /* sit on the text's x-height centre, not the line box */
+  @media (hover: none), (pointer: coarse) { .bw-cursor { display: none; } }
+
+  /* ---- lightbox (mounted on <body>) ---- */
+  .bw-lb {
+    position: fixed; inset: 0; z-index: 2147483001; display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto; font-family: var(--bw-font); color: var(--bw-ink);
+    background: rgba(215, 205, 229, .94); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    opacity: 0; visibility: hidden; transition: opacity .45s var(--bw-ease), visibility 0s .45s;
+    overscroll-behavior: contain;
+  }
+  .bw-lb.open { opacity: 1; visibility: visible; transition: opacity .45s var(--bw-ease); }
+  .bw-lb-top, .bw-lb-bot {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 1em;
+    padding: 16px 22px; font-size: clamp(15px, 1.4vw, 24px); letter-spacing: -.01em;
+  }
+  .bw-lb-top { border-bottom: 1px solid var(--bw-rule); }
+  .bw-lb-bot { border-top: 1px solid var(--bw-rule); font-size: clamp(12px, 1vw, 16px); }
+  .bw-lb-title small { font-size: .7em; }
+  .bw-lb button {
+    font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0;
+  }
+  .bw-lb-close { text-decoration: underline; text-underline-offset: .18em; text-decoration-thickness: 1px; }
+  .bw-lb-stage { position: relative; display: grid; place-items: center; min-height: 0; overflow: hidden; padding: 3vh 5vw; touch-action: pan-y; }
+  .bw-lb-fig { margin: 0; position: absolute; inset: 3vh 5vw; min-height: 0; display: flex; align-items: center; justify-content: center; }   /* definite box, so tall video/images fit instead of pushing past the bottom bar */
+  .bw-lb-fig img, .bw-lb-fig video {
+    max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; display: block;
+    clip-path: inset(0 0 0 0 round 22px);
+    animation: bw-in .8s var(--bw-ease) both;
+  }
+  @keyframes bw-in {
+    from { clip-path: inset(12% 8% 12% 8% round 22px); transform: translateY(18px) scale(.98); opacity: 0; }
+    to   { clip-path: inset(0 0 0 0 round 22px); transform: none; opacity: 1; }
+  }
+  .bw-lb-nav {
+    position: absolute; top: 50%; translate: 0 -50%; width: 46px; height: 46px; border-radius: 50%;
+    border: 1px solid var(--bw-ink) !important; display: grid; place-items: center; font-size: 18px !important; line-height: 0;
+    background: var(--bw-bg) !important; transition: background .25s, color .25s;
+  }
+  .bw-lb-nav:hover { background: var(--bw-ink) !important; color: var(--bw-bg) !important; }
+  .bw-lb-nav.prev { left: 1.4vw; } .bw-lb-nav.next { right: 1.4vw; }
+  .bw-lb-nav[hidden] { display: none; }
+  .bw-lb-count { font-variant-numeric: tabular-nums; }
+  /* shown instead of the browser's broken-image icon when a URL doesn't load */
+  .bw-missing img, .bw-missing video { display: none; }
+  .bw-miss {
+    position: absolute; inset: 0; display: grid; place-content: center; gap: .4em; padding: 1.2em;
+    text-align: center; background: #c9bcdb; color: var(--bw-ink); font-size: 14px; line-height: 1.3;
+  }
+  .bw-miss b { font-weight: 400; font-size: 1.4em; }
+  .bw-miss code { font-size: 11px; opacity: .75; overflow-wrap: anywhere; }
+  .bw-lb-fig.bw-missing { min-height: 50vh; }
+  .bw-lb-cap { text-align: right; max-width: 70ch; }
+
+  /* ---- grid view: a full-screen index over the page (Readymag widgets can't be pushed down) ---- */
+  .bw-index {
+    position: fixed; inset: 0; z-index: 2147482990; overflow-y: auto; overscroll-behavior: contain;
+    background: rgba(215, 205, 229, .97); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    font-family: var(--bw-font); color: var(--bw-ink);
+    opacity: 0; visibility: hidden; transition: opacity .4s var(--bw-ease), visibility 0s .4s;
+  }
+  .bw-index.open { opacity: 1; visibility: visible; transition: opacity .4s var(--bw-ease); }
+  .bw-ix-top {   /* sizes are design px x page scale (--k), like the rest of the site: 20px nav, -1px tracking */
+    position: sticky; top: 0; z-index: 3; display: flex; align-items: flex-start; justify-content: space-between; gap: 1em;
+    min-height: calc(var(--k) * 50px); padding: calc(var(--k) * 1px) calc(var(--k) * 10px) calc(var(--k) * 8px);
+    background: var(--bw-bg); border-bottom: 1px solid var(--bw-rule);
+    font-size: max(15px, calc(var(--k) * 20px)); line-height: calc(var(--k) * 20px); letter-spacing: calc(var(--k) * -1px);
+  }
+  .bw-ix-top small { font-size: calc(13em / 20); letter-spacing: normal; }
+  /* /plume: "batty.studio", 38px, -1px tracking, centred, widget top at -5px, 52px line */
+  .bw-ix-logo {
+    position: absolute; left: 50%; top: calc(var(--k) * -5px); translate: -50% 0; white-space: nowrap; pointer-events: none;
+    font-family: var(--bw-logo-font, serif); font-weight: 400; font-size: calc(var(--k) * 38px); line-height: calc(var(--k) * 52px);
+    letter-spacing: calc(var(--k) * -1px); color: rgb(4, 3, 3);
+  }
+  img.bw-ix-logo { width: calc(var(--k) * 96px); height: auto; top: calc(var(--k) * 6px); }
+  .bw-ix-top button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: .18em; text-decoration-thickness: 1px; }
+  .bw-ix-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @media (max-width: 900px) { .bw-ix-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .bw-ix-grid { grid-template-columns: minmax(0, 1fr); } }
+  .bw-ix-grid .bw-tile { border-bottom: var(--bw-line, max(1px, calc(var(--k, 1) * 1.25px))) solid var(--bw-rule); }
+  .bw-ix-grid .bw-media { height: auto; aspect-ratio: var(--bw-ratio, .977); }
+  .bw-ix-grid .bw-label { height: calc(var(--k) * 48px); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bw-work *, .bw-lb *, .bw-cursor, .bw-index { transition: none !important; animation: none !important; }
+  }
+</style>
+
+<script>
+(function boot() {
+  // waits for <body> so it also works when pasted into the project-wide code fields
+  if (!document.body) { document.addEventListener("DOMContentLoaded", boot); return; }
+  /* ------------------------------------------------------------------
+     EDIT HERE. One block per project, in display order.
+     type: "case"     → tile links to a page (href). Filled ● indicator.
+     type: "lightbox" → tile opens an overlay with `images`. Outlined ○ indicator.
+     thumb: image URL (jpg/webp). video: optional looping mp4 shown in the tile.
+     images: what the lightbox shows (can differ from the thumb). Strings or
+             { src, alt, caption }. .mp4/.webm entries play as video.
+  ------------------------------------------------------------------ */
+  var ASSET = "assets/";   // test page: images load from this folder
+
+  /*PROJECTS_START*/
+  var PROJECTS = [
+    { slug: "digital-aura", title: "digital aura", meta: "framer template", type: "case",
+      href: "https://digital-aura-demo.framer.website/", newTab: true, cursor: "visit",
+      thumb: ASSET + "digital-aura/thumb.jpg" },
+    { slug: "batty-sound", title: "batty.sound", meta: "subvert.fm", type: "case",
+      href: "https://www.subvert.fm/darkcore-truth/ungated", newTab: true, cursor: "listen",   // same link as "my music"
+      thumb: ASSET + "batty-sound/thumb-3.jpg", video: ASSET + "batty-sound/loop-1.mp4",
+      // the bat inside the tile (scrolls with it). Delete this line to keep the bat a Readymag widget.
+      // the bat: floats above the strip (overhangs the top, clipped at this tile's right edge), cycles on hover.
+      // first frame = the one showing before and after hover: bat-1, the heaviest line weight
+      overlay: { float: true, frames: [ ASSET + "shared/bat-1.webp", ASSET + "shared/bat-2.webp", ASSET + "shared/bat-3.webp", ASSET + "shared/bat-4.webp" ],
+                 fps: 12, left: "36.04%", top: "-7.54%", width: "80.07%" } },   // 9 design px down + right: clear of "FL"
+    { slug: "plume", title: "plume", meta: "case study", type: "case", featured: true, cursor: "featured",   // the cursor takes over the bubble's word
+      href: "https://battystudio.xyz/plume", thumb: ASSET + "plume/thumb-3.jpg" },
+    { slug: "aspca", title: "aspca", meta: "a/b pushdown", type: "lightbox", dark: true,
+      thumb: ASSET + "aspca/thumb.jpg", images: [ ASSET + "aspca/01.jpg" ] },
+    { slug: "slowly-slowly", title: "slowly slowly", meta: "brand tiles", type: "lightbox", pixel: true,   // dithered art: scale it up with hard pixels
+      thumb: ASSET + "slowly-slowly/thumb.jpg", images: [ ASSET + "slowly-slowly/01.jpg" ] },
+    { slug: "nrdc-our-planet", title: "nrdc", meta: "landing page", type: "lightbox", dark: true,
+      thumb: ASSET + "nrdc-our-planet/thumb.jpg", images: [ "https://cdn.dribbble.com/userupload/17866456/file/original-86f7467f16421c1443e26f8bf8f6d581.mp4" ] }
+  ];
+  /*PROJECTS_END*/
+
+  var OPTIONS = {
+    layout: "grid",        // this page's view: "rail" (scroll page) | "grid" (grid page)
+    gridMode: "page",      // "page": grid is its own Readymag page (below) | "overlay": full-screen over this page | "fit": squeezes into the widget box
+    scrollPage: "index.html",       // page mode: address of the scroll page (your homepage)
+    gridPage: "grid.html",     // page mode: address of the grid page (duplicate of the homepage)
+    grid2Page: "",         // page mode: address of a second grid layout to compare ("" = no "grid 2" in the switcher)
+    view: "",              // which switcher word is underlined on this page when it differs from layout ("grid2" on the grid 2 page)
+    row2: "[data-bw-row2]",// grid page: projects 4+ go into this element (a second Code widget under the bio / logo)
+    switcher: true,        // show the "scroll / grid" toggle to visitors
+    switchRight: 21.9,     // design px from the right edge to the pill: the logo lettering ends at x 1004.1 (box 837 + 179, lettering 155.2 wide, centred)
+    switchH: 27,           // design px row under the strip for that toggle (the gap down to your bio at y 470)
+    peek: 28,              // scroll: design px of the 4th tile showing at the right, just enough to say "drag →" (0 = use "visible")
+    visible: 3.3,          // scroll, when peek is 0: tiles in view
+    tileH: 352,            // design px tile height, as your original tiles (0 = from ratio); phones always use ratio
+    ratio: 0.977,          // tile width / height, measured from your original tiles (keeps the same crop)
+    keepRatio: true,       // true: tile height follows the ratio; the console prints the widget height to use
+    overhang: 0,           // px of empty space above the strip for the bat to overhang into (raise if Readymag clips it)
+    textScale: 1,          // multiply all strip text sizes (e.g. 0.9 = 10% smaller)
+    // motion (needs GSAP on the page; without it everything still works, just without these)
+    intro: (location.hash.match(/intro=(\w+)/) || [])[1] || "deal",         // strip load-in, one tile at a time: "deal" | "focus" | "none"
+    webgl: false,          // WebGL planes: cards bend while the strip or page moves (flat and identical at rest)
+    glMotion: "ribbon-in-curve-drag",   // how they bend: "ribbon-in-curve-drag" (ribbon on load-in, then curve when dragged) | "curve" (drum) | "ribbon" (film edges curl) | "flex" (each card on its own spring)
+    dragCue: true,         // (unused now: the <-> sits on the right of the strip, where the arrow was)
+    dragHint: true,        // once the load-in lands, the strip nudges left and springs back so it reads as draggable (stops if they touch it first)
+    gridIntro: "focus",    // grid load-in each time it opens (deal is a rail idea, so the grid uses focus)
+    designW: 1026,         // your Readymag page width; outside Readymag, sizes scale from it
+    logo: { text: "batty.studio", font: '"Roanoke Script", "p22-roanoke-script", hwwt', img: ASSET + "shared/batty-studio-logo.png" },   // grid header; copies the font of your on-page logo when it finds one
+    smooth: true,          // desktop: momentum drag, glide-and-settle on tiles, eased arrows
+    parallax: 0,           // images drift inside their tiles as the strip moves (needs zoom to hide the edges; 0 = off, as Readymag)
+    videoAutoplay: false,  // false = poster on load, plays when the visitor presses play (as your Readymag video)
+    skew: 0,               // max lean in degrees at full speed (0 = off; bend replaces it)
+    bend: 9,               // max turn in degrees for the cards at the strip's edges while dragging / throwing (0 = off)
+    labelH: 30,            // design px label row: tile bottom (413) to the rule under the labels (443) on the live page
+    renderStrip: true,     // false = lightbox + cursor only, for native Readymag widgets linked to #lb-slug
+    cursor: "split",       // "follow" (badge becomes the cursor) | "expand" (badge grows in place) | "split" (bubble cursor, badge on touch only)
+    nativeBadges: false,   // true = add badges to linked Readymag widgets (Route B); remove the hand-placed "featured" circle then
+    caseLinks: ["/plume"], // links to these count as "case study" (native widgets and the split-mode cursor)
+    caseLabel: "case study",
+    featuredLabel: "featured",   // text in the black "featured" balloon on a project with featured: true
+    lbLabel: "view&nbsp;+"
+  };
+  /*OPTIONS_END*/
+
+  var root = document.querySelector("[data-bw-root]:not([data-bw-ready])");
+  if (!root && OPTIONS.renderStrip) return;
+  if (!root) { root = document.createElement("div"); root.className = "bw-work"; root.setAttribute("data-bw-root", ""); document.body.appendChild(root); }
+  if (window.__bwRoute) { console.warn("[bw-work] route " + window.__bwRoute + " is already running on this page — use one route only, remove the other paste."); return; }
+  window.__bwRoute = OPTIONS.renderStrip ? "A" : "B";
+  console.info("[bw-work] route " + window.__bwRoute + " running, " + PROJECTS.length + " projects");
+  if (OPTIONS.renderStrip && (root.parentElement === document.body || root.parentElement === document.head))
+    console.warn("[bw-work] Route A is in the project-wide code, so it has no box to draw in. Paste it into a Code widget on the page instead.");
+  root.setAttribute("data-bw-ready", "1");
+  if (!OPTIONS.renderStrip) { root.style.height = "0"; root.style.pointerEvents = "none"; }   // Route B: draws nothing, blocks nothing
+  var BY = {}; PROJECTS.forEach(function (p) { BY[p.slug] = p; });
+  var fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var isSafari = /^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent);
+  var MODE = OPTIONS.cursor || "follow";
+  if (MODE === "follow" && reduce) MODE = "expand";            // reduced motion: nothing chases the pointer
+  document.documentElement.setAttribute("data-bw-cursor", MODE);
+  var ICON = {
+    plus: '<svg class="bw-i" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>',
+    right: '<svg class="bw-i" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5"/></svg>',
+    navR: '<svg viewBox="0 0 56 56" fill="none" aria-hidden="true"><circle cx="28" cy="28" r="23" stroke="currentColor" stroke-width="2"/><path class="bw-ar" d="M19 28h18M30.5 21.5 37 28l-6.5 6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    drag: '<svg class="bw-dragi" viewBox="0 0 30 10" fill="none" aria-hidden="true"><path class="l" d="M11 5H1.5M5 1.5 1.5 5 5 8.5"/><path class="r" d="M19 5h9.5M25 1.5 28.5 5 25 8.5"/></svg>',
+    navL: '<svg viewBox="0 0 56 56" fill="none" aria-hidden="true"><circle cx="28" cy="28" r="23" stroke="currentColor" stroke-width="2"/><path class="bw-ar" d="M37 28H19M25.5 21.5 19 28l6.5 6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    left: '<svg class="bw-i" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8h-11M7 3.5 2.5 8 7 12.5"/></svg>'
+  };
+  var inl = function (svg) { return svg.replace('class="bw-i"', 'class="bw-i inl"'); };
+  var isVid = function (s) { return /\.(mp4|webm|mov)(\?|$)/i.test(s); };
+  var norm = function (it) { return typeof it === "string" ? { src: it, alt: "" } : it; };
+  // play / pause drawn as on your Readymag video widget: icon + faint ring + progress arc
+  var PLAY = '<button type="button" class="bw-play" aria-label="Play video"><svg viewBox="0 0 56 56" fill="none" aria-hidden="true">' +
+    '<path class="bw-pl" d="M21 34.7V21.3c0-2.33 2.54-3.77 4.54-2.57l11.17 6.7c1.94 1.17 1.94 3.98 0 5.15l-11.17 6.7c-2 1.2-4.54-.24-4.54-2.57Z" fill="currentColor" stroke="currentColor" stroke-width="2"/>' +
+    '<path class="bw-pa" d="M23 20v16M33 20v16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' +
+    '<circle cx="28" cy="28" r="23" stroke="currentColor" stroke-width="2" opacity=".1"/>' +
+    '<circle class="bw-ring" cx="28" cy="28" r="23" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="144.51" stroke-dashoffset="0"/></svg></button>';
+  var videosReady = false;                                   // tiles show their poster until the load-in has finished
+  function wireVideo(scope, auto) {
+    scope.querySelectorAll(".bw-media > video").forEach(function (v) {
+      var b = v.parentNode.querySelector(".bw-play"), ring = b && b.querySelector(".bw-ring"), raf = 0;
+      if (!b || v._bw) return; v._bw = 1;
+      function draw() { if (v.duration) ring.style.strokeDashoffset = (144.51 * (1 - v.currentTime / v.duration)).toFixed(2); raf = v.paused ? 0 : requestAnimationFrame(draw); }
+      v.addEventListener("play", function () { b.classList.add("is-on"); b.setAttribute("aria-label", "Pause video"); if (!raf) draw(); });
+      v.addEventListener("pause", function () { b.classList.remove("is-on"); b.setAttribute("aria-label", "Play video"); });
+      b.addEventListener("click", function (e) {
+        e.preventDefault(); e.stopPropagation();             // the tile link stays put
+        if (v.paused) { v._userPaused = false; v._started = true; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } else { v._userPaused = true; v.pause(); }
+      });
+      b.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
+      if (auto) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }
+    });
+  }
+  function tryPlay(v) { if (videosReady && !v._userPaused && v._inView && (OPTIONS.videoAutoplay || v._started)) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } }
+  function releaseVideos() { videosReady = true; root.querySelectorAll(".bw-media > video").forEach(tryPlay); }
+  function pageScale() {                                    // Readymag's own page scale (design px → screen px)
+    var e = document.querySelector("[pagescale]"); var s = e && parseFloat(e.getAttribute("pagescale"));
+    return s || window.innerWidth / (OPTIONS.designW || 1026);
+  }
+  var inRM = !!root.closest(".rmwidget");
+
+  /* ---------- strip ---------- */
+  var track, prevBtn, nextBtn, dragged = false, autoH = null, floats = [], ix = null;
+  if (OPTIONS.renderStrip) {
+    root.setAttribute("data-layout", OPTIONS.layout);
+    track = document.createElement("div"); track.className = "bw-track";
+    PROJECTS.forEach(function (p) {
+      var a = document.createElement("a");
+      var isCase = p.type === "case";
+      a.className = "bw-tile " + (isCase ? "is-case" : "is-lb");
+      a.href = isCase ? p.href : "#lb-" + p.slug;
+      a.setAttribute("data-slug", p.slug);
+      a.setAttribute("aria-label", p.title + (isCase ? " — read the case study" : " — open gallery"));
+      if (isCase && p.newTab) { a.target = "_blank"; a.rel = "noopener"; }
+      if (p.cursor) a.setAttribute("data-cur", p.cursor);                 // per-project cursor word (e.g. "listen")
+      if (p.pixel) a.classList.add("is-pixel");                          // pixel art / dither (pixel: true): hard-edged scaling, no blur
+      if (p.dark) a.classList.add("is-dark");                            // very dark image (dark: true): the cursor balloon / badge go lavender here
+      var media = '<div class="bw-media">' +
+        (p.video && !reduce
+          ? '<video muted loop playsinline preload="metadata" poster="' + (p.thumb || "") + '" src="' + p.video + '"></video>' + PLAY
+          : '<img alt="" decoding="async" src="' + p.thumb + '">') +
+        (p.overlay && !p.overlay.float ? overlayHTML(p.overlay) : "") +
+        badgeHTML(isCase, p.cursor) + "</div>";
+      a.innerHTML = media +
+        '<span class="bw-label"><span class="bw-tx"><span class="bw-t">' + p.title + "</span>" +
+        (p.meta ? ' <span class="bw-m">(' + p.meta + ")</span>" : "") + "</span>" +
+        '<span class="bw-g" aria-hidden="true">' + (isCase ? ICON.right : ICON.plus) + "</span></span>";
+      a.addEventListener("pointerenter", function () {
+        if (!isCase && p.images && p.images[0]) { var im = new Image(); im.src = norm(p.images[0]).src; }
+      });
+      if (p.overlay && p.overlay.float) {
+        var fl = document.createElement("div"); fl.className = "bw-float"; fl.innerHTML = overlayHTML(p.overlay);
+        floats.push({ el: fl, tile: a }); wireOverlay(a, p.overlay, fl);
+      } else if (p.overlay) wireOverlay(a, p.overlay);
+      if (p.featured) {                                                    // the black "featured" balloon: rides above the tile like the bat (can overhang the top)
+        a.classList.add("is-feat");
+        var ff = document.createElement("div"); ff.className = "bw-float bw-featf";
+        ff.innerHTML = '<span class="bw-feat" aria-hidden="true"><span>' + OPTIONS.featuredLabel + "</span>" + ICON.right + "</span>";
+        floats.push({ el: ff, tile: a });
+      }
+      wireFollow(a, a.querySelector(".bw-media"));
+      var m = a.querySelector(".bw-media img, .bw-media video");
+      m.addEventListener("error", function () { missing(a.querySelector(".bw-media"), p.video && !reduce ? p.video : p.thumb, p.title); });
+      track.appendChild(a);
+    });
+    if (OPTIONS.gridMode === "page" && OPTIONS.layout === "grid") mountRow2();
+    autoH = root.offsetHeight < 80;                          // widget/container gave no height → size from width
+    root.appendChild(track);
+    floats.forEach(function (f) { root.appendChild(f.el); });
+
+    {
+      prevBtn = mkArrow("prev", ICON.navL, -1); nextBtn = mkArrow("next", ICON.drag, 1);   // prev stays hidden: the <-> on the right is the only control
+      track.addEventListener("scroll", function () { syncArrows(); placeFloats(); onScrollIdle(); }, { passive: true });
+      // Desktop: the strip isn't a native sideways scroller (overflow-x: hidden, class bw-wheel), so two-finger up/down flicks
+      // are never caught by it and the page scrolls natively, first flick. Only clearly sideways trackpad / shift-wheel gestures
+      // are picked up here and move the strip (momentum arrives as wheel events, so the bend and the tile settle still run).
+      // Vertical gestures are never touched. Touch screens keep the native swipe.
+      if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
+        root.classList.add("bw-wheel");
+        var hAxis = "", hLast = 0;
+        track.addEventListener("wheel", function (e) {
+          if (root.getAttribute("data-layout") !== "rail" || e.ctrlKey) return;
+          var dx = e.deltaX, dy = e.deltaY;
+          if (e.shiftKey && !dx) { dx = dy; dy = 0; }
+          var now = Date.now();
+          if (now - hLast > 160) hAxis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";        // each gesture picks one direction
+          hLast = now;
+          if (hAxis !== "x") return;                                                    // up/down: hands off, the page scrolls natively
+          killGlide(); track.scrollLeft += dx * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? track.clientWidth : 1);
+        }, { passive: true });                                                          // passive: never holds up the browser's own scrolling
+      }
+      // mouse drag (trackpads/touch scroll natively; vertical wheel is left alone so the page never gets stuck)
+      var sx = 0, sl = 0, down = false;
+      ["pointerdown", "wheel", "touchstart", "keydown"].forEach(function (ev) { root.addEventListener(ev, function () { touched = true; }, { passive: true, capture: true }); });
+      track.addEventListener("pointerdown", function (e) {
+        if (e.pointerType !== "mouse" || e.button !== 0 || root.getAttribute("data-layout") !== "rail") return;
+        down = true; dragged = false; sx = e.clientX; sl = track.scrollLeft; samples = []; killGlide();
+      });
+      window.addEventListener("pointermove", function (e) {
+        if (!down) return;
+        var dx = e.clientX - sx;
+        if (!dragged && Math.abs(dx) > 6) { dragged = true; root.classList.add("is-dragging"); }
+        if (dragged) { killGlide(); track.scrollLeft = sl - dx; sampleDrag(); e.preventDefault(); }
+      });
+      window.addEventListener("pointerup", function () {
+        if (!down) return; down = false;
+        if (dragged) {
+          root.classList.remove("is-dragging");
+          setTimeout(function () { dragged = false; }, 0);
+          throwRelease();
+        }
+      });
+      track.addEventListener("dragstart", function (e) { e.preventDefault(); });
+    }
+
+    // only play loops that are on screen
+    if ("IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (ents) {
+        ents.forEach(function (en) {
+          var v = en.target; v._inView = en.isIntersecting; if (en.isIntersecting) tryPlay(v); else v.pause();
+        });
+      }, { threshold: 0.15 });
+      root.querySelectorAll(".bw-media > video").forEach(function (v) { io.observe(v); });
+      if (r2) r2.querySelectorAll(".bw-media > video").forEach(function (v) { io.observe(v); });
+    }
+    wireVideo(root, false);
+
+    if (OPTIONS.switcher) {
+      try { var saved = localStorage.getItem("bw-layout"); if (OPTIONS.gridMode === "fit" && (saved === "rail" || saved === "grid")) OPTIONS.layout = saved; } catch (e) {}
+      var sw = document.createElement("div"); sw.className = "bw-switch"; sw.setAttribute("role", "group"); sw.setAttribute("aria-label", "view");
+      sw.innerHTML = '<button type="button" data-l="rail">scroll</button><i aria-hidden="true">/</i><button type="button" data-l="grid">grid</button>' +
+        (OPTIONS.gridMode === "page" && OPTIONS.grid2Page ? '<i aria-hidden="true">/</i><button type="button" data-l="grid2">grid 2</button>' : "");
+      sw.addEventListener("click", function (e) {
+        var b = e.target.closest("button"); if (!b) return;
+        var l = b.getAttribute("data-l");
+        if (OPTIONS.gridMode === "page") { if (l !== (OPTIONS.view || OPTIONS.layout)) location.href = l === "grid2" ? OPTIONS.grid2Page : l === "grid" ? OPTIONS.gridPage : OPTIONS.scrollPage; return; }
+        if (OPTIONS.gridMode === "overlay") { if (l === "grid") openIndex(); else closeIndex(); return; }
+        try { localStorage.setItem("bw-layout", l); } catch (er) {}
+        window.bwSetLayout(l);
+      });
+      root.appendChild(sw);
+    }
+    var ro = new ResizeObserver(layout); ro.observe(root); layout();
+    if (OPTIONS.smooth && fine) root.classList.add("is-smooth");
+    setTimeout(function () { initGL(); whenGsap(startMotion); armIntro(); }, 0);   // after the motion helpers below are defined
+  }
+  if (fine && MODE === "split") initCursor();
+  if (OPTIONS.nativeBadges) { decorateNative(); watchNative(); }
+
+  /* ---------- grid page: second row in its own box (Readymag can't push widgets down, so it gets its own Code widget) ---------- */
+  var r2, r2Tiles = r2Tiles || [];   // no reset here: mountRow2() may already have run above
+  function mountRow2() {
+    r2Tiles = [].slice.call(track.querySelectorAll(".bw-tile")).slice(3);
+    if (!r2Tiles.length) return;
+    r2Tiles.forEach(function (t) { t.remove(); });           // off row 1 straight away, so nothing jumps
+    var n = 0;
+    (function find() {
+      var host = document.querySelector(OPTIONS.row2);
+      if (!host) {
+        if (++n < 50) return setTimeout(find, 100);          // Readymag may add the other widget a moment later (5s max)
+        console.warn("[bw-work] no " + OPTIONS.row2 + " on this page: projects 4+ stay in row 1. Add a Code widget under the bio / logo with <div data-bw-row2></div>.");
+        r2Tiles.forEach(function (t) { track.appendChild(t); }); layout(); return;
+      }
+      r2 = document.createElement("div"); r2.className = "bw-work bw-row2"; r2.setAttribute("data-layout", "grid");
+      var t2 = document.createElement("div"); t2.className = "bw-track"; r2.appendChild(t2);
+      r2Tiles.forEach(function (t) { t2.appendChild(t); });
+      host.appendChild(r2);
+      wireVideo(r2, false);
+      if (typeof io !== "undefined" && io) r2.querySelectorAll(".bw-media > video").forEach(function (v) { io.observe(v); });
+      new ResizeObserver(layoutRow2).observe(r2); layoutRow2();
+      armRow2Intro();
+    })();
+  }
+  function cols(W) { return W < 640 ? 2 : 3; }               // phones: two across
+  function layoutRow2() {
+    if (!r2) return;
+    var W = r2.offsetWidth, c = cols(W), rows = Math.ceil(r2Tiles.length / c), inRM2 = !!r2.closest(".rmwidget");
+    var kk = inRM2 ? 1 : W / (OPTIONS.designW || 1026), L = Math.round(OPTIONS.labelH * kk);
+    var mediaH = OPTIONS.tileH && W >= 640 ? OPTIONS.tileH * kk : W / c / OPTIONS.ratio, H = Math.round(rows * (mediaH + L));
+    r2.style.height = H + "px";
+    if (r2._h !== H) { r2._h = H; console.info("[bw-work] row 2 height " + H + "px at width " + W + "px: set the row 2 Code widget to this height."); }
+    var st = r2.style;
+    st.setProperty("--bw-top", "0px"); st.setProperty("--bw-switch-h", "0px"); st.setProperty("--bw-media-h", mediaH + "px");
+    st.setProperty("--bw-label-h", L + "px"); st.setProperty("--bw-tile-w", (100 / c) + "%"); st.setProperty("--bw-ratio", OPTIONS.ratio);
+    st.setProperty("--k", ((inRM2 ? 1 : W / (OPTIONS.designW || 1026)) * (OPTIONS.textScale || 1)).toFixed(4));
+  }
+  function armRow2Intro() {
+    if (reduce) return;
+    whenGsap(function (gs) {
+      var tl = introTiles(r2Tiles, true); if (!tl) return;
+      tl.pause(0);
+      var o = new IntersectionObserver(function (ents) { if (ents.some(function (e) { return e.isIntersecting; })) { o.disconnect(); tl.play(0); } }, { threshold: 0 });   // any visible sliver plays it (grid 2 shows only the top of row 2 at first)
+      o.observe(r2);
+    });
+  }
+
+  function mkArrow(cls, txt, dir) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "bw-arrow " + cls; b.innerHTML = txt;
+    b.setAttribute("aria-label", dir < 0 ? "previous projects" : "more projects");
+    b.addEventListener("click", function () { var w = tileW(), atEnd = dir > 0 && track.scrollLeft >= track.scrollWidth - track.clientWidth - 2;
+      glideTo(atEnd ? 0 : (Math.round(track.scrollLeft / w) + dir) * w, atEnd ? 1.2 : 0.9, "power3.inOut"); });
+    root.appendChild(b); return b;
+  }
+  function tileW() { var t = track.querySelector(".bw-tile"); return t ? t.getBoundingClientRect().width / scaleX() : 300; }
+  function scaleX() { var r = root.getBoundingClientRect(); return root.offsetWidth ? r.width / root.offsetWidth : 1; }
+  function snapNearest() { var w = tileW(); glideTo(Math.round(track.scrollLeft / w) * w, 0.7, "power3.out"); }
+
+  /* ---------- motion: smooth glide, momentum throw, idle settle, speed-based drift + lean ---------- */
+  function G() { return window.gsap; }
+  var glide = null, samples = [], idleT = 0, gliding = false;
+  function maxScroll() { return track.scrollWidth - track.clientWidth; }
+  function glideTo(x, dur, ease) {
+    x = Math.max(0, Math.min(maxScroll(), x));
+    if (!G() || reduce || !OPTIONS.smooth) { track.scrollTo({ left: x, behavior: reduce ? "auto" : "smooth" }); return; }
+    killGlide(); gliding = true;
+    glide = G().to(track, { scrollLeft: x, duration: dur, ease: ease, overwrite: true, onComplete: function () { gliding = false; } });
+  }
+  function killGlide() { if (glide) { glide.kill(); glide = null; } gliding = false; }
+  function sampleDrag() { var t = performance.now(); samples.push([t, track.scrollLeft]); while (samples.length && t - samples[0][0] > 100) samples.shift(); }
+  function throwRelease() {
+    var w = tileW(), v = 0;                                     // px per second over the last ~100ms of the drag
+    if (samples.length > 1) { var a = samples[0], b = samples[samples.length - 1]; v = (b[1] - a[1]) / Math.max(16, b[0] - a[0]) * 1000; }
+    var target = Math.round((track.scrollLeft + v * 0.32) / w) * w; // project the throw, land on a tile
+    var dist = Math.abs(target - track.scrollLeft);
+    glideTo(target, Math.min(1.3, 0.45 + dist / 2200), "expo.out");
+  }
+  // trackpad / wheel: keep the Mac's own momentum, then settle on the nearest tile once it stops
+  function onScrollIdle() {
+    clearTimeout(idleT);
+    if (gliding || root.classList.contains("is-dragging") || !OPTIONS.smooth || !fine) return;
+    idleT = setTimeout(function () { if (!gliding) snapNearest(); }, 140);
+  }
+  // per frame: images drift opposite to their distance from centre; tiles lean with speed, then ease back
+  function startMotion() {
+    var gs = G(); if (!gs || reduce || (!OPTIONS.parallax && !OPTIONS.skew && !OPTIONS.bend)) return;
+    var tiles = [].slice.call(track.querySelectorAll(".bw-tile")), bt = 0, bentLast = false;
+    var last = track.scrollLeft, sv = 0, imgs = [].slice.call(track.querySelectorAll(".bw-media > img, .bw-media > video"));
+    imgs.forEach(function (im) { im.style.setProperty("--s", 1 + OPTIONS.parallax * 2.2); });
+    var sk = 0;
+    gs.ticker.add(function () {
+      if (root.getAttribute("data-layout") !== "rail") return;
+      var x = track.scrollLeft, v = x - last; last = x;
+      sv += (v - sv) * 0.2; glVel = sv;
+      if (OPTIONS.skew) {
+        var target = Math.max(-OPTIONS.skew, Math.min(OPTIONS.skew, -sv * 0.12));
+        sk += (target - sk) * 0.12;                                 // eases toward the target, and back to 0 when the strip stops
+        if (Math.abs(sk) < 0.005) sk = 0;
+        track.style.setProperty("--sk", sk.toFixed(3) + "deg");
+      }
+      if (OPTIONS.bend) {
+        var tgt = OPTIONS.bend * Math.min(1, Math.abs(sv) / 38);   // turns with speed, flattens when it stops
+        bt += (tgt - bt) * 0.12; if (bt < 0.01) bt = 0;
+        if (bt || bentLast) {
+          var cw0 = track.clientWidth, mid0 = x + cw0 / 2;
+          tiles.forEach(function (t) {
+            var c = t.offsetLeft + t.offsetWidth / 2;
+            var off = c < x - t.offsetWidth || c > x + cw0 + t.offsetWidth;        // off screen: keep flat
+            var d = Math.max(-1.4, Math.min(1.4, (c - mid0) / (cw0 / 2)));
+            var deg = bt && !off ? (d * bt).toFixed(2) + "deg" : "";
+            if (GL && OPTIONS.glMotion !== "curve" && !(OPTIONS.glMotion === "ribbon-in-curve-drag" && GL.introDone)) deg = "";                         // WebGL bends the cards itself; the bat only turns with "curve"
+            var m = t.querySelector(".bw-media"); deg ? m.style.setProperty("--by", deg) : m.style.removeProperty("--by");
+            floats.forEach(function (f) { if (f.tile === t) { deg ? f.el.style.setProperty("--by", deg) : f.el.style.removeProperty("--by"); } });
+          });
+        }
+        bentLast = !!bt;
+      }
+      if (OPTIONS.parallax) {
+        var cw = track.clientWidth, mid = x + cw / 2;
+        imgs.forEach(function (im) {
+          var t = im.parentNode.parentNode, c = t.offsetLeft + t.offsetWidth / 2;
+          im.style.setProperty("--px", (-(c - mid) / cw * OPTIONS.parallax * t.offsetWidth).toFixed(1) + "px");
+        });
+      }
+    });
+  }
+
+
+  /* ---------- WebGL planes (OPTIONS.webgl) ----------
+     One canvas under the strip draws every card as a bendable plane (picture + its 1.25px frame), synced to the
+     DOM tiles every frame. The DOM tiles stay on top, see-through, for clicks, labels, play button, cursor and the bat.
+     At rest it's pixel-for-pixel the normal strip; motion only bends it. OPTIONS.glMotion picks how:
+       "curve"  cards turn on a shallow drum while the strip moves (the horizontal row)
+       "ribbon" top + bottom edges curl back and the strip shears with speed, like film pulled through (the vertical)
+       "flex"   each card bows on its own spring, lagging a beat and drifting a few px off its frame (loose, collage)
+     Horizontal drag/throw and vertical page scroll both feed it. Images must be readable by WebGL
+     (same origin, data: URIs, or CORS: jsDelivr sends it). */
+  var glVel = 0, GL = null, touched = false;
+  var GL_ZOOM = 0.035;                          // hover zoom on the WebGL page, same as the DOM page's 1.035
+  var GL_RIPPLE = { on: true, step: 4 };        // ripple: frames of delay per card-width away from the pointer (0 = all at once)
+  var GLM = {                                   // strengths, per motion (all scale with speed 0..1)
+    curve:  { turn: 1.7 },                      // drum curvature at full speed (higher = tighter drum)
+    ribbon: { curl: 0.5, shear: 0.14, vy: 1.4 },// edge curl (x card height) / sideways shear (x card width) / vertical scroll weight
+    flex:   { bow: 0.32, drift: 30, vy: 1 }     // bow depth (x card width) / px a card trails its frame / vertical weight
+  };
+  GLM["ribbon-in-curve-drag"] = { curl: GLM.ribbon.curl, shear: GLM.ribbon.shear, vy: GLM.ribbon.vy, turn: GLM.curve.turn };   // load-in uses ribbon's, drag uses curve's
+  var GLVS = [
+    "attribute vec2 a;",                                        // grid vertex, 0..1
+    "uniform vec4 rect; uniform vec2 res; uniform float mode, sx, sy, persp, turn, depth, curl, shear, bow, drift, lag, ph;",
+    "varying vec2 v; varying float shade;",
+    "void main(){",
+    "  v=a; vec2 p=rect.xy+a*rect.zw; float z=0.;",
+    "  vec2 c=res*.5;",
+    "  if(mode<.5){",                                           // curve: a drum across the whole strip
+    "    float s=abs(sx)+abs(sy)*.5; if(s>.0005){ float R=res.x/(turn*s); float th=(p.x-c.x)/R; p.x=c.x+R*sin(th); z=-R*(1.-cos(th)); }",
+    "  } else if(mode<1.5){",                                   // ribbon: edges curl back, shear with motion
+    "    float e=(a.y*2.-1.); float s=max(abs(sx),abs(sy));",
+    "    z=-rect.w*curl*s*e*e; p.x+=rect.z*shear*sx*e*e*sign(e+1e-4)*-1.; p.y+=rect.w*shear*sy*(a.x*2.-1.)*(a.x*2.-1.)*.5;",
+    "  } else {",                                               // flex: own spring, bow + trail
+    "    float e=(a.x*2.-1.); float f=(a.y*2.-1.);",
+    "    z=-rect.z*bow*(abs(lag)*e*e+abs(sy)*f*f*.6); p.x-=drift*lag*(1.-.35*f*f); p.y-=drift*sy*.6*(1.-e*e*.35);",
+    "  }",
+    "  float k=persp/(persp-z); p=c+(p-c)*k;",
+    "  shade=clamp(-z/persp*6.,0.,.18);",                         // receding parts dim a touch (light falloff, not a shadow)
+    "  gl_Position=vec4(p.x/res.x*2.-1.,1.-p.y/res.y*2.,0.,1.);",
+    "}"].join("\n");
+  var GLFS = [
+    "precision mediump float;",
+    "uniform sampler2D t; uniform vec2 cs, co, px; uniform float bw, rightEdge, alpha, zm;",
+    "varying vec2 v; varying float shade;",
+    "void main(){",
+    "  vec4 col=texture2D(t,((v-.5)/zm+.5)*cs+co);",               // hover zoom: the picture grows inside a fixed frame
+    "  vec2 d=v*px; vec2 e=(1.-v)*px;",                         // distance to each edge in px
+    "  float edge=min(min(d.x,d.y),min(e.y, rightEdge>.5?e.x:1e4));",
+    "  col.rgb=mix(vec3(0.),col.rgb*(1.-shade),smoothstep(bw-.6,bw+.4,edge));",   // the 1.25px frame, bending with the card
+    "  gl_FragColor=vec4(col.rgb*alpha,alpha);",
+    "}"].join("\n");
+  function initGL() {
+    if (!OPTIONS.webgl || reduce) return;
+    var c = document.createElement("canvas"); c.className = "bw-glc";
+    var gl = c.getContext("webgl", { premultipliedAlpha: true, alpha: true, antialias: true }); if (!gl) return;   // no WebGL: plain strip
+    function sh(type, code) { var o = gl.createShader(type); gl.shaderSource(o, code); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.warn("[bw-work] GL", gl.getShaderInfoLog(o)); return o; }
+    var pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, GLVS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, GLFS)); gl.linkProgram(pr); gl.useProgram(pr);
+    var N = 28, verts = [];                                         // 28 x 28 grid per card: smooth bends
+    for (var y = 0; y < N; y++) for (var x = 0; x < N; x++) {
+      var x0 = x / N, x1 = (x + 1) / N, y0 = y / N, y1 = (y + 1) / N;
+      verts.push(x0, y0, x1, y0, x0, y1, x0, y1, x1, y0, x1, y1);
+    }
+    var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
+    var loc = gl.getAttribLocation(pr, "a"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    var U = {}; ["rect", "res", "mode", "sx", "sy", "persp", "turn", "depth", "curl", "shear", "bow", "drift", "lag", "ph", "t", "cs", "co", "px", "bw", "rightEdge", "alpha", "zm"].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); });
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    root.insertBefore(c, root.firstChild);
+    GL = { c: c, gl: gl, U: U, n: verts.length / 2, cards: [], ptr: null, dirty: true, live: true, wakeT: Date.now() };
+    root.classList.add("bw-gl-live");
+    track.addEventListener("scroll", glWake, { passive: true });             // sideways movement wakes it; page scroll doesn't
+    track.addEventListener("pointerdown", glWake);
+    root.addEventListener("pointermove", function (e) { GL.ptr = e.clientX; });
+    root.addEventListener("pointerdown", function (e) { GL.ptr = e.clientX; });
+    [].slice.call(track.querySelectorAll(".bw-tile")).forEach(function (t, i) { addCard(t, i); });
+    if (!GL.cards.length) { c.remove(); GL = null; return; }
+    root.classList.add("bw-gl");
+    (function frame() { requestAnimationFrame(frame); if (GL.live) { drawGL(); glSleepIfStill(); } })();
+  }
+  function scrollPos() { var w = document.querySelector(".content-scroll-wrapper"); return w ? w.scrollTop : window.scrollY; }   // Readymag scrolls a wrapper
+  function glWake() {
+    if (!GL) return; GL.wakeT = Date.now(); if (GL.live) return;
+    GL.cards.forEach(function (cd) { cd.px = cd.py = null; cd.buf = []; cd.hz = cd.hovT * GL_ZOOM; });   // pick up from where the DOM is
+    GL.live = true; GL.dirty = true; root.classList.add("bw-gl-live");
+  }
+  function glSleepIfStill() {
+    if (!GL.introDone || root.classList.contains("is-dragging") || gliding || Date.now() - GL.wakeT < 350) return;
+    for (var i = 0; i < GL.cards.length; i++) { var cd = GL.cards[i]; if (Math.abs(cd.sx) > 0.001 || Math.abs(cd.sy) > 0.001 || Math.abs(cd.hz - cd.hovT * GL_ZOOM) > 0.0005) return; }
+    GL.live = false; root.classList.remove("bw-gl-live");
+  }
+  function addCard(t, i) {
+    var gl = GL.gl, media = t.querySelector(".bw-media"), src = media && media.querySelector(".bw-media > img, .bw-media > video"); if (!src) return;
+    var tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+    [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(function (w) { gl.texParameteri(gl.TEXTURE_2D, w, gl.CLAMP_TO_EDGE); });
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, t.classList.contains("is-pixel") ? gl.NEAREST : gl.LINEAR);
+    var card = { t: t, media: media, el: src, tex: tex, ok: false, iw: 1, ih: 1, sx: 0, sy: 0, hz: 0, hovT: 0, k: 0.08 + ((i * 37) % 9) / 100 };   // each card its own stiffness (0.08-0.16)
+    t.addEventListener("mouseenter", function () { card.hovT = 1; }); t.addEventListener("mouseleave", function () { card.hovT = 0; });
+    t.addEventListener("focus", function () { card.hovT = 1; }); t.addEventListener("blur", function () { card.hovT = 0; });
+    var still = new Image(); still.crossOrigin = "anonymous";
+    still.onload = function () { upload(card, still); };
+    still.onerror = function () { console.warn("[bw-work] WebGL can't read " + still.src + " (same origin, data: or CORS needed)"); };
+    still.src = src.tagName === "VIDEO" ? src.getAttribute("poster") : src.getAttribute("src");
+    GL.cards.push(card);
+  }
+  function upload(card, el) {
+    var gl = GL.gl;
+    try { gl.bindTexture(gl.TEXTURE_2D, card.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, el); }
+    catch (e) { console.warn("[bw-work] WebGL blocked from reading an image (opened from disk? use the -webgl test page)"); return; }
+    card.iw = el.videoWidth || el.naturalWidth; card.ih = el.videoHeight || el.naturalHeight; card.ok = true; card.media.classList.add("bw-gl-on"); GL.dirty = true;
+  }
+  function drawGL() {
+    var G0 = GL, gl = G0.gl, c = G0.c, U = G0.U, dpr = Math.min(2, window.devicePixelRatio || 1);
+    var combo = OPTIONS.glMotion === "ribbon-in-curve-drag";
+    var mode = OPTIONS.glMotion === "ribbon" ? 1 : OPTIONS.glMotion === "flex" ? 2 : 0, M = GLM[OPTIONS.glMotion] || GLM.curve;
+    var y = scrollPos();
+    var rr = root.getBoundingClientRect(), bleed = Math.round(rr.height * 0.2);
+    // every card bends from its OWN movement on screen (drag, throw, page scroll and the load-in all count),
+    // through its own spring, and, when GL_RIPPLE is on, a few frames later the further it is from the pointer
+    G0.cards.forEach(function (cd) {
+      var r = cd.media.getBoundingClientRect();
+      var vx = cd.px == null ? 0 : r.left - cd.px, vy = cd.py == null ? 0 : r.top - cd.py; cd.px = r.left; cd.py = r.top;
+      var nx = Math.max(-1, Math.min(1, -vx / 40)), ny = G0.introDone ? 0 : Math.max(-1, Math.min(1, -vy / 30)) * (M.vy || 0);
+      cd.buf = cd.buf || []; cd.buf.push([nx, ny]); if (cd.buf.length > 40) cd.buf.shift();
+      var dly = 0;
+      if (GL_RIPPLE.on && G0.ptr != null) dly = Math.min(cd.buf.length - 1, Math.round(Math.abs(r.left + r.width / 2 - G0.ptr) / r.width * GL_RIPPLE.step));
+      var tv = cd.buf[cd.buf.length - 1 - dly];
+      cd.sx += (tv[0] - cd.sx) * cd.k; cd.sy += (tv[1] - cd.sy) * cd.k;
+      cd.hz += (cd.hovT * GL_ZOOM - cd.hz) * 0.055; if (Math.abs(cd.hz - cd.hovT * GL_ZOOM) < 0.0002) cd.hz = cd.hovT * GL_ZOOM;   // eases like the CSS .9s
+      if (Math.abs(cd.sx) < 0.0005) cd.sx = 0; if (Math.abs(cd.sy) < 0.0005) cd.sy = 0;
+      if (combo) { if (cd.mode == null) cd.mode = 1; if (cd.mode === 1 && G0.introDone && Math.abs(cd.sx) < 0.003 && Math.abs(cd.sy) < 0.003) cd.mode = 0; }   // ribbon until it has landed and settled, then curve (switch only when flat: no pop)
+    });
+    var w = Math.round(rr.width * dpr), h = Math.round((rr.height + bleed * 2) * dpr);
+    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; c.style.top = -bleed + "px"; c.style.height = rr.height + bleed * 2 + "px"; G0.dirty = true; }
+    var playing = false;
+    G0.cards.forEach(function (cd) { var v = cd.el; if (v.tagName === "VIDEO" && !v.paused && v.readyState >= 2) { upload(cd, v); playing = true; } });
+    var sl = track.scrollLeft + "," + y; if (sl !== G0.lastPos) { G0.lastPos = sl; G0.dirty = true; }
+    G0.dirty = false;                                              // draw every frame: 6 quads, cheap, and it follows load-in transforms
+    gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform2f(U.res, w, h); gl.uniform1f(U.mode, mode);
+    gl.uniform1f(U.persp, w * 1.4); gl.uniform1f(U.turn, M.turn || 0); gl.uniform1f(U.depth, M.depth || 0);
+    gl.uniform1f(U.curl, M.curl || 0); gl.uniform1f(U.shear, M.shear || 0); gl.uniform1f(U.bow, M.bow || 0); gl.uniform1f(U.drift, (M.drift || 0) * dpr);
+    var line = parseFloat(getComputedStyle(root).getPropertyValue("--k")) || 1, bwpx = Math.max(1, 1.25 * line) * dpr;
+    var tiles = G0.cards, last = tiles[tiles.length - 1];
+    tiles.slice().reverse().forEach(function (cd) {
+      if (!cd.ok) return;
+      var r = cd.media.getBoundingClientRect();
+      if (r.right < rr.left - r.width || r.left > rr.right + r.width) return;       // off screen
+      var op = parseFloat(getComputedStyle(cd.t).opacity); if (op < 0.01) return;
+      var X = (r.left - rr.left) * dpr, Y = (r.top - rr.top + bleed) * dpr, RW = r.width * dpr, RH = r.height * dpr;
+      var B = RW / RH, I = cd.iw / cd.ih, sx = 1, sy = 1; if (I > B) sx = B / I; else sy = I / B;   // object-fit: cover
+      gl.bindTexture(gl.TEXTURE_2D, cd.tex);
+      gl.uniform1f(U.zm, 1 + (reduce ? 0 : cd.hz));
+      gl.uniform4f(U.rect, X, Y, RW, RH); gl.uniform2f(U.cs, sx, sy); gl.uniform2f(U.co, (1 - sx) / 2, (1 - sy) / 2);
+      gl.uniform2f(U.px, RW, RH); gl.uniform1f(U.bw, bwpx); gl.uniform1f(U.alpha, op);
+      gl.uniform1f(U.sx, cd.sx); gl.uniform1f(U.sy, cd.sy); gl.uniform1f(U.lag, cd.sx);   // this card's own bend
+      gl.uniform1f(U.mode, combo ? cd.mode : mode);
+      var nextTile = cd.t.nextElementSibling;   // right edge only where a row ends (neighbours share one line)
+      gl.uniform1f(U.rightEdge, !nextTile || cd === last || nextTile.offsetTop !== cd.t.offsetTop ? 1 : 0);
+      gl.drawArrays(gl.TRIANGLES, 0, G0.n);
+    });
+  }
+  /* ---------- load-in: one tile at a time (rail on first view, grid each time it opens) ---------- */
+  /* Every load-in moves the cards only (no shadows) and settles flat. Tune them here. */
+  var DEAL = { travel: 0.4, tilt: 1.2, dur: 0.9, stagger: 0.07 };     // part-way out of slot 1, quick and quiet
+  var FOCUS_FROM = 0.88;
+  function persp(el) { return Math.round((el.offsetWidth || 300) * 3.2); }   // depth that reads the same at any size
+  var INTRO = {
+    deal: function (gs, tiles) {                      // tiles slide out of the first slot part-way, fading up, a hair of tilt
+      var x0 = tiles[0].offsetLeft, n = tiles.length;
+      tiles.forEach(function (t, i) { t.style.zIndex = String(n - i); t.style.position = "relative"; });
+      return gs.timeline().from(tiles, { x: function (i, t) { return (x0 - t.offsetLeft) * DEAL.travel; }, rotation: function (i) { return i ? (i % 2 ? -1 : 1) * DEAL.tilt : 0; },
+        opacity: 0, duration: DEAL.dur, ease: "expo.out", stagger: DEAL.stagger, clearProps: "transform,opacity,zIndex" });
+    },
+    focus: function (gs, tiles, stagger) {            // matches your headline: blur-to-sharp, growing in from smaller
+      return gs.timeline().fromTo(tiles, { opacity: 0, filter: "blur(16px)", scale: FOCUS_FROM }, { opacity: 1, filter: "blur(0px)", scale: 1, duration: 1.15, ease: "expo.out", stagger: stagger, clearProps: "filter,opacity,scale,transform" });
+    }
+  };
+  function introTiles(tiles, isGrid) {
+    var gs = G(), kind = isGrid ? (OPTIONS.gridIntro || OPTIONS.intro) : OPTIONS.intro;
+    if (isGrid && kind === "deal") kind = "focus";          // dealing is a rail idea
+    if (!gs || reduce || !INTRO[kind] || !tiles.length) return null;
+    var stagger = isGrid ? { each: 0.09, grid: "auto", from: "start" } : 0.14;
+    return INTRO[kind](gs, tiles, stagger);
+  }
+  // the bat floats outside its tile, so it gets the same move as that tile, at the same moment
+  function introFloat(gs, tl, f, i, inView, kind, isGrid) {
+    kind = kind || OPTIONS.intro; var el = f.el, t = f.tile;
+    if (kind === "deal") {
+      var ox = t.offsetLeft - (track ? track.scrollLeft : 0) + t.offsetWidth / 2 - (parseFloat(el.style.left) || 0);
+      var oy = t.offsetTop + t.offsetHeight / 2 - (parseFloat(el.style.top) || 0);
+      gs.set(el, { transformOrigin: ox + "px " + oy + "px" });   // turn about the tile's centre, as the tile does
+      tl.from(el, { x: (inView[0].offsetLeft - t.offsetLeft) * DEAL.travel, rotation: i ? (i % 2 ? -1 : 1) * DEAL.tilt : 0, opacity: 0,
+        duration: DEAL.dur, ease: "power4.out", clearProps: "transform,transformOrigin,opacity" }, i * DEAL.stagger);
+    } else if (kind === "focus") {
+      tl.fromTo(el, { opacity: 0, filter: "blur(16px)", scale: FOCUS_FROM }, { opacity: 1, filter: "blur(0px)", scale: 1, duration: 1.15, ease: "expo.out", clearProps: "filter,opacity,scale,transform" }, i * (isGrid ? 0.09 : 0.14));
+    }
+  }
+  function armIntro() {
+    var k0 = OPTIONS.layout === "grid" && OPTIONS.gridMode === "page" ? (OPTIONS.gridIntro || OPTIONS.intro) : OPTIONS.intro;
+    if (k0 === "none" || reduce || !INTRO[k0 === "deal" && OPTIONS.layout === "grid" ? "focus" : k0]) { setTimeout(introDone, 400); return; }
+    var fallback = setTimeout(introDone, 3500);           // no GSAP on the page: just start
+    whenGsap(function (gs) {
+      clearTimeout(fallback);
+      var tiles = [].slice.call(track.querySelectorAll(".bw-tile")), W = root.offsetWidth;
+      var inView = tiles.filter(function (t) { return t.offsetLeft - track.scrollLeft < W; });   // only what's on screen; the rest just appear
+      var isGrid = root.getAttribute("data-layout") === "grid";
+      var tl = introTiles(inView, isGrid); if (!tl) { introDone(); return; }
+      var fk = isGrid ? (OPTIONS.gridIntro === "deal" ? "focus" : OPTIONS.gridIntro || OPTIONS.intro) : OPTIONS.intro;
+      floats.forEach(function (f) { var i = inView.indexOf(f.tile); if (i > -1) introFloat(gs, tl, f, i, inView, fk, isGrid); });
+      tl.eventCallback("onComplete", introDone);              // the video starts on its poster, then plays once it has landed
+      tl.pause(0);                                                   // hidden until the strip scrolls into view
+      var io = new IntersectionObserver(function (ents) {
+        if (ents.some(function (e) { return e.isIntersecting; })) { io.disconnect(); tl.play(0); }
+      }, { threshold: 0.25 });
+      io.observe(root);
+    });
+  }
+  // load sequence: tiles deal in -> "featured" drops in + pulses (look here first) -> then the strip nudges (or drag on)
+  var FEAT_MS = 2800;                                                // length of the featured animation (CSS bw-feat-in)
+  function introDone() {
+    releaseVideos(); if (GL) GL.introDone = true;
+    setTimeout(function () { root.classList.add("bw-feat-in"); }, 150);
+    if (!OPTIONS.dragHint || reduce || touched || root.getAttribute("data-layout") !== "rail" || maxScroll() < 4) return;
+    setTimeout(function () {                                         // a small push-and-return: shows the strip moves (and, with WebGL, how it bends)
+      if (touched || !G() || track.scrollLeft > 2) return;
+      killGlide(); gliding = true;
+      glide = G().to(track, { scrollLeft: Math.min(maxScroll(), tileW() * 0.045), duration: 0.7, ease: "sine.inOut", yoyo: true, repeat: 1, repeatDelay: 0.04,
+        onComplete: function () { gliding = false; glide = null; } });
+    }, 150 + (document.querySelector(".bw-feat") ? FEAT_MS + 250 : 400));
+  }
+  function whenGsap(cb) {
+    var n = 0; (function wait() { if (window.gsap) return cb(window.gsap); if (++n < 40) setTimeout(wait, 75); })();   // up to 3s
+  }
+  function syncArrows() {
+    if (!prevBtn) return;
+    var max = track.scrollWidth - track.clientWidth - 2;
+    prevBtn.classList.toggle("on", track.scrollLeft > 2);
+    nextBtn.classList.toggle("on", max > 2);                           // the <-> stays: it is the drag cue (at the end, a click goes back to the start)
+    nextBtn.setAttribute("aria-label", track.scrollLeft >= max ? "back to the first project" : "more projects");
+  }
+  function layout() {
+    var W = root.offsetWidth, H = root.offsetHeight, n = PROJECTS.length;
+    var kk = inRM ? 1 : W / (OPTIONS.designW || 1026);       // design px → px here
+    var L = Math.round(OPTIONS.labelH * kk);
+    var mode = OPTIONS.gridMode === "overlay" ? "rail" : OPTIONS.layout;
+    n = track ? track.querySelectorAll(".bw-tile").length : n;
+    if (W < 640 && mode !== "grid") mode = "rail";          // phones: always swipe
+    root.setAttribute("data-layout", mode);
+    setPressed(ix && ix.classList.contains("open") ? "grid" : mode);
+    var c = cols(W), rows = mode === "grid" ? Math.ceil(n / c) : 1;
+    var S = OPTIONS.switcher && W >= 640 ? Math.round(OPTIONS.switchH * kk) : 0, TOP = Math.round((OPTIONS.overhang || 0) * kk);
+    var per = mode !== "rail" ? c : W < 640 ? 1.2 : OPTIONS.peek ? W / ((W - OPTIONS.peek * kk) / 3) : OPTIONS.visible;
+    var mediaH;
+    if (OPTIONS.keepRatio || autoH) {
+      mediaH = OPTIONS.tileH && W >= 640 ? OPTIONS.tileH * kk : W / per / OPTIONS.ratio;   // original tile height (or the original crop on phones)
+      H = Math.round(TOP + rows * (mediaH + L) + S); root.style.height = H + "px";
+      if (lastH !== H) { lastH = H; console.info("[bw-work] strip height " + H + "px at width " + W + "px: set the Code widget to this height (" + (S ? "incl. " + S + "px switch row" : "") + (TOP ? ", " + TOP + "px overhang" : "") + ")."); }
+    } else mediaH = (H - S - TOP) / rows - L;
+    var tw = (100 / per) + "%";
+    var t = OPTIONS.textScale || 1;
+    root.style.setProperty("--bw-top", TOP + "px");
+    root.style.setProperty("--bw-switch-h", S + "px");
+    root.style.setProperty("--bw-switch-r", OPTIONS.switchRight * kk + "px");          // lines up with the logo lettering's right edge
+    root.style.setProperty("--bw-media-h", Math.max(60, mediaH) + "px");
+    root.style.setProperty("--bw-label-h", L + "px");
+    root.style.setProperty("--bw-tile-w", tw);
+    root.style.setProperty("--bw-ratio", OPTIONS.ratio);
+    // sizes are the site's design px: inside Readymag that is already true (k = 1); elsewhere scale from the page width
+    root.style.setProperty("--k", ((inRM ? 1 : W / (OPTIONS.designW || 1026)) * t).toFixed(4));
+    syncArrows(); placeFloats();
+  }
+  var lastH = 0;
+  function setPressed(m) { if (m === "grid" && OPTIONS.view) m = OPTIONS.view; root.querySelectorAll(".bw-switch button").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-l") === m); }); }
+
+  /* keep each floating overlay over its tile: free to overhang the top, clipped at the tile's right edge and the strip's sides */
+  function placeFloats() {
+    floats.forEach(function (f) {
+      var m = f.tile.querySelector(".bw-media"); if (!m) return;
+      // tiles are positioned relative to the widget root, so offsets already include the overhang margin
+      var x = f.tile.offsetLeft - (track ? track.scrollLeft : 0), y = f.tile.offsetTop;
+      var w = m.offsetWidth, h = m.offsetHeight, W = root.offsetWidth;
+      var st = f.el.style; st.left = x + "px"; st.top = y + "px"; st.width = w + "px"; st.height = h + "px";
+      var cl = Math.max(0, -x), cr = Math.max(0, x + w - W);
+      st.clipPath = "inset(-" + Math.ceil(h) + "px " + cr + "px 0 " + cl + "px)";
+      st.visibility = x > W || x + w < 0 ? "hidden" : "visible";
+    });
+  }
+
+  /* overlay: { frames: ["bat-1.png", "bat-2.png", "bat-3.png"], fps: 12,     ← shot route: your own frames, swapped by code (sharpest)
+                 src: "bat.gif", still: "bat-1.png",                            ← single animated file route
+                 webm: "bat.webm", mov: "bat.mov",                              ← video route (alpha)
+                 left: "30%", top: "0%", width: "55%", hover: true }           ← placement, play on hover */
+  function overlayHTML(o) {
+    if (!o) return "";
+    var pos = "left:" + (o.left || "20%") + ";top:" + (o.top || "0%") + ";width:" + (o.width || "60%");
+    if (o.frames) return '<span class="bw-ov bw-shot" aria-hidden="true" style="' + pos + '">' +
+      o.frames.map(function (f, i) { return '<img alt="" src="' + f + '"' + (i ? "" : ' class="on"') + ">"; }).join("") + "</span>";
+    var vsrc = isSafari ? (o.mov || o.webm) : (o.webm || o.mov);
+    var inner = vsrc
+      ? '<video muted playsinline loop preload="auto"' + (o.hover === false ? " autoplay" : "") + ' src="' + vsrc + '"></video>'
+      : '<img alt="" src="' + (o.hover === false || reduce ? o.src : (o.still || o.src)) + '">';
+    return '<span class="bw-ov" aria-hidden="true" style="' + pos + '">' + inner + "</span>";
+  }
+  function wireOverlay(a, o, scope) {
+    scope = scope || a;
+    if (o.frames) {
+      var fr = scope.querySelectorAll(".bw-shot img"), k = 0, tick = 0;
+      var step = function () { fr[k].classList.remove("on"); k = (k + 1) % fr.length; fr[k].classList.add("on"); };
+      var play = function () { if (!tick && !reduce) tick = setInterval(step, 1000 / (o.fps || 12)); };
+      var stop = function () { clearInterval(tick); tick = 0; fr[k].classList.remove("on"); k = 0; fr[0].classList.add("on"); };
+      if (o.hover === false) play(); else { a.addEventListener("pointerenter", play); a.addEventListener("pointerleave", stop); }
+      return;
+    }
+    if (o.hover === false || reduce) return;
+    var v = scope.querySelector(".bw-ov video"), im = scope.querySelector(".bw-ov img");
+    if (im && o.still) { var pre = new Image(); pre.src = o.src; }
+    a.addEventListener("pointerenter", function () {
+      if (v) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }
+      if (im && o.still) im.src = o.src;                     // swap to the animated file (restarts from frame 1)
+    });
+    a.addEventListener("pointerleave", function () {
+      if (v) { v.pause(); v.currentTime = 0; }
+      if (im && o.still) im.src = o.still;
+    });
+  }
+
+  // a URL that fails to load shows which file is missing, and logs it, instead of a broken-image icon
+  function missing(box, url, title) {
+    if (!box || box.querySelector(".bw-miss")) return;
+    console.warn("[bw-work] couldn't load:", url);
+    box.classList.add("bw-missing");
+    var d = document.createElement("div"); d.className = "bw-miss";
+    var b = document.createElement("b"); b.textContent = title;
+    var t = document.createElement("span"); t.textContent = "image not found";
+    var c = document.createElement("code"); c.textContent = url || "(no URL set)";
+    d.appendChild(b); d.appendChild(t); d.appendChild(c); box.appendChild(d);
+  }
+
+  /* ---------- badge ---------- */
+  function badgeHTML(isCase, word) {
+    return '<span class="bw-badge" aria-hidden="true">' + (isCase ? "<span>" + (word || OPTIONS.caseLabel) + inl(ICON.right) + "</span>" : '<span class="bw-x">view</span>' + ICON.plus) + "</span>";
+  }
+
+  /* follow: the badge leaves its corner and trails the pointer (16px below-right, flips near edges), springs back on leave */
+  function wireFollow(el, box) {
+    var bd = el.querySelector(".bw-badge"); if (!bd || !box) return;
+    var tx = 0, ty = 0, cx = 0, cy = 0, raf = 0, on = false;
+    function loop() {
+      cx += (tx - cx) * .2; cy += (ty - cy) * .2;
+      bd.style.translate = cx.toFixed(1) + "px " + cy.toFixed(1) + "px";
+      if (on || Math.abs(cx) + Math.abs(cy) > .5) raf = requestAnimationFrame(loop); else { bd.style.translate = ""; raf = 0; }
+    }
+    function release() { if (!on) return; on = false; tx = ty = 0; el.classList.remove("bw-on"); if (!raf) raf = requestAnimationFrame(loop); }
+    el.addEventListener("pointermove", function (e) {
+      if (MODE !== "follow" || e.pointerType !== "mouse" || !fine || root.classList.contains("is-dragging")) return release();
+      var r = box.getBoundingClientRect(), s = box.offsetWidth ? r.width / box.offsetWidth : 1;   // undo Readymag's scale
+      var bw = box.offsetWidth, bh = box.offsetHeight, px = (e.clientX - r.left) / s, py = (e.clientY - r.top) / s;
+      if (px < 0 || py < 0 || px > bw || py > bh) return release();                             // e.g. over the label row
+      var w = bd.offsetWidth, h = bd.offsetHeight, x = px + 16, y = py + 16;
+      if (x + w > bw - 8) x = px - 16 - w;
+      if (y + h > bh - 8) y = py - 16 - h;
+      tx = Math.max(8, x) - bd.offsetLeft; ty = Math.max(8, y) - bd.offsetTop;
+      if (!on) { on = true; el.classList.add("bw-on"); }
+      if (!raf) raf = requestAnimationFrame(loop);
+    });
+    el.addEventListener("pointerleave", release);
+  }
+
+  /* Route B: give linked Readymag widgets (#lb-… or a caseLinks page, at least 120px) the same badge */
+  function decorateNative() {
+    document.querySelectorAll("a[href]").forEach(function (a) {
+      if (a.__bw || a.closest(".bw-work")) return;
+      var h = a.getAttribute("href"), kind = null;
+      if (h.indexOf("#lb-") > -1 && BY[h.split("#lb-")[1]]) kind = "lb";
+      else for (var i = 0; i < OPTIONS.caseLinks.length; i++) if (h.indexOf(OPTIONS.caseLinks[i]) > -1) kind = "case";
+      if (!kind) return;
+      var box = [a].concat([].slice.call(a.querySelectorAll("div"))).filter(function (n) { var r = n.getBoundingClientRect(); return r.width >= 120 && r.height >= 120; })[0];
+      if (!box) return;                                                                        // text links stay plain
+      a.__bw = 1; a.classList.add("bw-nat", kind === "case" ? "is-case" : "is-lb");
+      if (getComputedStyle(box).position === "static") box.style.position = "relative";
+      box.insertAdjacentHTML("beforeend", badgeHTML(kind === "case"));
+      wireFollow(a, box);
+      console.info("[bw-work] badge added to link:", h);
+    });
+  }
+  function watchNative() {
+    var t = 0;
+    new MutationObserver(function () { clearTimeout(t); t = setTimeout(decorateNative, 250); }).observe(document.body, { childList: true, subtree: true });
+    setTimeout(decorateNative, 600); setTimeout(decorateNative, 1800);
+    setTimeout(function () {
+      if (!document.querySelector(".bw-nat")) console.warn("[bw-work] no linked widgets found yet. Link a picture/video widget (Website URL) to #lb-" + PROJECTS[0].slug + " or to " + OPTIONS.caseLinks[0] + ".");
+    }, 3000);
+  }
+
+  /* ---------- split mode: a separate bubble cursor for strip tiles + large native links to #lb-… or a case-study page ---------- */
+  function initCursor() {
+    var c = document.querySelector(".bw-cursor");
+    if (c) return;                                            // already running from another instance
+    c = document.createElement("div"); c.className = "bw-cursor"; c.setAttribute("aria-hidden", "true"); document.body.appendChild(c);
+    function size() { var k = pageScale(); c.style.setProperty("--bw-cur", Math.round(Math.max(72, Math.min(126, 72 * k))) + "px"); c.style.setProperty("--bw-cur-fs", Math.max(11, 10.5 * k).toFixed(1) + "px"); }
+    size(); window.addEventListener("resize", size);
+    var x = 0, y = 0, cx = 0, cy = 0, raf = 0;
+    function loop() { cx += (x - cx) * .22; cy += (y - cy) * .22; c.style.translate = cx + "px " + cy + "px"; raf = requestAnimationFrame(loop); }
+    function kindOf(e) {
+      var a = e.target.closest && e.target.closest("a[href]"); if (!a) return null;
+      if (a.classList.contains("bw-tile")) return e.target.closest(".bw-media") && !a.closest(".is-dragging") ? (a.classList.contains("is-case") ? "case:" + (a.getAttribute("data-cur") || OPTIONS.caseLabel) : "lb") : null;
+      var r = e.target.getBoundingClientRect(); if (r.width < 120 || r.height < 120) return null;   // skip text links
+      var h = a.getAttribute("href");
+      if (h.indexOf("#lb-") > -1 && BY[h.split("#lb-")[1]]) return "lb";
+      for (var i = 0; i < OPTIONS.caseLinks.length; i++) if (h.indexOf(OPTIONS.caseLinks[i]) > -1) return "case";
+      return null;
+    }
+    // when the strip or page moves under a still pointer (wheel, glide), re-read what's under it so the balloon's word stays right
+    var cq = 0, lastPT = "mouse";
+    function recheck() {
+      cq = 0; if (!c.classList.contains("on") && !lastPT) return;
+      var el = document.elementFromPoint(x, y); if (!el) return;
+      el.dispatchEvent(new PointerEvent("pointermove", { clientX: x, clientY: y, bubbles: true, pointerType: lastPT || "mouse" }));
+    }
+    function queueRecheck() { if (!cq && c.classList.contains("on")) cq = requestAnimationFrame(recheck); }
+    track.addEventListener("scroll", queueRecheck, { passive: true }); addEventListener("scroll", queueRecheck, { passive: true });
+    document.addEventListener("pointermove", function (e) {
+      x = e.clientX; y = e.clientY; lastPT = e.pointerType;
+      var kind = lb.classList.contains("open") ? null : kindOf(e);
+      if (kind) {
+        if (kind === "case") kind = "case:" + OPTIONS.caseLabel;
+        if (c.getAttribute("data-kind") !== kind) { c.setAttribute("data-kind", kind); c.innerHTML = kind.indexOf("case:") === 0 ? "<span>" + kind.slice(5) + "</span>" + ICON.right : "<span>view</span>" + ICON.plus; }
+        if (!c.classList.contains("on")) { cx = x; cy = y; c.classList.add("on"); document.documentElement.classList.add("bw-cur-on"); }
+        var tl = e.target.closest(".bw-tile");
+        c.classList.toggle("inv", !!(tl && tl.classList.contains("is-dark")));
+        if (!raf) loop();
+      } else if (c.classList.contains("on")) { c.classList.remove("on"); document.documentElement.classList.remove("bw-cur-on"); cancelAnimationFrame(raf); raf = 0; }
+    }, { passive: true });
+  }
+
+  /* ---------- lightbox (one per page, on <body> so Readymag transforms can't trap it) ---------- */
+  var lb = document.querySelector(".bw-lb"), cur = null, idx = 0, lastFocus = null;
+  if (!lb) {
+    lb = document.createElement("div"); lb.className = "bw-lb";
+    lb.setAttribute("role", "dialog"); lb.setAttribute("aria-modal", "true"); lb.setAttribute("aria-hidden", "true");
+    lb.innerHTML =
+      '<div class="bw-lb-top"><span class="bw-lb-title"></span><button type="button" class="bw-lb-close">close ×</button></div>' +
+      '<div class="bw-lb-stage"><button type="button" class="bw-lb-nav prev" aria-label="previous">' + ICON.left + '</button>' +
+      '<figure class="bw-lb-fig"></figure>' +
+      '<button type="button" class="bw-lb-nav next" aria-label="next">' + ICON.right + '</button></div>' +
+      '<div class="bw-lb-bot"><span class="bw-lb-count"></span><span class="bw-lb-cap"></span></div>';
+    document.body.appendChild(lb);
+  }
+  var $ = function (s) { return lb.querySelector(s); };
+  $(".bw-lb-close").onclick = close;
+  $(".bw-lb-nav.prev").onclick = function () { go(-1); };
+  $(".bw-lb-nav.next").onclick = function () { go(1); };
+  lb.addEventListener("click", function (e) { if (e.target === lb || e.target.classList.contains("bw-lb-stage") || e.target.classList.contains("bw-lb-fig")) close(); });
+  lb.addEventListener("wheel", function (e) { e.preventDefault(); }, { passive: false });
+  var tx = null;
+  $(".bw-lb-stage").addEventListener("pointerdown", function (e) { tx = e.clientX; });
+  $(".bw-lb-stage").addEventListener("pointerup", function (e) { if (tx !== null && Math.abs(e.clientX - tx) > 50) go(e.clientX < tx ? 1 : -1); tx = null; });
+  // capture phase so Readymag's own arrow-key page navigation doesn't fire underneath
+  window.addEventListener("keydown", function (e) {
+    if (!lb.classList.contains("open")) return;
+    if (e.key === "Escape") close(); else if (e.key === "ArrowRight") go(1); else if (e.key === "ArrowLeft") go(-1); else return;
+    e.preventDefault(); e.stopPropagation();
+  }, true);
+
+  function open(slug) {
+    var p = BY[slug]; if (!p || !p.images || !p.images.length) return;
+    cur = p; idx = 0; lastFocus = document.activeElement;
+    $(".bw-lb-title").innerHTML = p.title + (p.meta ? " <small>(" + p.meta + ")</small>" : "");
+    render(); lb.classList.add("open"); lb.setAttribute("aria-hidden", "false");
+    setTimeout(function () { $(".bw-lb-close").focus({ preventScroll: true }); }, 30);
+  }
+  function close() {
+    lb.classList.remove("open"); lb.setAttribute("aria-hidden", "true");
+    var v = lb.querySelector("video"); if (v) v.pause();
+    if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+  }
+  function go(d) { if (!cur || cur.images.length < 2) return; idx = (idx + d + cur.images.length) % cur.images.length; render(); }
+  function render() {
+    var it = norm(cur.images[idx]), fig = $(".bw-lb-fig"), many = cur.images.length > 1;
+    fig.innerHTML = isVid(it.src)
+      ? '<video src="' + it.src + '" autoplay muted loop playsinline controls></video>'
+      : '<img src="' + it.src + '" alt="' + (it.alt || cur.title) + '">';
+    var lm = fig.firstChild; lm.addEventListener("error", function () { missing(fig, it.src, cur.title); });
+    $(".bw-lb-count").textContent = many ? (idx + 1) + "/" + cur.images.length : "";
+    $(".bw-lb-cap").textContent = it.caption || cur.caption || "";
+    $(".bw-lb-nav.prev").hidden = $(".bw-lb-nav.next").hidden = !many;
+    if (many) { var nx = norm(cur.images[(idx + 1) % cur.images.length]); if (!isVid(nx.src)) (new Image()).src = nx.src; }
+  }
+
+  /* ---------- routing: any link on the page to "#lb-slug" opens that lightbox ---------- */
+  if (!window.__bwLbBound) {
+    window.__bwLbBound = true;
+    document.addEventListener("click", function (e) {
+      if (e.target.closest && e.target.closest(".bw-play")) return;   // play / pause stays on the tile
+      var a = e.target.closest && e.target.closest('a[href*="#lb-"]');
+      var tile = e.target.closest && e.target.closest(".bw-tile");
+      if (tile && dragged) { e.preventDefault(); e.stopPropagation(); return; }
+      if (!a) return;
+      var slug = a.getAttribute("href").split("#lb-")[1];
+      if (BY[slug]) { e.preventDefault(); e.stopPropagation(); open(slug); }
+    }, true);
+    var fromHash = function () {
+      var m = location.hash.match(/^#lb-(.+)$/);
+      if (m && BY[m[1]]) { open(m[1]); history.replaceState(null, "", location.pathname + location.search); }
+    };
+    window.addEventListener("hashchange", fromHash); fromHash();
+  }
+  window.bwLightbox = { open: open, close: close };
+  window.bwSetLayout = function (m) {
+    if (OPTIONS.gridMode === "page") { if (m !== OPTIONS.layout) location.href = m === "grid" ? OPTIONS.gridPage : OPTIONS.scrollPage; return; }
+    if (OPTIONS.gridMode === "overlay") { if (m === "grid") openIndex(); else closeIndex(); return; }
+    OPTIONS.layout = m; track && (track.scrollLeft = 0); layout();
+  };
+
+  /* ---------- grid view as a full-screen index (built once from the strip's own tiles) ---------- */
+  function openIndex() {
+    if (!track) return;
+    if (!ix) {
+      ix = document.createElement("div"); ix.className = "bw-index"; ix.setAttribute("role", "dialog"); ix.setAttribute("aria-modal", "true"); ix.setAttribute("aria-label", "all projects");
+      ix.innerHTML = '<div class="bw-ix-top"><span>all projects <small>(' + PROJECTS.length + ')</small></span>' + logoHTML() + '<button type="button" class="bw-ix-close">close ×</button></div><div class="bw-ix-grid"></div>';
+      ix.style.setProperty("--bw-ratio", OPTIONS.ratio);
+      var g = ix.querySelector(".bw-ix-grid");
+      track.querySelectorAll(".bw-tile").forEach(function (t) {
+        var c = t.cloneNode(true); c.classList.remove("bw-on");
+        var bd = c.querySelector(".bw-badge"); if (bd) bd.style.translate = "";
+        c.querySelectorAll("video").forEach(function (v) { v.muted = true; v._bw = 0; });
+        c.querySelectorAll(".bw-media > img, .bw-media > video").forEach(function (m) { m.style.removeProperty("--px"); m.style.removeProperty("--s"); });
+        c.addEventListener("click", function () { if (c.classList.contains("is-case")) closeIndex(); });
+        g.appendChild(c);
+      });
+      ix.querySelector(".bw-ix-close").onclick = closeIndex;
+      document.body.appendChild(ix);
+      wireVideo(ix, true);
+      window.addEventListener("resize", function () { ix.style.setProperty("--k", pageScale().toFixed(4)); });
+    }
+    ix.style.setProperty("--k", pageScale().toFixed(4));
+    ix.classList.add("open"); setPressed("grid");
+    introTiles([].slice.call(ix.querySelectorAll(".bw-tile")), true);
+    setTimeout(function () { ix.querySelector(".bw-ix-close").focus({ preventScroll: true }); }, 30);
+  }
+  // grid header logo: the same face as your logo on the page (found by its text), else OPTIONS.logo.font if loaded, else the image
+  function logoHTML() {
+    var L = OPTIONS.logo || {}, txt = L.text || "batty.studio", fam = "";
+    var all = document.querySelectorAll("body *:not(script):not(style)");
+    for (var i = 0; i < all.length && !fam; i++) {
+      var e = all[i];
+      if (e.children.length === 0 && e.textContent.trim() === txt && !e.closest(".bw-work, .bw-index, .bw-lb")) fam = getComputedStyle(e).fontFamily;
+    }
+    if (!fam && L.font && document.fonts) {
+      var names = L.font.split(",").map(function (n) { return n.trim().replace(/["']/g, ""); });
+      document.fonts.forEach(function (f) { if (!fam && f.status === "loaded" && names.indexOf(f.family.replace(/["']/g, "")) > -1) fam = L.font; });
+    }
+    if (fam) return '<span class="bw-ix-logo" style="--bw-logo-font:' + fam.replace(/"/g, "&quot;") + '">' + txt + "</span>";
+    return L.img ? '<img class="bw-ix-logo" alt="' + txt + '" src="' + L.img + '">' : '<span class="bw-ix-logo">' + txt + "</span>";
+  }
+  function closeIndex() { if (ix) ix.classList.remove("open"); setPressed("rail"); }
+  window.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && ix && ix.classList.contains("open") && !lb.classList.contains("open")) { closeIndex(); e.stopPropagation(); }
+  }, true);
+})();
+</script>
+
+</div>
+  <p class="w bio" style="--x:14;--y:975;--w:435">I work with organizations, artists, &amp; impact agencies to envision a shared language for culture, design,<br>+ creative spaces.</p>
+  <div class="w logo" style="--x:837;--y:487;--w:179"><span class="vh">batty.studio</span><svg class="lt" aria-hidden="true" focusable="false" style="width:calc(var(--u) * 155.18);height:calc(var(--u) * 67.72);vertical-align:calc(var(--u) * -26.51)" xmlns="http://www.w3.org/2000/svg" viewBox="0 -41.21 155.18 67.72" fill="currentColor"><path d="M29.36 -28.44Q29.36 -28.1 28.5 -26.45Q28.1 -25.65 27.36 -24.99Q26.62 -24.34 25.88 -23.71Q24.74 -22.63 23.2 -21.55Q20.8 -19.89 20.41 -19.61Q17.9 -17.9 12.54 -13.57Q12.03 -13.22 11.29 -12.31Q11.12 -11.91 11.34 -11.23Q11.57 -10.54 11.57 -10.26Q11.57 -8.95 10.63 -7.7Q9.69 -6.44 8.78 -5.24Q8.21 -4.22 7.64 -3.16Q7.07 -2.11 6.3 -1.37Q5.53 -0.63 4.76 0.06Q3.99 0.74 3.08 0.57Q1.37 0.29 1.37 -0.57Q1.37 -0.85 2.02 -1.48Q2.68 -2.11 2.62 -2.62Q2.45 -3.93 1.82 -3.93Q1.43 -3.93 0.57 -2.88Q-0.29 -1.82 -0.57 -1.82Q-0.68 -1.82 -0.8 -2.05Q-1.08 -2.79 -0.23 -3.99Q0.17 -4.5 1.11 -4.79Q2.05 -5.07 2.39 -5.36Q4.5 -6.95 5.13 -8.66Q5.13 -9.35 5.47 -10.83Q5.76 -11.34 6.38 -11.8Q7.24 -12.37 7.52 -12.65Q8.04 -13.45 9.23 -15.16Q9.8 -15.73 11.06 -17.1Q12.48 -18.92 15.96 -22.8Q17.73 -24.68 19.61 -26.53Q21.49 -28.39 23.14 -28.84Q23.83 -28.79 25.31 -28.96Q25.71 -29.07 26.28 -29.73Q26.85 -30.38 27.36 -30.32Q29.36 -30.21 29.36 -28.44ZM26.9 -27.25Q27.42 -28.1 26.9 -28.61Q26.73 -28.79 26.45 -28.79Q25.99 -28.79 24.4 -27.59Q24.11 -27.02 23.14 -26.11Q22.63 -26.05 21.66 -25.88Q21.26 -25.76 19.27 -24.28Q17.56 -23.03 16.02 -21.03Q13.79 -18.07 12.88 -17.1Q12.37 -16.53 12.37 -16.02Q12.37 -15.79 12.54 -15.79Q12.77 -15.79 13.45 -16.3Q19.1 -20.58 19.78 -21.09Q23.26 -23.88 25.54 -26.56Q25.71 -26.79 26.22 -26.88Q26.73 -26.96 26.9 -27.25ZM8.38 -9.92Q8.15 -9.92 7.3 -8.95Q4.62 -5.93 4.62 -4.79Q4.62 -4.16 5.36 -4.05Q6.33 -3.93 7.52 -5.02Q8.72 -6.1 8.89 -7.52Q9.18 -10.03 8.38 -9.92ZM29.61 -4.96Q29.84 -4.96 29.84 -4.73Q29.84 -3.59 28.47 -2.51Q27.96 -2.11 26.93 -2Q26.65 -2.11 26.02 -2.05Q25.79 -1.94 25.7 -1.54Q25.62 -1.14 25.51 -0.97Q24.99 -0.29 23.74 -0.11Q22.88 0 22.09 0.06Q21.46 0.23 20.8 -0.23Q20.15 -0.68 20.2 -1.31Q20.32 -2.34 20.95 -3.76Q21 -3.93 20.8 -4.19Q20.6 -4.45 20.55 -4.28Q19.46 -2.62 18.21 -2.28Q17.81 -2.34 17.07 -2.11Q17.01 -1.82 16.67 -1.31Q16.39 -1.03 15.56 -0.97Q14.73 -0.91 14.56 -0.8Q14.39 -0.51 13.99 -0.06Q13.19 0.46 12.45 0.06Q11.65 -0.4 11.88 -1.31Q12.62 -3.88 14.9 -5.76Q16.16 -6.84 17.5 -7.95Q18.84 -9.06 19.86 -9.58Q20.15 -9.69 20.43 -9.69Q20.83 -9.69 21.6 -9.35Q22.37 -9.01 22.77 -9.01Q24.08 -9.01 24.65 -9.86Q24.88 -10.26 25.56 -10.2Q26.25 -10.15 26.7 -9.75Q27.61 -8.89 26.7 -7.35Q26.25 -7.07 25.39 -6.21Q25.16 -5.81 24.71 -4.96Q24.59 -4.73 24.05 -4.28Q23.51 -3.82 23.51 -3.48Q23.51 -3.36 23.57 -3.13Q23.62 -2.91 23.71 -2.68Q23.8 -2.45 24.42 -2.62Q24.71 -2.85 25.33 -3.25Q26.13 -3.48 27.67 -3.99Q27.79 -4.05 28.7 -4.56Q29.44 -4.96 29.61 -4.96ZM21.74 -7.01Q21.63 -7.18 20.77 -6.9Q20.38 -6.61 19.46 -6.04Q18.95 -5.93 17.81 -5.42Q17.35 -5.13 16.67 -4.62Q16.27 -4.5 15.76 -3.93Q15.7 -3.71 15.87 -3.71Q16.04 -3.71 16.58 -3.93Q17.13 -4.16 17.35 -4.16Q17.47 -4.16 17.75 -4.1Q17.98 -4.1 18.15 -4.1Q18.67 -4.1 19.15 -4.5Q19.63 -4.9 20.09 -5.19Q20.55 -5.47 21.06 -5.67Q21.57 -5.87 21.69 -6.38Q21.8 -6.9 21.74 -7.01ZM30.78 -9.8Q30.32 -9.75 30.15 -9.18Q30.03 -8.61 30.32 -8.21Q30.66 -8.21 31.23 -7.87Q31.46 -7.64 31.46 -7.3Q31.52 -6.73 31.15 -6.24Q30.78 -5.76 29.52 -4.79Q28.67 -4.56 27.58 -4.22Q26.27 -3.93 26.9 -2.39Q26.96 -2.28 27.9 -2.68Q28.84 -3.08 28.84 -2.96Q28.84 -1.82 28.84 -1.82Q28.78 -1.48 28.38 -0.97Q27.98 -0.46 27.98 -0.17Q27.98 0.46 28.64 0.94Q29.29 1.43 29.92 1.43Q31.52 1.43 33.62 -0.46Q34.25 -1.03 34.94 -1.17Q35.62 -1.31 36.25 -1.48Q37.33 -1.54 39.9 -2.39Q41.66 -3.36 41.66 -3.99Q41.66 -4.28 41.32 -4.59Q40.98 -4.9 40.69 -4.9Q40.47 -4.9 40.01 -4.5Q39.55 -4.1 39.33 -3.99Q38.36 -3.82 36.13 -3.31Q35.51 -3.14 34.45 -2.37Q33.4 -1.6 32.71 -1.6Q31.12 -1.6 31.12 -2.85Q31.12 -3.42 31.57 -4.22Q31.91 -4.79 32.94 -5.42Q34.31 -6.21 34.77 -6.61Q34.88 -6.73 35.16 -7.98Q35.28 -8.72 36.7 -8.55Q40.41 -8.04 40.69 -8.78Q41.32 -10.26 40.35 -10.83Q39.95 -11.06 38.87 -10.77Q37.56 -10.43 37.33 -10.43Q36.76 -10.43 36.82 -10.94Q36.87 -11.57 37.73 -11.8Q38.93 -12.2 39.21 -12.43Q40.12 -13.05 41.09 -13.68Q42.06 -14.31 42.06 -15.28Q42.06 -15.62 41.95 -15.96Q41.61 -17.5 40.75 -17.5Q40.18 -17.5 39.33 -16.87Q38.13 -16.02 37.96 -15.85Q37.79 -15.68 37.39 -15.05Q37.33 -14.42 36.82 -13.22Q36.59 -12.94 36.02 -12.74Q35.45 -12.54 35.22 -12.31Q35.11 -11.8 34.54 -10.83Q33.97 -10.09 32.91 -9.98Q31.86 -9.86 30.78 -9.8ZM42.2 -9.8Q41.75 -9.75 41.57 -9.18Q41.46 -8.61 41.75 -8.21Q42.09 -8.21 42.66 -7.87Q42.89 -7.64 42.89 -7.3Q42.94 -6.73 42.57 -6.24Q42.2 -5.76 40.95 -4.79Q40.09 -4.56 39.01 -4.22Q37.7 -3.93 38.33 -2.39Q38.38 -2.28 39.32 -2.68Q40.26 -3.08 40.26 -2.96Q40.26 -1.82 40.26 -1.82Q40.21 -1.48 39.81 -0.97Q39.41 -0.46 39.41 -0.17Q39.41 0.46 40.06 0.94Q40.72 1.43 41.35 1.43Q42.94 1.43 45.05 -0.46Q45.68 -1.03 46.36 -1.17Q47.05 -1.31 47.67 -1.48Q48.76 -1.54 51.32 -2.39Q53.09 -3.36 53.09 -3.99Q53.09 -4.28 52.75 -4.59Q52.4 -4.9 52.12 -4.9Q51.89 -4.9 51.44 -4.5Q50.98 -4.1 50.75 -3.99Q49.78 -3.82 47.56 -3.31Q46.93 -3.14 45.88 -2.37Q44.82 -1.6 44.14 -1.6Q42.54 -1.6 42.54 -2.85Q42.54 -3.42 43 -4.22Q43.34 -4.79 44.37 -5.42Q45.73 -6.21 46.19 -6.61Q46.31 -6.73 46.59 -7.98Q46.7 -8.72 48.13 -8.55Q51.83 -8.04 52.12 -8.78Q52.75 -10.26 51.78 -10.83Q51.38 -11.06 50.3 -10.77Q48.98 -10.43 48.76 -10.43Q48.19 -10.43 48.24 -10.94Q48.3 -11.57 49.16 -11.8Q50.35 -12.2 50.64 -12.43Q51.55 -13.05 52.52 -13.68Q53.49 -14.31 53.49 -15.28Q53.49 -15.62 53.37 -15.96Q53.03 -17.5 52.18 -17.5Q51.61 -17.5 50.75 -16.87Q49.55 -16.02 49.38 -15.85Q49.21 -15.68 48.81 -15.05Q48.76 -14.42 48.24 -13.22Q48.02 -12.94 47.45 -12.74Q46.88 -12.54 46.65 -12.31Q46.53 -11.8 45.96 -10.83Q45.39 -10.09 44.34 -9.98Q43.28 -9.86 42.2 -9.8ZM57.96 -10.37Q58.47 -10.32 58.59 -10.26Q58.93 -10.15 59.16 -9.69Q59.38 -9.29 58.93 -8.38Q58.87 -8.27 58.07 -7.47Q57.85 -7.24 57.28 -6.67Q56.93 -5.99 56.02 -4.5Q55.85 -4.28 55 -3.82Q54.37 -3.48 54.31 -2.96Q54.25 -2.45 54.43 -2.08Q54.6 -1.71 54.88 -1.71Q55.28 -1.71 56.02 -2.28Q57.16 -3.25 57.28 -3.31Q59.16 -4.5 61.04 -7.98Q61.04 -8.27 61.15 -8.89Q61.61 -9.92 62.63 -9.92Q64.12 -9.92 64.34 -8.44Q64.4 -7.98 63.32 -6.61Q62.98 -6.16 62.18 -5.7Q61.38 -5.24 61.04 -4.9Q59.9 -3.76 59.9 -3.71Q59.44 -3.14 59.44 -2.17Q59.44 -1.65 59.73 -1.65Q60.13 -1.65 61.61 -3.11Q63.09 -4.56 63.55 -4.67Q64.57 -4.9 64.57 -4.22Q64.57 -4.05 64.46 -3.88Q64.06 -3.14 61.89 -2Q59.38 -0.74 58.42 0.34Q57.67 1.14 57.22 1.88Q56.76 2.62 55.68 4.33Q55.57 4.5 54.2 5.99Q53.29 6.9 53.17 7.87Q53.23 8.49 53.06 9.8Q52.77 10.66 51.58 12.43Q50.21 14.42 46.45 17.56Q43.65 19.89 37.9 23.03Q37.21 23.37 35.33 25.14Q33.85 26.51 32.99 26.51Q32.14 26.51 31.6 25.74Q31.06 24.97 31.06 24.11Q31.06 23.31 32.08 20.52Q32.82 18.53 35.16 17.16Q38.69 15.22 39.38 14.59Q40.63 13.45 43.03 10.66Q45.02 8.32 46.9 6.95Q47.81 6.27 49.52 5.42Q51.23 4.56 52.34 3.73Q53.46 2.91 54.68 1.97Q55.91 1.03 56.02 0.11Q56.14 -0.85 55.91 -0.91Q55.39 -0.97 53.17 0.29Q51.97 0.97 51.46 0.11Q51.35 -0.11 51.46 -0.91Q51.58 -1.6 52.15 -2.28Q53 -3.31 53.17 -3.53Q52.32 -3.25 51.52 -2.96Q49.64 -2.11 49.47 -2.22Q49.12 -2.51 49.12 -2.85Q49.12 -3.76 50.09 -4.05Q51.86 -4.39 53.4 -5.81Q53.86 -5.99 54.82 -6.67Q55.22 -7.47 55.85 -8.61Q56.31 -9.23 56.79 -9.83Q57.28 -10.43 57.96 -10.37ZM34.48 22.12Q34.59 22.8 35.1 22.8Q35.67 22.8 37.15 21.6Q39.09 20.01 39.61 19.72Q42.11 18.3 44.62 16.19Q45.93 15.16 47.21 14.08Q48.5 13 49.41 11.63Q49.81 10.66 50.89 8.55Q51.4 7.98 52.03 6.38Q52.2 5.42 52.03 5.13Q51.92 4.9 51.69 4.9Q51.46 4.9 50.83 5.59Q50.15 6.5 49.87 6.73Q46.05 9.58 43.25 12.65Q42.51 13.85 40.4 16.19Q39.78 16.7 38.66 17.13Q37.55 17.56 36.93 18.04Q36.3 18.53 35.64 19.04Q34.99 19.55 34.7 20.29Q34.3 21.32 34.48 22.12ZM68.02 -5.47Q65.51 -4.96 64.43 -3.45Q63.34 -1.94 63.34 -1.14Q63.34 -0.74 63.51 -0.34Q64.03 1.14 66.19 1.48Q67.67 1.71 68.81 0.51Q69.78 -0.85 70.75 -2.17Q71.32 -2.79 71.86 -3.48Q72.41 -4.16 72.23 -4.9Q72.01 -5.93 70.7 -5.93Q70.3 -5.93 68.02 -5.47ZM78.82 -0.17Q80.24 -0.17 80.81 -0.68Q81.15 -1.03 81.38 -2.51Q81.5 -3.36 80.7 -4.59Q79.9 -5.81 80.01 -6.61Q80.07 -6.84 80.21 -7.21Q80.36 -7.58 80.36 -7.87Q80.36 -8.32 80.07 -8.32Q79.79 -8.32 78.76 -7.41Q77.51 -6.27 77.16 -6.04Q75.34 -4.5 71.23 -1.82Q71.01 -1.71 71.01 -2.05Q71.01 -2.39 71.15 -2.85Q71.29 -3.31 71.46 -3.42Q72.49 -4.5 75.23 -6.84Q79.61 -9.97 82.52 -10.94Q83.03 -11.17 84.12 -11.51Q85.09 -11.74 85.97 -11.34Q86.85 -10.94 86.85 -9.92Q86.85 -9.29 86.2 -8.58Q85.54 -7.87 84.92 -7.87Q84.52 -7.87 83.66 -8.29Q82.81 -8.72 82.58 -8.72Q82.29 -8.72 82.18 -8.44Q81.67 -7.12 81.95 -6.84Q82.41 -6.78 83.09 -6.5Q83.55 -5.93 83.89 -3.53Q83.89 -3.48 84 -3.48Q84.23 -3.48 85.4 -3.93Q86.57 -4.39 86.85 -4.39Q86.97 -4.39 86.97 -4.33Q86.97 -3.31 86.48 -2.94Q86 -2.56 84.94 -2.17Q83.89 -1.77 83.89 -1.71Q83.83 -1.25 83.21 -1.14Q82.41 -1.03 81.72 -0.23Q79.67 2.17 76.54 2.17Q74.09 2.17 74.09 0.06Q74.09 -0.4 74.2 -0.97Q74.54 -2.28 75.62 -2.28Q76.88 -2.28 76.88 -1.65Q76.88 -1.6 76.82 -1.4Q76.76 -1.2 76.76 -1.08Q76.76 -0.74 77.39 -0.46Q78.02 -0.17 78.82 -0.17ZM88.42 -9.8Q87.96 -9.75 87.79 -9.18Q87.68 -8.61 87.96 -8.21Q88.3 -8.21 88.87 -7.87Q89.1 -7.64 89.1 -7.3Q89.16 -6.73 88.79 -6.24Q88.42 -5.76 87.16 -4.79Q86.31 -4.56 85.23 -4.22Q83.92 -3.93 84.54 -2.39Q84.6 -2.28 85.54 -2.68Q86.48 -3.08 86.48 -2.96Q86.48 -1.82 86.48 -1.82Q86.42 -1.48 86.02 -0.97Q85.63 -0.46 85.63 -0.17Q85.63 0.46 86.28 0.94Q86.94 1.43 87.56 1.43Q89.16 1.43 91.27 -0.46Q91.9 -1.03 92.58 -1.17Q93.26 -1.31 93.89 -1.48Q94.97 -1.54 97.54 -2.39Q99.31 -3.36 99.31 -3.99Q99.31 -4.28 98.96 -4.59Q98.62 -4.9 98.34 -4.9Q98.11 -4.9 97.65 -4.5Q97.2 -4.1 96.97 -3.99Q96 -3.82 93.78 -3.31Q93.15 -3.14 92.09 -2.37Q91.04 -1.6 90.36 -1.6Q88.76 -1.6 88.76 -2.85Q88.76 -3.42 89.22 -4.22Q89.56 -4.79 90.58 -5.42Q91.95 -6.21 92.41 -6.61Q92.52 -6.73 92.81 -7.98Q92.92 -8.72 94.35 -8.55Q98.05 -8.04 98.34 -8.78Q98.96 -10.26 97.99 -10.83Q97.6 -11.06 96.51 -10.77Q95.2 -10.43 94.97 -10.43Q94.4 -10.43 94.46 -10.94Q94.52 -11.57 95.37 -11.8Q96.57 -12.2 96.85 -12.43Q97.77 -13.05 98.74 -13.68Q99.7 -14.31 99.7 -15.28Q99.7 -15.62 99.59 -15.96Q99.25 -17.5 98.39 -17.5Q97.82 -17.5 96.97 -16.87Q95.77 -16.02 95.6 -15.85Q95.43 -15.68 95.03 -15.05Q94.97 -14.42 94.46 -13.22Q94.23 -12.94 93.66 -12.74Q93.09 -12.54 92.86 -12.31Q92.75 -11.8 92.18 -10.83Q91.61 -10.09 90.56 -9.98Q89.5 -9.86 88.42 -9.8ZM96.42 -4.22Q97.79 -4.62 100.64 -6.04Q101.5 -6.78 103.49 -8.44Q104.12 -9.06 104.77 -9.72Q105.43 -10.37 106.23 -10.37Q107.6 -10.37 107.82 -9.92Q108 -9.52 107.71 -8.66Q107.54 -8.15 107.05 -7.78Q106.57 -7.41 106.11 -7.07Q105.43 -6.84 104.52 -5.81Q104.58 -5.47 104.52 -4.67Q104.4 -4.33 103.75 -4.13Q103.09 -3.93 103.04 -3.53Q102.92 -2.62 103.38 -2.39Q103.66 -2.28 103.95 -2.62Q104.46 -3.14 104.52 -3.19Q105.09 -3.59 107.14 -4.28Q108.62 -4.79 109.31 -5.81Q109.48 -6.44 110.1 -7.75Q110.56 -8.44 111.79 -8.98Q113.01 -9.52 113.41 -9.92Q113.58 -10.09 113.75 -10.09Q114.15 -10.09 114.55 -9.49Q114.95 -8.89 115.01 -8.32Q115.06 -7.7 114.46 -7.24Q113.87 -6.78 113.32 -6.44Q112.78 -6.1 111.7 -5.24Q111.02 -4.62 110.33 -3.93Q109.65 -3.25 109.76 -2.39Q109.88 -1.77 110.1 -1.48Q110.33 -1.2 110.67 -1.2Q111.07 -1.2 111.9 -1.74Q112.73 -2.28 113.07 -2.39Q114.15 -3.08 116.6 -4.33Q117 -4.5 117.06 -3.93Q117.12 -3.42 116.83 -3.08Q116.2 -2.34 112.61 -0.91Q112.21 -0.74 110.73 0.11Q109.71 0.74 109.02 0.74Q108.51 0.74 108.05 0.46Q106.57 -0.4 106.57 -1.48Q106.57 -1.88 107.14 -2.34Q107.71 -2.79 107.71 -2.96Q107.71 -3.36 107.2 -3.36Q106.97 -3.36 106.51 -3.08Q106.06 -2.79 105.89 -2.74Q105.03 -2.45 104.03 -1.05Q103.04 0.34 102.01 0.46Q99.45 0.68 99.16 -0.23Q99.05 -0.63 99.73 -2.17Q99.9 -2.51 100.53 -3.13Q101.16 -3.76 101.21 -4.33Q101.27 -4.79 100.93 -4.79Q100.53 -4.79 98.68 -3.59Q96.82 -2.39 96.31 -2.39Q95.91 -2.39 95.97 -2.85Q95.97 -3.25 95.97 -3.59Q96.03 -3.93 96.42 -4.22ZM152.77 -28.61Q152.6 -27.19 151.34 -26.13Q150.09 -25.08 148.89 -24.05Q146.15 -21.09 142.05 -17.78Q140.34 -16.42 138 -14.88Q135.15 -12.94 133.96 -12.08Q133.96 -12.08 131.56 -10.66Q130.25 -9.92 129.62 -8.78Q129.45 -8.21 128.94 -6.84Q128.31 -6.21 127.57 -4.56Q127.46 -3.48 127.74 -3.25Q128.03 -3.02 128.54 -3.08Q129.11 -3.19 129.4 -3.08Q129.68 -2.85 130.54 -2.51Q131.11 -2.39 131.68 -2.85Q132.59 -3.53 132.82 -3.65Q133.67 -3.93 135.67 -4.56Q135.72 -4.56 136.46 -5.02Q136.86 -5.24 137.26 -5.13Q138.17 -4.96 138.17 -4.39Q138.17 -4.05 137.49 -3.76Q136.46 -3.25 136.41 -3.25Q135.55 -2.96 133.73 -2Q133.39 -1.48 132.36 -0.57Q132.13 -0.4 129.74 0.11Q129.62 0.11 128.77 0.46Q128.26 0.63 127.8 0.57Q126.09 0.34 125.29 -1.94Q125.18 -2.28 125.29 -3.02Q125.41 -3.71 125.18 -4.1Q124.72 -4.84 124.21 -4.84Q123.81 -4.84 123.53 -3.99Q123.13 -2.91 122.9 -2.62Q122.5 -2.11 121.42 -0.91Q121.3 -0.8 121.19 -0.8Q121.02 -0.8 120.65 -1Q120.28 -1.2 120.05 -1.14Q119.76 -0.8 119.02 -0.23Q118.45 0.06 117.83 0.06Q116.17 0.06 115.77 -1.14Q115.72 -1.37 115.72 -1.88Q115.77 -2.39 115.77 -2.51Q115.72 -2.74 115.49 -2.62Q115.26 -2.51 115.09 -2.51Q114.69 -2.51 114.75 -3.14Q114.75 -3.65 114.92 -3.99Q115.09 -4.33 116.12 -4.82Q117.14 -5.3 117.31 -5.47Q117.94 -6.04 119.36 -7.3Q120.33 -8.27 122.78 -9.92Q123.47 -10.15 124.95 -10.72Q125.29 -11 126.2 -11.29Q126.55 -11.34 127.06 -11.03Q127.57 -10.72 127.91 -10.72Q128.43 -10.72 129.45 -11.37Q130.48 -12.03 130.99 -13.45Q131.62 -15.33 132.02 -15.85Q132.82 -16.99 135.41 -19.69Q138 -22.4 140.23 -24.28Q141.77 -25.71 143.39 -27.16Q145.01 -28.61 146.95 -28.96Q147.69 -28.79 149.23 -29.07Q149.52 -29.24 149.75 -29.75Q149.97 -30.27 150.26 -30.44Q151.17 -31.01 151.8 -31.01Q152.31 -31.01 152.65 -30.67Q152.99 -30.32 152.99 -29.75Q152.88 -29.18 152.77 -28.61ZM150.54 -29.24Q150.32 -29.24 149.86 -28.44Q149.35 -27.47 149 -27.25Q148.38 -26.85 147.41 -26.62Q146.15 -26.39 145.7 -26.22Q142.39 -24.85 140.17 -22.91Q138.29 -21.2 136.01 -17.9Q135.61 -17.33 135.21 -17.1Q134.81 -16.87 134.64 -16.44Q134.47 -16.02 134.47 -15.79Q134.47 -15.39 134.87 -15.5Q135.61 -15.73 135.84 -16.02Q136.07 -16.3 136.12 -16.36Q138.57 -18.07 140.8 -19.84Q142.22 -21.26 145.7 -24.17Q146.21 -24.57 148.43 -25.37Q149.97 -25.94 150.51 -27.19Q151.06 -28.44 151.06 -28.56Q151.06 -29.24 150.54 -29.24ZM124.72 -8.21Q124.67 -8.61 124.44 -8.61Q124.04 -8.61 123.24 -7.92Q122.44 -7.24 121.76 -6.61Q121.76 -6.61 120.22 -5.7Q119.25 -5.13 119.25 -4.73Q119.25 -4.56 119.48 -4.33Q119.88 -3.93 120.5 -3.88Q121.07 -3.82 121.53 -4.25Q121.99 -4.67 122.44 -5.13Q123.18 -5.59 124.38 -6.95Q124.78 -7.75 124.72 -8.21ZM133.75 -3.93Q134.78 -5.24 135.69 -5.24Q135.81 -5.24 136.01 -5.19Q136.21 -5.13 136.32 -5.13Q136.72 -5.13 137.06 -5.61Q137.4 -6.1 137.63 -6.21Q138.26 -6.27 139.51 -6.84Q139.97 -7.18 140.11 -8.12Q140.25 -9.06 140.65 -9.29Q141.96 -10.03 142.19 -10.03Q142.42 -10.03 142.59 -9.98Q142.76 -9.92 142.87 -9.8Q142.99 -9.69 143.05 -9.63Q143.56 -9.8 144.36 -9.52Q144.64 -9.23 144.41 -8.44Q144.36 -8.15 143.79 -7.47Q143.44 -6.9 142.3 -5.99Q141.85 -5.93 140.94 -5.64Q140.42 -5.36 139.97 -4.84Q139.23 -3.93 139.17 -3.88Q139.11 -3.82 138.31 -3.31Q137.8 -3.02 137.92 -2.62Q138.09 -2 138.49 -2Q138.66 -2 139.03 -2.34Q139.4 -2.68 139.57 -2.74Q140.31 -3.14 142.1 -3.85Q143.9 -4.56 144.01 -4.56Q144.93 -4.56 144.93 -4.16Q144.93 -3.93 143.9 -3.02Q143.9 -3.02 142.3 -2.28Q141.62 -2 140.2 -1.14Q139.85 -0.91 139.17 0.11Q138.66 0.91 137.97 1.03Q137.17 1.14 136.83 1.03Q136.03 0.68 135.92 0.23Q135.98 -0.06 135.98 -0.51Q135.86 -0.68 135.55 -0.71Q135.24 -0.74 135.12 -0.85Q134.89 -1.2 135.18 -2.02Q135.46 -2.85 135.46 -2.96Q135.41 -3.19 135.29 -3.19Q135.07 -3.19 134.44 -2.76Q133.81 -2.34 133.58 -2.34Q133.36 -2.34 133.3 -2.51Q133.07 -3.08 133.75 -3.93ZM143.73 -12.03Q143.79 -12.6 144.24 -13.85Q144.76 -14.65 146.24 -15.45Q147.55 -16.13 147.55 -16.13Q147.78 -16.13 147.95 -16.02Q148.06 -15.62 148.57 -15.11Q148.69 -15.11 148.86 -15.16Q149.03 -15.22 149.09 -15.16Q149.26 -15.11 149.26 -15.05Q149.26 -14.88 148.77 -14.45Q148.29 -14.02 148.18 -13.85Q148 -13.4 147.32 -12.71Q146.98 -12.71 146.24 -12.65Q145.9 -12.6 145.44 -11.97Q144.98 -11.34 144.53 -11.46Q143.62 -11.69 143.73 -12.03ZM150.6 -1.03Q149.11 -0.17 147.97 0.11Q145.92 0.68 145.12 0.34Q144.27 0 143.84 -0.97Q143.41 -1.94 143.01 -2.85Q142.56 -2.68 142.16 -2.68Q141.08 -2.68 141.08 -3.59Q141.08 -3.88 141.25 -4.1Q141.42 -4.33 141.85 -4.42Q142.27 -4.5 142.39 -4.56Q142.84 -4.79 143.64 -5.47Q144.27 -6.5 146.26 -8.09Q146.83 -8.15 148.14 -8.44Q148.71 -8.89 150.03 -9.8Q150.48 -10.15 150.97 -10.52Q151.45 -10.89 151.96 -10.83Q152.25 -10.66 152.93 -10.37Q153.33 -10.26 153.99 -10.52Q154.64 -10.77 154.87 -10.77Q155.67 -10.77 156.3 -8.66Q156.64 -7.58 155.61 -6.67Q155.44 -6.27 153.79 -3.99Q153.73 -3.93 153.9 -3.93Q154.13 -3.93 155.21 -4.16Q156.3 -4.39 156.52 -4.39Q156.69 -4.39 156.64 -4.33Q156.58 -4.28 156.72 -3.96Q156.87 -3.65 156.87 -3.42Q156.87 -2.96 156.18 -2.62Q153.9 -2.11 150.6 -1.03ZM153.16 -7.41Q153.16 -7.81 153.16 -8.15Q153.05 -8.49 152.19 -8.78Q151.91 -8.89 151.62 -8.89Q150.94 -8.89 150.17 -8.09Q149.4 -7.3 148.66 -6.5Q147.8 -5.99 146.92 -5.47Q146.04 -4.96 146.15 -3.76Q146.26 -2.79 146.66 -2.65Q147.06 -2.51 147.52 -2.39Q148.2 -2.22 148.66 -3.31Q149.23 -4.62 149.65 -4.87Q150.08 -5.13 150.94 -5.27Q151.79 -5.42 152.19 -5.81Q153.16 -6.73 153.16 -7.41Z"/></svg></div>
+  <div class="w strip" style="--x:0;--y:562;--w:1026"><div data-bw-row2></div></div>
+  <p class="w contact" style="--x:614;--y:1147;--w:399">Interested in chatting? <a href="mailto:janelsheehan@gmail.com">Get in touch!</a></p>
+  <div class="w rule foot" style="--x:0;--b:43.5;--w:1026"></div>
+  <p class="w copy foot" style="--x:15.5;--b:43;--w:427">© 2026 batty.studio (<em><span class="vh">human designer</span><svg class="lt" aria-hidden="true" focusable="false" style="width:calc(var(--u) * 97.88);height:calc(var(--u) * 30.89);vertical-align:calc(var(--u) * -12.09)" xmlns="http://www.w3.org/2000/svg" viewBox="0 -18.80 97.88 30.89" fill="currentColor"><path d="M-0.6 -1.46Q-0.47 -1.64 0 -1.92Q0.68 -2.37 0.83 -2.5Q1.64 -3.04 2.81 -4.06Q2.94 -4.24 3.03 -4.55Q3.12 -4.86 3.22 -5.04Q3.46 -5.43 3.95 -5.72Q4.65 -6.14 4.84 -6.29Q5.36 -6.73 5.9 -7.38Q6.66 -8.24 6.92 -8.53Q7.54 -9.18 8.63 -10.19Q9 -10.53 9.88 -11.28Q10.06 -11.41 10.69 -11.67Q11.15 -11.88 11.34 -12.22Q11.41 -12.38 11.43 -12.7Q11.44 -13.03 11.54 -13.21Q11.75 -13.57 12.53 -13.84Q13.31 -14.12 13.68 -14.12Q14.43 -14.12 14.43 -13.42Q14.43 -13.13 14.11 -12.78Q13.78 -12.43 13.47 -12.12Q12.92 -11.49 12.38 -11.18Q11.73 -10.82 11.13 -10.11Q10.48 -9.31 10.04 -9Q9.46 -8.76 8.37 -7.96Q8.24 -7.8 8.16 -7.31Q8.09 -6.92 7.7 -6.71Q7.12 -6.4 6.29 -6.08Q5.88 -6.03 5.04 -5.67Q4.76 -5.46 4.58 -5.04Q4.37 -4.5 4.21 -4.32Q4.03 -4.06 3.83 -3.82Q3.64 -3.59 3.31 -3.44Q2.99 -3.3 2.99 -3.04Q2.99 -2.81 3.15 -2.7Q3.33 -2.57 3.48 -2.81Q4.39 -4.24 5.77 -4.47Q6.58 -4.6 6.81 -4.47Q7.25 -4.21 7.25 -3.77Q7.25 -3.56 7.02 -3.28Q6.63 -2.86 6.6 -2.81Q6.45 -2.55 5.85 -2.05Q5.38 -1.64 5.38 -1.48Q5.38 -1.4 5.43 -1.35Q5.51 -1.27 5.42 -1.08Q5.33 -0.88 5.38 -0.88Q5.75 -0.81 6.8 -1.42Q7.85 -2.03 8.11 -1.98Q8.53 -1.9 8.53 -1.77Q8.53 -1.72 8.11 -1.3Q7.88 -1.07 7.38 -0.99Q6.81 -0.91 6.59 -0.73Q6.37 -0.55 5.82 -0.18Q5.07 0.16 4.76 0.16Q4.21 0.16 4.11 -0.52Q4.16 -0.81 4.21 -1.3Q4.19 -1.69 4.8 -2.31Q5.41 -2.94 5.41 -2.96Q5.41 -2.99 5.36 -2.99Q5.3 -2.99 5.26 -3.08Q5.23 -3.17 5.25 -3.17Q4.73 -3.22 4.6 -3.07Q4.58 -3.04 4.34 -2.47Q4.16 -2 3.41 -1.64Q2.47 -1.17 1.98 -0.62Q1.14 0.34 0.94 0.34Q0.81 0.34 0.7 0.22Q0.6 0.1 0.52 -0.26Q0.44 -0.6 0.9 -1.07Q1.35 -1.53 1.35 -1.74Q1.35 -2 1.17 -2Q1.01 -2 0.22 -1.33Q-0.57 -0.65 -0.73 -0.65Q-0.86 -0.65 -0.83 -0.86Q-0.78 -1.17 -0.6 -1.46ZM6.71 -7.75Q6.66 -7.72 6.66 -7.7Q6.66 -7.67 6.94 -7.75Q7.23 -7.83 7.33 -7.9Q8.35 -8.5 10.45 -10.14Q11.02 -10.63 11.6 -11.15Q12.17 -11.67 12.48 -12.32Q12.51 -12.38 12.62 -12.52Q12.74 -12.66 12.74 -12.71Q12.74 -12.77 12.69 -12.79Q12.61 -12.82 12.36 -12.66Q12.12 -12.51 11.93 -12.25Q11.73 -11.91 11.6 -11.8Q11.26 -11.47 10.76 -11.18Q10.11 -10.79 9.88 -10.61Q9.18 -10.09 8.01 -8.92Q6.97 -7.9 6.71 -7.75ZM6.85 -1.92Q7.48 -2.11 8.78 -2.76Q9.17 -3.09 10.08 -3.85Q10.36 -4.13 10.66 -4.43Q10.96 -4.73 11.32 -4.73Q11.95 -4.73 12.05 -4.52Q12.13 -4.34 12 -3.95Q11.92 -3.72 11.7 -3.55Q11.48 -3.38 11.27 -3.22Q10.96 -3.12 10.54 -2.65Q10.57 -2.5 10.54 -2.13Q10.49 -1.98 10.19 -1.88Q9.89 -1.79 9.87 -1.61Q9.82 -1.2 10.02 -1.09Q10.15 -1.04 10.28 -1.2Q10.52 -1.43 10.54 -1.46Q10.8 -1.64 11.74 -1.95Q12.42 -2.18 12.73 -2.65Q12.81 -2.94 13.09 -3.54Q13.3 -3.85 13.86 -4.09Q14.42 -4.34 14.6 -4.52Q14.68 -4.6 14.76 -4.6Q14.94 -4.6 15.12 -4.33Q15.3 -4.06 15.33 -3.8Q15.35 -3.51 15.08 -3.3Q14.81 -3.09 14.56 -2.94Q14.31 -2.78 13.82 -2.39Q13.51 -2.11 13.2 -1.79Q12.88 -1.48 12.94 -1.09Q12.99 -0.81 13.09 -0.68Q13.2 -0.55 13.35 -0.55Q13.53 -0.55 13.91 -0.79Q14.29 -1.04 14.44 -1.09Q14.94 -1.4 16.06 -1.98Q16.24 -2.05 16.26 -1.79Q16.29 -1.56 16.16 -1.4Q15.87 -1.07 14.24 -0.42Q14.05 -0.34 13.38 0.05Q12.91 0.34 12.6 0.34Q12.36 0.34 12.16 0.21Q11.48 -0.18 11.48 -0.68Q11.48 -0.86 11.74 -1.07Q12 -1.27 12 -1.35Q12 -1.53 11.77 -1.53Q11.66 -1.53 11.45 -1.4Q11.25 -1.27 11.17 -1.25Q10.78 -1.12 10.32 -0.48Q9.87 0.16 9.4 0.21Q8.23 0.31 8.1 -0.1Q8.05 -0.29 8.36 -0.99Q8.44 -1.14 8.72 -1.43Q9.01 -1.72 9.04 -1.98Q9.06 -2.18 8.91 -2.18Q8.72 -2.18 7.88 -1.64Q7.03 -1.09 6.8 -1.09Q6.62 -1.09 6.64 -1.3Q6.64 -1.48 6.64 -1.64Q6.67 -1.79 6.85 -1.92ZM16.1 -3.02Q16.28 -3.17 17.01 -4.13Q17.5 -4.78 17.92 -4.78Q18.1 -4.78 18.28 -4.68Q18.85 -4.39 18.85 -4.16Q18.85 -4 18.51 -3.9Q18.18 -3.8 18.23 -3.64Q18.33 -3.28 18.8 -3.28Q19.01 -3.28 19.29 -3.51Q19.71 -3.85 19.83 -3.91Q19.94 -3.98 20.28 -4.39Q20.54 -4.68 20.83 -4.68Q21.01 -4.68 21.23 -4.5Q21.45 -4.32 21.61 -4.32Q21.79 -4.32 22.01 -4.59Q22.23 -4.86 22.44 -4.84Q23.17 -4.78 23.17 -4Q23.17 -3.87 23.12 -3.73Q23.06 -3.59 22.75 -3.5Q22.44 -3.41 22.44 -3.22Q22.44 -3.07 22.53 -2.9Q22.62 -2.73 22.7 -2.73Q22.83 -2.73 23.13 -3.25Q23.43 -3.77 23.64 -3.9Q24.68 -4.58 25.56 -4.58Q25.61 -4.58 26.03 -4.6Q26.29 -4.63 26.46 -4.58Q26.63 -4.52 26.76 -4.37Q26.89 -4.21 26.89 -4.03Q26.89 -3.82 26.34 -2.96Q26.18 -2.7 25.79 -2.44Q25.4 -2.18 25.25 -1.98Q24.94 -1.66 24.65 -1.35Q24.29 -0.96 24.29 -0.78Q24.29 -0.55 24.65 -0.55Q24.81 -0.55 25.01 -0.68Q25.33 -0.86 25.4 -0.88Q25.77 -1.04 26.33 -1.44Q26.89 -1.85 27.38 -2.03Q27.67 -2.13 27.67 -1.85Q27.67 -1.61 27.55 -1.42Q27.43 -1.22 26.18 -0.62Q24.75 0.08 23.79 0.21Q23.14 0.29 22.86 -0.05Q22.75 -0.18 22.75 -0.31Q22.75 -0.44 22.92 -0.77Q23.09 -1.09 23.12 -1.35Q23.14 -1.72 23.66 -1.95Q24.31 -2.21 24.47 -2.44Q24.94 -3.17 24.94 -3.22Q24.94 -3.64 24.42 -3.74Q24.1 -3.8 23.9 -3.43Q23.58 -2.86 23.48 -2.76Q23.12 -2.42 22.31 -2.09Q21.5 -1.77 21.14 -1.35Q20.96 -1.14 20.75 -0.55Q20.59 -0.08 20.26 0.1Q19.63 0.42 19.03 0.42Q18.38 0.42 18.38 -0.05Q18.38 -0.36 18.75 -0.55Q19.35 -0.86 19.42 -0.94Q20.07 -1.53 20.52 -2.18Q20.72 -2.44 20.91 -2.7Q21.09 -2.96 21.14 -3.28Q21.22 -3.72 21.14 -3.74Q21.01 -3.8 20.91 -3.8Q20.65 -3.8 20.39 -3.41Q20 -2.86 19.89 -2.76Q19.45 -2.29 18.38 -1.3Q17.99 -0.83 17.56 -0.35Q17.14 0.13 16.62 0.21Q15.78 0.34 15.84 0.34Q15.34 0.34 15.34 -0.08Q15.34 -0.29 15.73 -0.49Q16.23 -0.75 16.36 -0.88Q17.76 -2.44 17.66 -2.81Q17.63 -2.94 17.37 -2.99Q17.14 -3.02 17.03 -2.91Q15.21 -1.09 14.59 -1.09Q14.46 -1.09 14.54 -1.35Q14.59 -1.59 14.76 -1.79Q14.93 -2 16.1 -3.02ZM34.54 -2.26Q34.65 -2.26 34.65 -2.16Q34.65 -1.64 34.02 -1.14Q33.79 -0.96 33.32 -0.91Q33.19 -0.96 32.91 -0.94Q32.8 -0.88 32.76 -0.7Q32.72 -0.52 32.67 -0.44Q32.44 -0.13 31.87 -0.05Q31.48 0 31.11 0.03Q30.83 0.1 30.53 -0.1Q30.23 -0.31 30.25 -0.6Q30.31 -1.07 30.59 -1.72Q30.62 -1.79 30.53 -1.91Q30.44 -2.03 30.41 -1.95Q29.92 -1.2 29.34 -1.04Q29.16 -1.07 28.82 -0.96Q28.8 -0.83 28.64 -0.6Q28.51 -0.47 28.13 -0.44Q27.76 -0.42 27.68 -0.36Q27.6 -0.23 27.42 -0.03Q27.06 0.21 26.72 0.03Q26.35 -0.18 26.46 -0.6Q26.8 -1.77 27.84 -2.63Q28.41 -3.12 29.02 -3.63Q29.63 -4.13 30.1 -4.37Q30.23 -4.42 30.36 -4.42Q30.54 -4.42 30.89 -4.26Q31.24 -4.11 31.42 -4.11Q32.02 -4.11 32.28 -4.5Q32.39 -4.68 32.7 -4.65Q33.01 -4.63 33.22 -4.45Q33.63 -4.06 33.22 -3.35Q33.01 -3.22 32.62 -2.83Q32.52 -2.65 32.31 -2.26Q32.26 -2.16 32.01 -1.95Q31.76 -1.74 31.76 -1.59Q31.76 -1.53 31.79 -1.43Q31.81 -1.33 31.85 -1.22Q31.89 -1.12 32.18 -1.2Q32.31 -1.3 32.59 -1.48Q32.96 -1.59 33.66 -1.82Q33.71 -1.85 34.13 -2.08Q34.47 -2.26 34.54 -2.26ZM30.96 -3.2Q30.9 -3.28 30.51 -3.15Q30.33 -3.02 29.92 -2.76Q29.68 -2.7 29.16 -2.47Q28.95 -2.34 28.64 -2.11Q28.46 -2.05 28.23 -1.79Q28.2 -1.69 28.28 -1.69Q28.36 -1.69 28.6 -1.79Q28.85 -1.9 28.95 -1.9Q29.01 -1.9 29.14 -1.87Q29.24 -1.87 29.32 -1.87Q29.55 -1.87 29.77 -2.05Q29.99 -2.24 30.2 -2.37Q30.41 -2.5 30.64 -2.59Q30.88 -2.68 30.93 -2.91Q30.98 -3.15 30.96 -3.2ZM33.02 -1.87Q33.49 -2.11 34.38 -2.86Q34.48 -3.04 34.74 -3.43Q34.95 -3.67 35.26 -3.85Q35.83 -4.13 35.88 -4.16Q36.27 -4.47 36.66 -4.8Q37.05 -5.12 37.5 -5.1Q38.61 -5.02 38.69 -4.42Q38.74 -4.13 38.21 -3.9Q37.68 -3.67 37.7 -3.38Q37.78 -2.81 38.12 -2.81Q38.28 -2.81 38.55 -3.2Q38.82 -3.59 39 -3.69Q39.34 -3.87 39.93 -3.93Q40.51 -3.98 40.82 -4.11Q40.98 -4.16 41.37 -4.47Q41.66 -4.71 41.92 -4.68Q42.33 -4.63 42.64 -4.26Q42.88 -3.98 42.88 -3.61Q42.88 -3.25 42.64 -2.96Q42.51 -2.81 42.2 -2.72Q41.89 -2.63 41.76 -2.55Q41.73 -2.55 41.08 -1.98Q41.08 -1.98 40.59 -1.43Q40.3 -1.14 39.94 -1.04Q39.81 -1.01 39.89 -0.75Q39.97 -0.52 40.1 -0.57Q41.03 -0.78 43.11 -1.46Q43.45 -1.61 44.26 -1.98Q44.39 -2.03 44.49 -2.03Q44.7 -2.03 44.7 -1.77Q44.7 -1.48 44.57 -1.4Q44.1 -1.09 42.96 -0.57Q42.44 -0.49 41.24 -0.26Q40.88 -0.16 40.23 0.31Q39.68 0.73 39.34 0.73Q39.16 0.73 38.95 0.62Q38.25 0.26 38.17 -0.21Q38.12 -0.49 38.31 -0.75Q38.51 -1.01 38.7 -1.26Q38.9 -1.51 39.65 -1.77Q40.25 -1.98 40.3 -2.39Q40.36 -2.78 40.25 -2.96Q40.15 -3.15 39.99 -3.15Q39.81 -3.15 39.47 -2.91Q38.98 -2.57 38.9 -2.55Q38.54 -2.37 38.2 -2.03Q37.7 -1.53 37.55 -1.4Q37.11 -0.91 36.62 -0.4Q36.14 0.1 35.57 0.05Q34.97 0 34.77 -0.05Q34.35 -0.18 34.32 -0.52Q34.3 -0.83 34.71 -1.01Q35.34 -1.25 35.47 -1.35Q35.83 -1.66 36.18 -1.99Q36.53 -2.31 36.72 -2.76Q37.03 -3.48 37.03 -3.54Q37.03 -3.93 36.66 -3.93Q36.48 -3.93 36.22 -3.74Q35.96 -3.56 35.71 -3.39Q35.47 -3.22 35.18 -2.86Q34.9 -2.5 34.74 -2.34Q34.01 -1.69 33.93 -1.64Q33.54 -1.33 33.02 -1.09Q32.89 -1.04 32.84 -1.2Q32.82 -1.35 32.87 -1.57Q32.92 -1.79 33.02 -1.87ZM64.59 -13.05Q64.51 -12.4 63.94 -11.92Q63.37 -11.44 62.82 -10.97Q61.57 -9.62 59.7 -8.11Q58.92 -7.49 57.86 -6.79Q56.56 -5.9 56.01 -5.51Q56.01 -5.51 54.92 -4.86Q54.32 -4.52 54.03 -4Q53.96 -3.74 53.72 -3.12Q53.44 -2.83 53.1 -2.08Q53.05 -1.59 53.18 -1.48Q53.31 -1.38 53.54 -1.4Q53.8 -1.46 53.93 -1.4Q54.06 -1.3 54.45 -1.14Q54.71 -1.09 54.97 -1.3Q55.39 -1.61 55.49 -1.66Q55.88 -1.79 56.79 -2.08Q56.82 -2.08 57.15 -2.29Q57.34 -2.39 57.52 -2.34Q57.93 -2.26 57.93 -2Q57.93 -1.85 57.62 -1.72Q57.15 -1.48 57.13 -1.48Q56.74 -1.35 55.91 -0.91Q55.75 -0.68 55.28 -0.26Q55.18 -0.18 54.09 0.05Q54.03 0.05 53.64 0.21Q53.41 0.29 53.2 0.26Q52.42 0.16 52.06 -0.88Q52.01 -1.04 52.06 -1.38Q52.11 -1.69 52.01 -1.87Q51.8 -2.21 51.56 -2.21Q51.38 -2.21 51.25 -1.82Q51.07 -1.33 50.97 -1.2Q50.78 -0.96 50.29 -0.42Q50.24 -0.36 50.19 -0.36Q50.11 -0.36 49.94 -0.45Q49.77 -0.55 49.67 -0.52Q49.54 -0.36 49.2 -0.1Q48.94 0.03 48.65 0.03Q47.9 0.03 47.72 -0.52Q47.69 -0.62 47.69 -0.86Q47.72 -1.09 47.72 -1.14Q47.69 -1.25 47.59 -1.2Q47.48 -1.14 47.4 -1.14Q47.22 -1.14 47.25 -1.43Q47.25 -1.66 47.33 -1.82Q47.4 -1.98 47.87 -2.2Q48.34 -2.42 48.42 -2.5Q48.7 -2.76 49.35 -3.33Q49.8 -3.77 50.91 -4.52Q51.23 -4.63 51.9 -4.89Q52.06 -5.02 52.47 -5.15Q52.63 -5.17 52.86 -5.03Q53.1 -4.89 53.25 -4.89Q53.49 -4.89 53.96 -5.19Q54.42 -5.49 54.66 -6.14Q54.94 -6.99 55.13 -7.23Q55.49 -7.75 56.67 -8.98Q57.86 -10.22 58.87 -11.08Q59.57 -11.73 60.31 -12.39Q61.05 -13.05 61.94 -13.21Q62.28 -13.13 62.98 -13.26Q63.11 -13.34 63.21 -13.57Q63.32 -13.81 63.45 -13.88Q63.86 -14.14 64.15 -14.14Q64.38 -14.14 64.54 -13.99Q64.69 -13.83 64.69 -13.57Q64.64 -13.31 64.59 -13.05ZM63.58 -13.34Q63.47 -13.34 63.26 -12.97Q63.03 -12.53 62.87 -12.43Q62.59 -12.25 62.15 -12.14Q61.57 -12.04 61.37 -11.96Q59.86 -11.34 58.84 -10.45Q57.99 -9.67 56.95 -8.16Q56.76 -7.9 56.58 -7.8Q56.4 -7.7 56.32 -7.5Q56.24 -7.31 56.24 -7.2Q56.24 -7.02 56.43 -7.07Q56.76 -7.18 56.87 -7.31Q56.97 -7.44 57 -7.46Q58.12 -8.24 59.13 -9.05Q59.78 -9.7 61.37 -11.02Q61.6 -11.21 62.61 -11.57Q63.32 -11.83 63.56 -12.4Q63.81 -12.97 63.81 -13.03Q63.81 -13.34 63.58 -13.34ZM51.8 -3.74Q51.77 -3.93 51.67 -3.93Q51.49 -3.93 51.12 -3.61Q50.76 -3.3 50.45 -3.02Q50.45 -3.02 49.74 -2.6Q49.3 -2.34 49.3 -2.16Q49.3 -2.08 49.41 -1.98Q49.59 -1.79 49.87 -1.77Q50.13 -1.74 50.34 -1.94Q50.55 -2.13 50.76 -2.34Q51.1 -2.55 51.64 -3.17Q51.82 -3.54 51.8 -3.74ZM61.9 -3.72Q61.87 -3.22 61.22 -2.91Q61.02 -2.89 60.52 -2.78Q60.31 -2.76 59.85 -2.6Q59.66 -2.47 59.22 -2.26Q59.04 -2.24 58.74 -2.39Q58.44 -2.55 58.26 -2.47Q58.13 -2.34 57.79 -2.05Q57.69 -1.98 57.12 -1.77Q56.75 -1.61 56.78 -1.33Q56.8 -1.04 57.06 -0.86Q57.25 -0.73 57.97 -0.83Q58.23 -0.96 58.86 -1.14Q59.07 -1.17 59.53 -1.23Q60 -1.3 60.39 -1.43Q60.68 -1.59 61.35 -1.87Q61.82 -2.05 61.95 -2.05Q62.03 -2.05 62 -1.77Q61.98 -1.35 61.63 -1.13Q61.28 -0.91 60.94 -0.7Q60.7 -0.49 60.08 -0.23Q59.92 -0.26 59.56 -0.26Q59.43 -0.13 59.07 0.08Q58.88 0.05 58.47 0.05Q58.26 0.05 57.95 0.17Q57.64 0.29 57.43 0.29Q57.3 0.29 57.09 0.22Q56.88 0.16 56.75 0.16Q56.62 0.16 56.41 0.26Q56.21 0.36 56.1 0.36Q55.74 0.36 55.58 -0.16Q55.53 -0.29 55.65 -0.48Q55.76 -0.68 55.76 -0.78Q55.76 -0.88 55.65 -1.04Q55.53 -1.2 55.43 -1.14Q55.19 -0.99 55.17 -1.35Q55.14 -1.69 55.35 -1.83Q55.56 -1.98 55.89 -2.18Q56.18 -2.57 57.04 -3.17Q57.09 -3.2 57.22 -3.22Q57.45 -3.33 57.74 -3.67Q57.77 -3.77 57.92 -3.93Q58.08 -3.93 58.39 -3.98Q58.47 -4.16 58.73 -4.5Q58.88 -4.6 59.12 -4.55Q59.46 -4.47 59.56 -4.5Q59.82 -4.52 60.21 -4.81Q60.6 -5.1 60.81 -5.1Q60.91 -5.1 61.04 -5.04Q61.28 -4.94 61.56 -4.47Q61.93 -3.93 61.9 -3.72ZM60.83 -4.13Q60.83 -4.19 60.73 -4.28Q60.63 -4.37 60.6 -4.41Q60.57 -4.45 60.52 -4.45Q60.37 -4.45 59.82 -4.03Q59.17 -3.56 59.22 -3.43Q59.25 -3.41 59.27 -3.41Q59.38 -3.41 59.66 -3.56Q60.05 -3.8 60.18 -3.85Q60.5 -3.9 60.83 -4.13ZM63.58 -0.08Q64.23 -0.08 64.49 -0.31Q64.64 -0.47 64.75 -1.14Q64.8 -1.53 64.44 -2.09Q64.07 -2.65 64.12 -3.02Q64.15 -3.12 64.21 -3.29Q64.28 -3.46 64.28 -3.59Q64.28 -3.8 64.15 -3.8Q64.02 -3.8 63.55 -3.38Q62.98 -2.86 62.82 -2.76Q61.99 -2.05 60.12 -0.83Q60.02 -0.78 60.02 -0.94Q60.02 -1.09 60.08 -1.3Q60.15 -1.51 60.22 -1.56Q60.69 -2.05 61.94 -3.12Q63.94 -4.55 65.27 -4.99Q65.5 -5.1 66 -5.25Q66.44 -5.36 66.84 -5.17Q67.24 -4.99 67.24 -4.52Q67.24 -4.24 66.94 -3.91Q66.65 -3.59 66.36 -3.59Q66.18 -3.59 65.79 -3.78Q65.4 -3.98 65.29 -3.98Q65.16 -3.98 65.11 -3.85Q64.88 -3.25 65.01 -3.12Q65.22 -3.09 65.53 -2.96Q65.74 -2.7 65.89 -1.61Q65.89 -1.59 65.94 -1.59Q66.05 -1.59 66.58 -1.79Q67.11 -2 67.24 -2Q67.3 -2 67.3 -1.98Q67.3 -1.51 67.07 -1.34Q66.85 -1.17 66.37 -0.99Q65.89 -0.81 65.89 -0.78Q65.87 -0.57 65.58 -0.52Q65.22 -0.47 64.9 -0.1Q63.97 0.99 62.54 0.99Q61.42 0.99 61.42 0.03Q61.42 -0.18 61.47 -0.44Q61.63 -1.04 62.12 -1.04Q62.69 -1.04 62.69 -0.75Q62.69 -0.73 62.67 -0.64Q62.64 -0.55 62.64 -0.49Q62.64 -0.34 62.93 -0.21Q63.21 -0.08 63.58 -0.08ZM65.8 -1.79Q66.27 -2.39 66.69 -2.39Q66.74 -2.39 66.83 -2.37Q66.92 -2.34 66.97 -2.34Q67.15 -2.34 67.31 -2.56Q67.47 -2.78 67.57 -2.83Q67.86 -2.86 68.43 -3.12Q68.64 -3.28 68.7 -3.7Q68.77 -4.13 68.95 -4.24Q69.55 -4.58 69.65 -4.58Q69.75 -4.58 69.83 -4.55Q69.91 -4.52 69.96 -4.47Q70.01 -4.42 70.04 -4.39Q70.27 -4.47 70.64 -4.34Q70.77 -4.21 70.66 -3.85Q70.64 -3.72 70.38 -3.41Q70.22 -3.15 69.7 -2.73Q69.49 -2.7 69.08 -2.57Q68.84 -2.44 68.64 -2.21Q68.3 -1.79 68.27 -1.77Q68.25 -1.74 67.88 -1.51Q67.65 -1.38 67.7 -1.2Q67.78 -0.91 67.96 -0.91Q68.04 -0.91 68.21 -1.07Q68.38 -1.22 68.45 -1.25Q68.79 -1.43 69.61 -1.75Q70.43 -2.08 70.48 -2.08Q70.9 -2.08 70.9 -1.9Q70.9 -1.79 70.43 -1.38Q70.43 -1.38 69.7 -1.04Q69.39 -0.91 68.74 -0.52Q68.58 -0.42 68.27 0.05Q68.04 0.42 67.73 0.47Q67.36 0.52 67.21 0.47Q66.84 0.31 66.79 0.1Q66.82 -0.03 66.82 -0.23Q66.76 -0.31 66.62 -0.32Q66.48 -0.34 66.43 -0.39Q66.32 -0.55 66.45 -0.92Q66.58 -1.3 66.58 -1.35Q66.56 -1.46 66.5 -1.46Q66.4 -1.46 66.11 -1.26Q65.83 -1.07 65.72 -1.07Q65.62 -1.07 65.59 -1.14Q65.49 -1.4 65.8 -1.79ZM70.35 -5.49Q70.38 -5.75 70.59 -6.32Q70.82 -6.68 71.5 -7.05Q72.09 -7.36 72.09 -7.36Q72.2 -7.36 72.28 -7.31Q72.33 -7.12 72.56 -6.89Q72.61 -6.89 72.69 -6.92Q72.77 -6.94 72.8 -6.92Q72.87 -6.89 72.87 -6.86Q72.87 -6.79 72.65 -6.59Q72.43 -6.4 72.38 -6.32Q72.3 -6.11 71.99 -5.8Q71.83 -5.8 71.5 -5.77Q71.34 -5.75 71.13 -5.46Q70.92 -5.17 70.72 -5.23Q70.3 -5.33 70.35 -5.49ZM74.03 -2.99Q73.82 -3.2 73.46 -3.28Q73.15 -3.33 72.84 -3.07Q72.37 -2.68 72.21 -2.6Q71.69 -2.5 70.5 -1.92Q70.31 -1.79 70.6 -1.27Q70.76 -0.99 71.04 -0.99Q71.3 -0.99 71.72 -1.21Q72.13 -1.43 72.5 -1.64Q73.02 -1.87 73.59 -2.16Q74.16 -2.44 74.16 -2.7Q74.16 -2.86 74.03 -2.99ZM71.33 -3.43Q71.77 -3.43 72.19 -3.71Q72.6 -3.98 72.99 -4.24Q73.12 -4.32 73.46 -4.68Q73.69 -4.94 73.9 -4.94Q73.95 -4.94 74.07 -4.9Q74.19 -4.86 74.29 -4.63Q74.4 -4.39 74.5 -4.36Q74.6 -4.32 74.68 -4.32Q74.79 -4.32 75.01 -4.42Q75.23 -4.52 75.38 -4.52Q76.29 -4.55 76.14 -4.58Q76.53 -4.55 76.63 -4.24Q76.66 -4.16 76.66 -4.08Q76.66 -3.87 76.4 -3.61Q76.01 -3.25 75.96 -3.17Q75.67 -2.86 75.1 -2.13Q74.79 -1.82 74.47 -1.49Q74.16 -1.17 74.24 -0.78Q74.29 -0.47 74.53 -0.47Q74.79 -0.47 75.44 -0.91Q76.22 -1.46 76.45 -1.56Q76.81 -1.82 78.17 -2.52Q78.48 -2.65 78.48 -2.31Q78.48 -2 78.3 -1.87Q78.04 -1.69 77.46 -1.3Q77.13 -1.09 75.38 -0.31Q74.81 -0.21 73.75 0.36Q73.41 0.65 73.23 1.2Q72.97 1.95 72.84 2.16Q72.42 2.83 71.5 3.78Q70.57 4.73 70.16 5.51Q70.05 5.88 69.98 6.21Q69.85 6.68 69.51 6.73Q69.35 6.71 69.07 6.79Q68.96 6.86 68.94 7.05Q68.91 7.31 68.88 7.38Q68.73 7.75 68.36 8.03Q67.71 8.55 67.67 8.59Q67.64 8.63 66.83 9.78Q66.36 10.4 65.53 10.63Q64.91 10.82 63.92 11.28Q63.16 11.65 62.49 11.7Q62.28 11.73 61.82 11.8Q61.37 11.88 61.16 11.88Q60.67 11.88 60.46 11.49Q60.36 11.31 60.36 11.13Q60.36 10.87 60.62 10.45Q61.01 9.88 61.08 9.72Q61.99 7.75 63.11 6.99Q63.29 6.86 63.81 6.73Q64.23 6.63 64.44 6.37Q64.54 6.11 64.8 5.51Q65.27 4.6 66.83 3.43Q67.27 3.09 67.95 2.76Q68.73 2.34 69.12 2.09Q69.51 1.85 70.39 1.2Q70.68 0.96 71.25 0.36Q71.28 0.31 71.59 -0.03Q71.8 -0.23 71.8 -0.39Q71.8 -0.65 71.54 -0.65Q71.41 -0.65 71.16 -0.46Q70.91 -0.26 70.78 -0.21Q70.55 -0.13 70.12 0.22Q69.69 0.57 69.46 0.57Q69.12 0.57 68.73 0.05Q68.7 0.03 69 -0.49Q69.3 -1.01 69.3 -1.14Q69.3 -1.2 69.25 -1.2Q69.14 -1.2 69.01 -1.07Q68.88 -0.94 68.42 -0.88Q68.18 -0.86 68.18 -1.25Q68.18 -1.53 68.48 -1.66Q68.78 -1.79 69.14 -2.03Q69.33 -2.05 69.56 -2.24Q69.56 -2.37 69.65 -2.69Q69.74 -3.02 70.16 -3.17Q70.86 -3.46 70.89 -3.46Q71.22 -3.43 71.33 -3.43ZM71.12 2.5Q71.54 1.92 71.54 1.74Q71.54 1.64 71.43 1.64Q71.22 1.64 70.6 2.01Q69.98 2.39 68.55 3.28Q67.74 3.82 66.95 4.37Q66.15 4.91 65.56 5.67Q65.32 6.14 64.65 7.05Q64.46 7.23 63.58 7.49Q62.96 7.67 63.06 8.06Q63.16 8.19 63.32 8.5Q63.37 8.79 62.88 8.81Q62.25 8.87 62.08 9.04Q61.92 9.2 61.88 9.67Q61.84 10.14 61.58 10.4Q61.53 10.45 61.53 10.5Q61.53 10.61 62.18 10.95Q62.38 11.05 62.62 11.05Q62.93 11.05 63.35 10.79Q63.76 10.53 64.15 10.3Q64.93 9.88 65.58 9.05Q66.73 7.62 66.78 7.54Q67.58 6.71 69.38 4.76Q70.03 4 71.12 2.5ZM76.18 -1.87Q76.65 -2.11 77.53 -2.86Q77.63 -3.04 77.89 -3.43Q78.1 -3.67 78.41 -3.85Q78.99 -4.13 79.04 -4.16Q79.43 -4.47 79.82 -4.8Q80.21 -5.12 80.65 -5.1Q81.77 -5.02 81.85 -4.42Q81.9 -4.13 81.36 -3.9Q80.83 -3.67 80.86 -3.38Q80.94 -2.81 81.27 -2.81Q81.43 -2.81 81.7 -3.2Q81.98 -3.59 82.16 -3.69Q82.5 -3.87 83.08 -3.93Q83.67 -3.98 83.98 -4.11Q84.13 -4.16 84.52 -4.47Q84.81 -4.71 85.07 -4.68Q85.49 -4.63 85.8 -4.26Q86.03 -3.98 86.03 -3.61Q86.03 -3.25 85.8 -2.96Q85.67 -2.81 85.36 -2.72Q85.04 -2.63 84.91 -2.55Q84.89 -2.55 84.24 -1.98Q84.24 -1.98 83.74 -1.43Q83.46 -1.14 83.09 -1.04Q82.96 -1.01 83.04 -0.75Q83.12 -0.52 83.25 -0.57Q84.19 -0.78 86.27 -1.46Q86.6 -1.61 87.41 -1.98Q87.54 -2.03 87.64 -2.03Q87.85 -2.03 87.85 -1.77Q87.85 -1.48 87.72 -1.4Q87.25 -1.09 86.11 -0.57Q85.59 -0.49 84.39 -0.26Q84.03 -0.16 83.38 0.31Q82.83 0.73 82.5 0.73Q82.31 0.73 82.11 0.62Q81.4 0.26 81.33 -0.21Q81.27 -0.49 81.47 -0.75Q81.66 -1.01 81.86 -1.26Q82.05 -1.51 82.81 -1.77Q83.41 -1.98 83.46 -2.39Q83.51 -2.78 83.41 -2.96Q83.3 -3.15 83.15 -3.15Q82.96 -3.15 82.63 -2.91Q82.13 -2.57 82.05 -2.55Q81.69 -2.37 81.35 -2.03Q80.86 -1.53 80.7 -1.4Q80.26 -0.91 79.78 -0.4Q79.3 0.1 78.73 0.05Q78.13 0 77.92 -0.05Q77.5 -0.18 77.48 -0.52Q77.45 -0.83 77.87 -1.01Q78.49 -1.25 78.62 -1.35Q78.99 -1.66 79.34 -1.99Q79.69 -2.31 79.87 -2.76Q80.18 -3.48 80.18 -3.54Q80.18 -3.93 79.82 -3.93Q79.64 -3.93 79.38 -3.74Q79.12 -3.56 78.87 -3.39Q78.62 -3.22 78.34 -2.86Q78.05 -2.5 77.89 -2.34Q77.17 -1.69 77.09 -1.64Q76.7 -1.33 76.18 -1.09Q76.05 -1.04 76 -1.2Q75.97 -1.35 76.02 -1.57Q76.07 -1.79 76.18 -1.87ZM92.7 -3.72Q92.68 -3.22 92.03 -2.91Q91.82 -2.89 91.32 -2.78Q91.12 -2.76 90.65 -2.6Q90.47 -2.47 90.02 -2.26Q89.84 -2.24 89.54 -2.39Q89.24 -2.55 89.06 -2.47Q88.93 -2.34 88.59 -2.05Q88.49 -1.98 87.92 -1.77Q87.55 -1.61 87.58 -1.33Q87.61 -1.04 87.87 -0.86Q88.05 -0.73 88.78 -0.83Q89.04 -0.96 89.66 -1.14Q89.87 -1.17 90.34 -1.23Q90.8 -1.3 91.19 -1.43Q91.48 -1.59 92.16 -1.87Q92.62 -2.05 92.75 -2.05Q92.83 -2.05 92.81 -1.77Q92.78 -1.35 92.43 -1.13Q92.08 -0.91 91.74 -0.7Q91.51 -0.49 90.88 -0.23Q90.73 -0.26 90.36 -0.26Q90.23 -0.13 89.87 0.08Q89.69 0.05 89.27 0.05Q89.06 0.05 88.75 0.17Q88.44 0.29 88.23 0.29Q88.1 0.29 87.89 0.22Q87.68 0.16 87.55 0.16Q87.42 0.16 87.22 0.26Q87.01 0.36 86.9 0.36Q86.54 0.36 86.38 -0.16Q86.33 -0.29 86.45 -0.48Q86.57 -0.68 86.57 -0.78Q86.57 -0.88 86.45 -1.04Q86.33 -1.2 86.23 -1.14Q85.99 -0.99 85.97 -1.35Q85.94 -1.69 86.15 -1.83Q86.36 -1.98 86.7 -2.18Q86.98 -2.57 87.84 -3.17Q87.89 -3.2 88.02 -3.22Q88.26 -3.33 88.54 -3.67Q88.57 -3.77 88.72 -3.93Q88.88 -3.93 89.19 -3.98Q89.27 -4.16 89.53 -4.5Q89.69 -4.6 89.92 -4.55Q90.26 -4.47 90.36 -4.5Q90.62 -4.52 91.01 -4.81Q91.4 -5.1 91.61 -5.1Q91.71 -5.1 91.84 -5.04Q92.08 -4.94 92.36 -4.47Q92.73 -3.93 92.7 -3.72ZM91.64 -4.13Q91.64 -4.19 91.53 -4.28Q91.43 -4.37 91.4 -4.41Q91.38 -4.45 91.32 -4.45Q91.17 -4.45 90.62 -4.03Q89.97 -3.56 90.02 -3.43Q90.05 -3.41 90.08 -3.41Q90.18 -3.41 90.47 -3.56Q90.86 -3.8 90.99 -3.85Q91.3 -3.9 91.64 -4.13ZM91.29 -1.82Q92.51 -2.78 92.64 -2.89Q93.05 -3.25 93.57 -3.85Q93.73 -4.08 94.09 -4.52Q94.25 -4.68 94.61 -4.94Q95.13 -5.3 95.19 -5.3Q95.52 -5.3 95.76 -4.73Q95.73 -4.55 95.81 -4.26Q95.86 -4.19 95.94 -4.19Q96.04 -4.19 96.26 -4.37Q96.49 -4.55 96.54 -4.58Q96.72 -4.81 97.21 -5.04Q97.58 -5.07 97.85 -4.77Q98.12 -4.47 98.05 -4.11Q97.99 -3.85 97.67 -3.74Q97.34 -3.64 97.01 -3.55Q96.67 -3.46 95.91 -3.12Q95.45 -2.81 94.93 -1.87Q94.59 -1.27 94.61 -1.14Q94.64 -1.01 95.02 -0.9Q95.39 -0.78 95.5 -0.83Q96.1 -1.12 96.43 -1.09Q96.88 -1.04 97.06 -1.09Q97.45 -1.2 98.23 -1.64Q98.9 -2.03 99.14 -2.03Q99.27 -2.03 99.35 -1.98Q99.42 -1.92 99.37 -1.64Q99.29 -1.38 99.19 -1.3Q99.19 -1.3 97.94 -0.88Q97.06 -0.57 96.17 -0.26Q95.16 0.05 94.3 0.05Q94.15 0.05 93.87 0.1Q93.6 0.16 93.47 0.16Q93.18 0.16 93.05 -0.05Q92.9 -0.31 93.05 -0.83Q93.13 -1.07 93.44 -1.29Q93.76 -1.51 93.81 -1.72Q93.86 -1.92 93.99 -2.34Q94.07 -2.47 94.33 -2.6Q94.59 -2.73 94.61 -2.91Q94.72 -3.54 94.35 -3.59Q94.15 -3.61 93.05 -2.44Q91.86 -1.14 90.97 -0.88Q90.9 -0.86 90.9 -0.96Q90.9 -1.51 91.29 -1.82Z"/></svg></em> :)</p>
+  <a class="w lk foot" style="--x:691.2;--b:23.5" href="https://dribbble.com/battydesigns" target="_blank" rel="noopener">dribbble.com</a>
+  <span class="w star foot" style="--x:783.5;--b:24.8" aria-hidden="true">*</span>
+  <a class="w lk foot" style="--x:806.4;--b:23.5" href="https://soundcloud.com/darkcoretruth/sets" target="_blank" rel="noopener">Soundcloud.com</a>
+  <span class="w star foot" style="--x:923.5;--b:24.8" aria-hidden="true">*</span>
+  <a class="w lk foot" style="--x:946.2;--b:23.5;color:#040303" href="https://www.subvert.fm/darkcore-truth/ungated" target="_blank" rel="noopener">Subvert.fm</a>
+</main>
+<nav class="bw-demo" style="position:fixed;left:50%;transform:translateX(-50%);bottom:8px;z-index:60;opacity:.85;font:14px/1 Helvetica,Arial,sans-serif;background:#ddd5e9;border:1px solid #000;border-radius:99px;padding:10px 14px">test page · build 12-30 21:16 UTC · load-in: <a href="#intro=deal" onclick="return bwP('intro','deal')" style="color:#000;text-decoration:underline">deal</a> / <a href="#intro=focus" onclick="return bwP('intro','focus')" style="color:#000;text-decoration:underline">focus</a> / <a href="#intro=none" onclick="return bwP('intro','none')" style="color:#000;text-decoration:underline">none</a></nav><script>if(location.protocol!=="file:"&&!/demo/.test(location.hash))document.querySelector(".bw-demo").remove();</script><script>function bwP(k,v){var h=location.hash.slice(1).split("&").filter(function(x){return x&&x.indexOf(k+"=")!==0});h.push(k+"="+v);location.hash=h.join("&");location.reload();return false}</script>
+<script>
+(function () {
+  var ct = document.querySelector(".contact"), A = [221, 213, 233], B = [170, 137, 220];   // #ddd5e9 → #aa89dc
+  function paint(p) { document.documentElement.style.setProperty("--page", "rgb(" + A.map(function (a, i) { return Math.round(a + (B[i] - a) * p); }).join(",") + ")"); }
+  if (!ct) return;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { paint(1); ct.style.opacity = 1; return; }
+  var ease = function (t) { t = Math.max(0, Math.min(1, t)); return t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; };
+  function frame() {
+    var y = scrollY, k = innerWidth / 1026, phone = innerWidth <= 640;   // k = one design px on this screen
+    // the darker purple only once there's a third row of projects to scroll into (grid page); otherwise stay lavender
+    var grid = !!document.querySelector("[data-bw-row2]"), rows = Math.ceil(document.querySelectorAll(".bw-tile").length / 3);
+    paint(grid && rows >= 3 ? ease(y / (95 * k)) : 0);
+    var top = ct.offsetTop + (ct.offsetParent ? ct.offsetParent.offsetTop : 0);   // resting position (transforms don't move offsetTop)
+    var p = ease((y + innerHeight - top) / (70 * (phone ? 1 : k)));
+    ct.style.opacity = p.toFixed(3);
+    ct.style.transform = "translateY(" + (-70 * (phone ? .5 : k) * p).toFixed(1) + "px)";
+  }
+  addEventListener("scroll", frame, { passive: true });
+  addEventListener("resize", frame);
+  frame();
+})();
+</script>
+<script>
+/* add #debug to the address: a live panel that shows every wheel event and every scroll, so we can see on your Mac
+   exactly where a flick goes. Nothing runs without #debug. */
+if (/debug/.test(location.hash)) (function () {
+  var box = document.createElement("pre");
+  box.style.cssText = "position:fixed;left:8px;top:8px;z-index:2147483647;margin:0;padding:8px 10px;max-width:46vw;font:11px/1.35 ui-monospace,Menlo,monospace;background:rgba(255,255,255,.92);color:#000;border:1px solid #000;border-radius:6px;pointer-events:none;white-space:pre-wrap";
+  document.body.appendChild(box);
+  var log = [], t0 = performance.now(), sc = 0, lastY = scrollY;
+  function who(el) { if (!el || !el.tagName) return "?"; return el.tagName.toLowerCase() + (el.className && typeof el.className === "string" ? "." + el.className.trim().split(/\s+/).slice(0, 2).join(".") : ""); }
+  function scroller(el) { for (; el && el !== document.documentElement; el = el.parentElement) { var cs = getComputedStyle(el); if (/(auto|scroll|hidden)/.test(cs.overflowY + cs.overflowX) && (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1)) return who(el) + " (" + cs.overflowX + "/" + cs.overflowY + ")"; } return "page"; }
+  function line(s) { log.unshift(((performance.now() - t0) / 1000).toFixed(2) + "s " + s); log.length = Math.min(log.length, 14); draw(); }
+  function draw() {
+    var de = document.scrollingElement || document.documentElement;
+    box.textContent = navigator.userAgent.replace(/^.*\) /, "").slice(0, 60) + "\nscrollY " + Math.round(scrollY) + " of " + (de.scrollHeight - innerHeight) + "  (page " + de.scrollHeight + " tall, window " + innerHeight + ")  scroll events " + sc + "\n\n" + log.join("\n");
+  }
+  addEventListener("wheel", function (e) {
+    var tgt = who(e.target), sc2 = scroller(e.target);
+    setTimeout(function () { line("wheel dx " + e.deltaX.toFixed(1) + " dy " + e.deltaY.toFixed(1) + " mode " + e.deltaMode + (e.defaultPrevented ? " BLOCKED" : "") + "  on " + tgt + "  -> " + sc2); }, 0);
+  }, { passive: true, capture: true });
+  addEventListener("scroll", function () { sc++; var y = scrollY; if (Math.abs(y - lastY) > 0) line("page scrolled to " + Math.round(y)); lastY = y; }, { passive: true });
+  document.addEventListener("scroll", function (e) { if (e.target !== document) line("scroll inside " + who(e.target)); }, { passive: true, capture: true });
+  draw();
+})();
+</script>
+</body></html>
