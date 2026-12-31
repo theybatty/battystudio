@@ -62,6 +62,8 @@
   .bw-gl-live .bw-media.bw-gl-on { background: transparent; transform: none; }
   .bw-gl-live .bw-media.bw-gl-on > img, .bw-gl-live .bw-media.bw-gl-on > video { opacity: 0 !important; }
   .bw-gl-live .bw-media.bw-gl-on::after { border-color: transparent; }
+  .bw-gl-fade .bw-media.bw-gl-on > img, .bw-gl-fade .bw-media.bw-gl-on > video { opacity: 1 !important; transition: opacity .26s ease; }
+  .bw-gl-fade .bw-media.bw-gl-on::after { border-color: #000; transition: border-color .26s ease; }
   html { overscroll-behavior-x: none; }   /* a sideways swipe at the strip's end never turns into the browser's "back" */
   /* drag bend: while the strip moves, cards turn on a shallow drum (--by, set per frame); lean (--sk) stays available */
   .bw-media { transform: perspective(calc(var(--k, 1) * 1500px)) rotateY(var(--by, 0deg)) skewX(var(--sk, 0deg)); transform-origin: 50% 100%; }
@@ -72,7 +74,7 @@
     transform: translate3d(var(--px, 0px), 0, 0) scale(calc(var(--s, 1.001) * var(--hv, 1)));
     transition: --hv .9s var(--bw-ease), filter .6s var(--bw-ease);
   }
-  .bw-tile:hover .bw-media > img, .bw-tile:hover .bw-media > video,
+  @media (hover: hover) and (pointer: fine) { .bw-tile:hover .bw-media > img, .bw-tile:hover .bw-media > video { --hv: 1.035; } }
   .bw-tile:focus-visible .bw-media > img, .bw-tile.bw-pick .bw-media > img { --hv: 1.035; }   /* bw-pick: picked from the project list */
 
   .bw-play {
@@ -98,7 +100,8 @@
   /* hover: the dotted underline your Readymag links show (#d285f8, square dots, ~3.5px under the baseline) */
   .bw-tx { --bw-dot: calc(var(--k, 1) * 1px); background-repeat: no-repeat; background-position: 0 calc(50% + .5em); background-size: 100% calc(var(--k, 1) * 1.15px);   /* dots ~.18em under the baseline, tight like the live links */
     background-image: repeating-linear-gradient(90deg, var(--bw-hover-line, #d285f8) 0 var(--bw-dot), transparent var(--bw-dot) calc(var(--bw-dot) * 2)); background-size: 0% calc(var(--k, 1) * 1.15px); }
-  .bw-tx:hover, .bw-tile:focus-visible .bw-tx { background-size: 100% calc(var(--k, 1) * 1.15px); }   /* only on the text, as Readymag */
+  @media (hover: hover) and (pointer: fine) { .bw-tx:hover { background-size: 100% calc(var(--k, 1) * 1.15px); } }
+  .bw-tile:focus-visible .bw-tx { background-size: 100% calc(var(--k, 1) * 1.15px); }   /* only on the text, as Readymag */
   @media (hover: hover) and (pointer: fine) { .bw-label .bw-g { display: none; } }   /* desktop: the balloon cursor says it; touch keeps the glyph */
   .bw-label .bw-g { align-self: center; }
   .bw-m { font-size: calc(11em / 15); flex: 0 0 auto; }   /* 11px next to the 15px title */
@@ -113,9 +116,11 @@
   /* glyph language: filled = leaves the page, outlined = opens over the page */
   .is-case .bw-g { background: var(--bw-ink); color: var(--bw-bg); }
   .is-lb   .bw-g { border: 1px solid var(--bw-ink); }
-  .is-case:hover .bw-g { transform: translateX(3px) rotate(-45deg); }
-  .is-ext:hover .bw-g { transform: translate(1.5px, -1.5px); }   /* already diagonal: it just nudges up-right */
-  .is-lb:hover   .bw-g { transform: rotate(90deg); background: var(--bw-ink); color: var(--bw-bg); }
+  @media (hover: hover) and (pointer: fine) {   /* hover only where there's a real pointer: on touch these stuck and "flipped" */
+    .is-case:hover .bw-g { transform: translateX(3px) rotate(-45deg); }
+    .is-ext:hover .bw-g { transform: translate(1.5px, -1.5px); }   /* already diagonal: it just nudges up-right */
+    .is-lb:hover   .bw-g { transform: rotate(90deg); background: var(--bw-ink); color: var(--bw-bg); }
+  }
   /* (hover underline: see .bw-tx above) */
 
   /* ---- badge: the one "where this goes" signal. OPTIONS.cursor sets how it reacts ----
@@ -272,7 +277,7 @@
   }
   /* phones: labels at a readable size with room around them, and the rule under them as heavy as the tile frames */
   @media (max-width: 639px) {
-    .bw-label { font-size: 16px; line-height: 20px; font-weight: 438; padding: 10px 16px 0 .8em; align-items: center; gap: 8px; }
+    .bw-label { font-size: 16px; line-height: 20px; font-weight: 438; padding: 0 16px 0 .8em; align-items: center; gap: 8px; }   /* centred between the frame and the rule */
     .bw-m { display: none; }                                      /* the bracketed meta: not on phones */
     .bw-label .bw-g { width: 20px; height: 20px; font-size: 13px; }    /* tap-sized cue, centred on the title */
     .bw-label .bw-g .bw-i { width: 12px; height: 12px; }               /* whole pixels: the + and arrow sit dead centre */
@@ -846,12 +851,16 @@
   function glWake() {
     if (!GL) return; GL.wakeT = Date.now(); if (GL.live) return;
     GL.cards.forEach(function (cd) { cd.px = cd.py = null; cd.buf = []; cd.hz = cd.hovT * GL_ZOOM; });   // pick up from where the DOM is
+    clearTimeout(GL.fadeT); root.classList.remove("bw-gl-fade");
     GL.live = true; GL.dirty = true; root.classList.add("bw-gl-live");
   }
   function glSleepIfStill() {
     if (!GL.introDone || root.classList.contains("is-dragging") || gliding || Date.now() - GL.wakeT < 350) return;
     for (var i = 0; i < GL.cards.length; i++) { var cd = GL.cards[i]; if (Math.abs(cd.sx) > 0.001 || Math.abs(cd.sy) > 0.001 || Math.abs(cd.hz - cd.hovT * GL_ZOOM) > 0.0005) return; }
-    GL.live = false; root.classList.remove("bw-gl-live");
+    // hand back to the real images with a short cross-fade: the canvas and the <img> can differ by a pixel (the canvas
+    // renders at up to 2x, phones are 3x), and a hard swap showed as a little "flip" when a swipe settled
+    GL.live = false; root.classList.add("bw-gl-fade");
+    clearTimeout(GL.fadeT); GL.fadeT = setTimeout(function () { if (!GL.live) root.classList.remove("bw-gl-live", "bw-gl-fade"); }, 280);
   }
   function addCard(t, i) {
     var gl = GL.gl, media = t.querySelector(".bw-media"), src = media && media.querySelector(".bw-media > img, .bw-media > video"); if (!src) return;
