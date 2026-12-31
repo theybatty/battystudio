@@ -96,7 +96,7 @@
   .bw-tx { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: inherit; }
 
   /* hover: the dotted underline your Readymag links show (#d285f8, square dots, ~3.5px under the baseline) */
-  .bw-tx { --bw-dot: calc(var(--k, 1) * 1px); background-repeat: no-repeat; background-position: 0 calc(50% + .42em); background-size: 100% calc(var(--k, 1) * 1.15px);   /* dots ~.18em under the baseline, tight like the live links */
+  .bw-tx { --bw-dot: calc(var(--k, 1) * 1px); background-repeat: no-repeat; background-position: 0 calc(50% + .47em); background-size: 100% calc(var(--k, 1) * 1.15px);   /* dots ~.18em under the baseline, tight like the live links */
     background-image: repeating-linear-gradient(90deg, var(--bw-hover-line, #d285f8) 0 var(--bw-dot), transparent var(--bw-dot) calc(var(--bw-dot) * 2)); background-size: 0% calc(var(--k, 1) * 1.15px); }
   .bw-tx:hover, .bw-tile:focus-visible .bw-tx { background-size: 100% calc(var(--k, 1) * 1.15px); }   /* only on the text, as Readymag */
   @media (hover: hover) and (pointer: fine) { .bw-label .bw-g { display: none; } }   /* desktop: the balloon cursor says it; touch keeps the glyph */
@@ -178,25 +178,27 @@
   /* measured from the live widgets: icon 77x76 at x940.3 y55.6 (5.4 over the strip's top, 8.7 in from the tile's right),
      "featured" 13px weight 438 #ddd5e9, arrow 11px, sitting ~5px below the shape's centre (under its highlight) */
   .bw-feat {
-    position: absolute; top: calc(var(--k, 1) * -5.4px); right: calc(var(--k, 1) * 8.7px);
-    width: max(66px, calc(var(--k, 1) * 77px)); height: max(65px, calc(var(--k, 1) * 76px));
-    display: flex; align-items: center; justify-content: center; gap: .25em; padding-top: calc(var(--k, 1) * 10px);
-    font-family: var(--bw-font); font-weight: 438; font-size: max(11px, calc(var(--k, 1) * 13px)); line-height: 1; white-space: nowrap;
+    position: absolute; top: calc(var(--k, 1) * -1.4px - 1px); right: calc(var(--k, 1) * 8.7px);   /* low enough that the strip's top line never shows through the highlight */
+    /* at rest it IS the hover balloon: same box, type, weight and arrow (sizes from the cursor code, same fallbacks) */
+    width: var(--bw-cur, clamp(72px, calc(var(--k, 1) * 72px), 126px)); height: var(--bw-cur, clamp(72px, calc(var(--k, 1) * 72px), 126px));
+    display: flex; align-items: center; justify-content: center; gap: .3em; text-align: center;
+    font-family: var(--bw-font); font-weight: 400; font-size: var(--bw-cur-fs, max(11px, calc(var(--k, 1) * 10.5px))); line-height: 1; white-space: nowrap;
     background: #000; color: var(--bw-balloon-ink); -webkit-font-smoothing: antialiased;
     -webkit-mask: var(--bw-balloon) center / 100% 100% no-repeat; mask: var(--bw-balloon) center / 100% 100% no-repeat;
     opacity: 0; transition: opacity .3s, scale .45s var(--bw-ease);
   }
-  .bw-feat .bw-i { width: .8em; height: .8em; translate: 0 var(--bw-glyph-drop, .08em); }   /* the live arrow is 11px next to 13px text */
+  .bw-feat .bw-i { width: .85em; height: .85em; translate: 0 var(--bw-glyph-drop, .1em); }   /* = .bw-cursor .bw-i */
   /* Readymag load animation, copied step for step: delay .7s · .8s ease-out fade in + move 3 right / 10 down ·
      then .5s ease-both steps of scale 90% / 100% (two pulses) */
-  .bw-work.bw-feat-in .bw-feat { opacity: 1; scale: var(--bw-feat-rest, .935); animation: bw-feat-in 2.8s linear backwards; }   /* rests at the hover balloon's size (72/77) */   /* starts after the nudge (see featIn) */
+  .bw-work.bw-feat-in .bw-feat { opacity: 1; animation: bw-feat-in 2.8s linear backwards; }
+  /* load-in: Readymag's timing and its 77px size (1.07 x the 72px balloon), two pulses to 90%, then it settles down to exactly the hover balloon */
   @keyframes bw-feat-in {
-    0%      { opacity: 0; translate: calc(var(--k, 1) * -3px) calc(var(--k, 1) * -10px); scale: 1; animation-timing-function: ease-out; }
-    28.571% { opacity: 1; translate: 0 0; scale: 1;   animation-timing-function: ease-in-out; }
-    46.429% { scale: .9;  animation-timing-function: ease-in-out; }
-    64.286% { scale: 1;   animation-timing-function: ease-in-out; }
-    82.143% { scale: .9;  animation-timing-function: ease-in-out; }
-    100%    { opacity: 1; translate: 0 0; scale: var(--bw-feat-rest, .935); }
+    0%      { opacity: 0; translate: calc(var(--k, 1) * -3px) calc(var(--k, 1) * -10px); scale: 1.07; animation-timing-function: ease-out; }
+    28.571% { opacity: 1; translate: 0 0; scale: 1.07; animation-timing-function: ease-in-out; }
+    46.429% { scale: .963; animation-timing-function: ease-in-out; }
+    64.286% { scale: 1.07; animation-timing-function: ease-in-out; }
+    82.143% { scale: .963; animation-timing-function: ease-in-out; }
+    100%    { opacity: 1; translate: 0 0; scale: 1; }
   }
   .bw-featf { transition: opacity .7s ease .25s; }                       /* comes back slowly, after a beat, once the cursor leaves */
   html.bw-cur-on .bw-featf { opacity: 0; transition: opacity .2s; }        /* steps aside quickly */                     /* the cursor balloon takes over while you hover a tile */
@@ -237,6 +239,9 @@
   /* the drag cue sits centred on the divider between the last whole tile and the peeking one, so the line runs through its gap */
   .bw-arrow.next { width: max(48px, calc(var(--k, 1) * 50px)); right: auto; left: var(--bw-seam, auto); translate: -50% -50%; }
   .bw-arrow .bw-dragi { width: 100%; height: auto; overflow: visible; }
+  /* "DRAG": the one UI word in caps, tracked out wide; it sits left of the arrows so it never straddles the tile divider */
+  .bw-dl { position: absolute; right: 100%; top: 50%; translate: 0 -50%; margin-right: calc(var(--k, 1) * 4px); line-height: 1;
+    font-family: var(--bw-font); font-size: max(9px, calc(var(--k, 1) * 7.5px)); font-weight: 500; letter-spacing: .24em; text-transform: uppercase; white-space: nowrap; }
   .bw-dragi path { stroke: currentColor; stroke-width: var(--bw-line); vector-effect: non-scaling-stroke; stroke-linecap: square; stroke-linejoin: miter; transition: transform .45s var(--bw-ease); }
   .bw-arrow.next:hover .bw-dragi .l { transform: translateX(-2px); } .bw-arrow.next:hover .bw-dragi .r { transform: translateX(2px); }
   .bw-arrow:focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 50%; }
@@ -262,13 +267,15 @@
     .bw-badge { display: none; }   /* touch: no balloon on every tile (it sat on top of the bat); plume keeps its "featured" */
     /* touch targets: 44px (Apple's minimum), 12px clear of the frame; the drawn ring stays 32px inside */
     .bw-play { width: 44px; height: 44px; padding: 6px; left: 6px; bottom: 6px; }
-    .bw-arrow.next { width: 52px; height: 44px; }
+    .bw-arrow.next { width: 64px; height: 48px; }
+    .bw-dl { font-size: 10px; margin-right: 2px; }
   }
   /* phones: labels at a readable size with room around them, and the rule under them as heavy as the tile frames */
   @media (max-width: 639px) {
-    .bw-label { font-size: 15px; line-height: 20px; padding: 10px 16px 0 .8em; align-items: center; gap: 8px; }
+    .bw-label { font-size: 16px; line-height: 20px; font-weight: 438; padding: 10px 16px 0 .8em; align-items: center; gap: 8px; }
     .bw-m { display: none; }                                      /* the bracketed meta: not on phones */
     .bw-label .bw-g { width: 20px; height: 20px; font-size: 13px; }    /* tap-sized cue, centred on the title */
+    .bw-label .bw-g .bw-i { width: 12px; height: 12px; }               /* whole pixels: the + and arrow sit dead centre */
     .bw-float .bw-ov { translate: 0 14px; }                       /* the bat overhangs less, clear of the logo */
     .bw-work { --bw-line: 1.5px; }
   }
@@ -550,7 +557,7 @@
     floats.forEach(function (f) { root.appendChild(f.el); });
 
     {
-      prevBtn = mkArrow("prev", ICON.navL, -1); nextBtn = mkArrow("next", ICON.drag, 1);   // prev stays hidden: the <-> on the right is the only control
+      prevBtn = mkArrow("prev", ICON.navL, -1); nextBtn = mkArrow("next", '<span class="bw-dl" aria-hidden="true">drag</span>' + ICON.drag, 1);   // prev stays hidden: the <-> on the right is the only control
       track.addEventListener("scroll", function () { syncArrows(); placeFloats(); onScrollIdle(); }, { passive: true });
       // Desktop: the strip isn't a native sideways scroller (overflow-x: hidden, class bw-wheel), so two-finger up/down flicks
       // are never caught by it and the page scrolls natively, first flick. Only clearly sideways trackpad / shift-wheel gestures
@@ -1180,7 +1187,7 @@
     c = document.createElement("div"); c.className = "bw-cursor"; c.setAttribute("aria-hidden", "true"); document.body.appendChild(c);
     function size() { var k = pageScale(), cur = Math.round(Math.max(72, Math.min(126, 72 * k)));
       c.style.setProperty("--bw-cur", cur + "px"); c.style.setProperty("--bw-cur-fs", Math.max(11, 10.5 * k).toFixed(1) + "px");
-      document.documentElement.style.setProperty("--bw-feat-rest", (cur / Math.max(66, 77 * k)).toFixed(3)); }   // featured settles to exactly this size
+      var ds = document.documentElement.style; ds.setProperty("--bw-cur", cur + "px"); ds.setProperty("--bw-cur-fs", Math.max(11, 10.5 * k).toFixed(1) + "px"); }   // featured reads the same sizes
     size(); window.addEventListener("resize", size);
     var x = 0, y = 0, cx = 0, cy = 0, raf = 0;
     function loop() { cx += (x - cx) * .22; cy += (y - cy) * .22; c.style.translate = cx + "px " + cy + "px"; raf = requestAnimationFrame(loop); }
