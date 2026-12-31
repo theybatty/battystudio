@@ -48,22 +48,90 @@ a{color:inherit;text-decoration:none}
 .lk{font-size:calc(var(--u) * 14);line-height:1.21;text-transform:lowercase;white-space:nowrap;font-weight:482;width:auto!important}
 .star{font-size:calc(var(--u) * 23);line-height:1.21;font-weight:482;width:auto!important}
 /* link hover: Readymag's dotted underline (#d285f8, square dots ~1 design px, 1.15 thick) */
-.sub a,.lk{background-repeat:no-repeat;background-position:0 100%;background-size:0% calc(var(--u) * 1.15);
+.sub a,.lk{background-repeat:no-repeat;background-position:0 calc(100% - .11em);background-size:0% calc(var(--u) * 1.15);
   background-image:repeating-linear-gradient(90deg,#d285f8 0 var(--u),transparent var(--u) calc(var(--u) * 2))}
 .sub a:hover,.lk:hover,.sub a:focus-visible,.lk:focus-visible{background-size:100% calc(var(--u) * 1.15)}
-/* phones: Readymag has its own phone layout; here everything just stacks */
+/* phone header + menu: hidden on desktop */
+.mh,.mp{display:none}
+/* phones: Readymag has its own phone layout; here everything stacks under a header copied from battystudio.xyz/plume on a phone:
+   "batty.studio" in Roanoke 38px on a 320-wide phone page (so 100vw/320 per design px), centred, pinned to the top for the
+   first 100px of scroll, then it scrolls away. Load-in as there: .2s ease, from 10 design px higher, faded out. */
 @media (max-width:640px){
-  .pg{height:auto;padding-bottom:24px}
+  :root{--p:calc(100vw / 320)}
+  .pg{height:auto;padding:calc(var(--p) * 56 + 26px) 0 24px}   /* room for the bat to overhang below the logo */
   .w{position:static;width:auto;margin:0 16px}
-  .nav,.sub{font-size:16px;line-height:20px}.sub{font-size:13px}
-  .ltr,.rule{display:none}
-  .strip{margin:16px 0}
-  .bio{font-size:22px;line-height:26px;letter-spacing:-.5px;margin-top:16px}
-  .logo{justify-content:flex-end;height:auto;margin-top:16px}.logo img.sig{width:150px}
-  .contact{font-size:17px;line-height:22px;margin-top:24px}
-  .copy{font-size:17px;line-height:24px;margin-top:32px;white-space:normal}.lk,.star{display:inline-block;margin:8px 0 0 16px;font-size:13px}.star{display:none}
+  .nav,.sub,.logo,.ltr,.rule{display:none}
+  .strip{margin:0 0 16px}
+  .bio{font-size:22px;line-height:26px;letter-spacing:-.5px;margin-top:20px}
+  .contact{font-size:19px;line-height:24px;margin-top:20px;opacity:1}
+  .copy{font-size:17px;line-height:24px;margin-top:40px;white-space:normal}.lk,.star{display:inline-block;margin:8px 0 0 16px;font-size:13px}.star{display:none}
+  .mh{display:flex;position:fixed;z-index:1001;left:0;right:0;top:0;height:calc(var(--p) * 54);align-items:center;justify-content:center;pointer-events:none;will-change:transform}
+  .mh-logo{display:block;margin-top:calc(var(--p) * 2);animation:mh-in .2s ease-in-out backwards}
+  @keyframes mh-in{from{opacity:0;transform:translateY(calc(var(--p) * -10))}}
+  .mh-logo .lt{display:block;width:calc(var(--p) * 103.45)!important;height:calc(var(--p) * 45.15)!important;vertical-align:0!important}
+  /* menu button: the scroll/grid switch's pill (same size, stroke, fill), so it reads over photos too; 44px tap target */
+  .mh-btn{position:absolute;right:8px;top:50%;translate:0 -50%;height:44px;padding:0 4px;border:0;background:none;color:var(--ink);font:inherit;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent;display:grid;place-items:center}
+  .mh-btn span{display:block;padding:0 .75em;height:26px;line-height:24px;font-size:13px;letter-spacing:.01em;background:var(--page);border:1px solid rgba(0,0,0,.6);border-radius:99px}
+  .mh-btn:focus-visible{outline:none}.mh-btn:focus-visible span{outline:2px solid var(--ink);outline-offset:2px}
+  .mp{display:flex;flex-direction:column;position:fixed;inset:0;z-index:1000;background:var(--page);padding:calc(var(--p) * 64) 16px calc(24px + env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain;
+    opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
+  .menu-open .mp{opacity:1;visibility:visible;transition:opacity .3s}
+  .mp-grp,.mp-cta,.mp-soc{opacity:0;transform:translateY(8px);transition:opacity .35s,transform .45s cubic-bezier(.2,.7,.2,1)}
+  .menu-open .mp-grp,.menu-open .mp-cta,.menu-open .mp-soc{opacity:1;transform:none}
+  .menu-open .mp > :nth-child(2){transition-delay:.05s}.menu-open .mp > :nth-child(3){transition-delay:.1s}.menu-open .mp > :nth-child(4){transition-delay:.15s}
+  .menu-open .mh{transform:none!important}                      /* the logo stays put while the menu is open */
+  .mp-k{font-size:13px;line-height:20px;margin:0 0 10px;font-weight:438}
+  .mp a{display:block;width:max-content}
+  .mp-big a{font-size:30px;line-height:46px;letter-spacing:-1px;font-weight:315}
+  .mp-big sup{font-size:.43em;letter-spacing:0;vertical-align:1.25em;line-height:0;margin-left:.08em}
+  .mp-grp{margin-bottom:34px}
+  .mp .ext{width:.42em;height:.42em;margin-left:.14em;vertical-align:.55em;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:square}
+  .mp-soc .ext{width:.55em;height:.55em;vertical-align:.35em;stroke-width:1.2}
+  .mp-cta{margin:auto 0 0;padding-top:16px;font-size:21px;line-height:27px;letter-spacing:-.3px}
+  .mp-cta a{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+  .mp-soc{display:flex;gap:22px;margin-top:14px;font-size:13px;font-weight:482;text-transform:lowercase}
+  .mp-soc a{padding:12px 0}
+  html.menu-open,html.menu-open body{overflow:hidden}
 }
+@media (max-width:640px) and (prefers-reduced-motion:reduce){.mh-logo{animation:none}.mp,.mp-grp,.mp-cta,.mp-soc{transition:none}}
+
+/* ---- desktop extras: local times on the IT GLA FL mark, the time beside "Get in touch!", the mini player ---- */
+.tz{position:absolute;margin:0;pointer-events:none;opacity:0;transition:opacity .3s}
+.tz span{position:absolute;top:50%;translate:-50% -50%;font-size:calc(var(--u) * 15);line-height:1;letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ltr{transition:opacity .3s}
+.tz-on .ltr{opacity:.12}.tz-on .tz{opacity:1}
+.ct-t{position:absolute;right:0;top:100%;margin-top:calc(var(--u) * 6);font-size:calc(var(--u) * 11);line-height:1;letter-spacing:0;font-variant-numeric:tabular-nums;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+.contact:has(a:hover) .ct-t,.contact a:focus-visible ~ .ct-t{opacity:.7}
+/* mini player: the scroll/grid switch's pill, bottom right */
+.pl{position:fixed;z-index:50;right:calc(var(--u) * 16);bottom:calc(var(--u) * 16);display:flex;align-items:center;gap:calc(var(--u) * 10);
+  padding:calc(var(--u) * 4) calc(var(--u) * 14) calc(var(--u) * 4) calc(var(--u) * 4);background:var(--page);border:1px solid rgba(0,0,0,.6);border-radius:99px;
+  font-size:max(11px,calc(var(--u) * 12));line-height:1;white-space:nowrap}
+.pl button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.pl-pp{width:max(24px,calc(var(--u) * 24));height:max(24px,calc(var(--u) * 24));display:block}
+.pl-pp svg{display:block;width:100%;height:100%;overflow:visible}
+.pl-pp .pa{display:none}.pl.on .pl-pp .pa{display:inline}.pl.on .pl-pp .pl-i{display:none}
+.pl-t b{font-weight:438}.pl-t i{font-style:normal;opacity:.6;margin-left:.3em}
+.pl-sep{opacity:.35}
+.pl-nx{display:flex;align-items:center;gap:.3em}
+.pl-nx em{font-style:normal;opacity:.6;max-width:0;overflow:hidden;transition:max-width .45s cubic-bezier(.2,.7,.2,1)}
+.pl-nx:hover em,.pl-nx:focus-visible em{max-width:16em}
+@media (max-width:640px){.tz,.ct-t,.pl{display:none}}
 </style></head><body>
+<header class="mh"><div class="mh-logo"><span class="vh">batty.studio</span><svg class="lt" aria-hidden="true" focusable="false" style="width:calc(var(--u) * 155.18);height:calc(var(--u) * 67.72);vertical-align:calc(var(--u) * -26.51)" xmlns="http://www.w3.org/2000/svg" viewBox="0 -41.21 155.18 67.72" fill="currentColor"><path d="M29.36 -28.44Q29.36 -28.1 28.5 -26.45Q28.1 -25.65 27.36 -24.99Q26.62 -24.34 25.88 -23.71Q24.74 -22.63 23.2 -21.55Q20.8 -19.89 20.41 -19.61Q17.9 -17.9 12.54 -13.57Q12.03 -13.22 11.29 -12.31Q11.12 -11.91 11.34 -11.23Q11.57 -10.54 11.57 -10.26Q11.57 -8.95 10.63 -7.7Q9.69 -6.44 8.78 -5.24Q8.21 -4.22 7.64 -3.16Q7.07 -2.11 6.3 -1.37Q5.53 -0.63 4.76 0.06Q3.99 0.74 3.08 0.57Q1.37 0.29 1.37 -0.57Q1.37 -0.85 2.02 -1.48Q2.68 -2.11 2.62 -2.62Q2.45 -3.93 1.82 -3.93Q1.43 -3.93 0.57 -2.88Q-0.29 -1.82 -0.57 -1.82Q-0.68 -1.82 -0.8 -2.05Q-1.08 -2.79 -0.23 -3.99Q0.17 -4.5 1.11 -4.79Q2.05 -5.07 2.39 -5.36Q4.5 -6.95 5.13 -8.66Q5.13 -9.35 5.47 -10.83Q5.76 -11.34 6.38 -11.8Q7.24 -12.37 7.52 -12.65Q8.04 -13.45 9.23 -15.16Q9.8 -15.73 11.06 -17.1Q12.48 -18.92 15.96 -22.8Q17.73 -24.68 19.61 -26.53Q21.49 -28.39 23.14 -28.84Q23.83 -28.79 25.31 -28.96Q25.71 -29.07 26.28 -29.73Q26.85 -30.38 27.36 -30.32Q29.36 -30.21 29.36 -28.44ZM26.9 -27.25Q27.42 -28.1 26.9 -28.61Q26.73 -28.79 26.45 -28.79Q25.99 -28.79 24.4 -27.59Q24.11 -27.02 23.14 -26.11Q22.63 -26.05 21.66 -25.88Q21.26 -25.76 19.27 -24.28Q17.56 -23.03 16.02 -21.03Q13.79 -18.07 12.88 -17.1Q12.37 -16.53 12.37 -16.02Q12.37 -15.79 12.54 -15.79Q12.77 -15.79 13.45 -16.3Q19.1 -20.58 19.78 -21.09Q23.26 -23.88 25.54 -26.56Q25.71 -26.79 26.22 -26.88Q26.73 -26.96 26.9 -27.25ZM8.38 -9.92Q8.15 -9.92 7.3 -8.95Q4.62 -5.93 4.62 -4.79Q4.62 -4.16 5.36 -4.05Q6.33 -3.93 7.52 -5.02Q8.72 -6.1 8.89 -7.52Q9.18 -10.03 8.38 -9.92ZM29.61 -4.96Q29.84 -4.96 29.84 -4.73Q29.84 -3.59 28.47 -2.51Q27.96 -2.11 26.93 -2Q26.65 -2.11 26.02 -2.05Q25.79 -1.94 25.7 -1.54Q25.62 -1.14 25.51 -0.97Q24.99 -0.29 23.74 -0.11Q22.88 0 22.09 0.06Q21.46 0.23 20.8 -0.23Q20.15 -0.68 20.2 -1.31Q20.32 -2.34 20.95 -3.76Q21 -3.93 20.8 -4.19Q20.6 -4.45 20.55 -4.28Q19.46 -2.62 18.21 -2.28Q17.81 -2.34 17.07 -2.11Q17.01 -1.82 16.67 -1.31Q16.39 -1.03 15.56 -0.97Q14.73 -0.91 14.56 -0.8Q14.39 -0.51 13.99 -0.06Q13.19 0.46 12.45 0.06Q11.65 -0.4 11.88 -1.31Q12.62 -3.88 14.9 -5.76Q16.16 -6.84 17.5 -7.95Q18.84 -9.06 19.86 -9.58Q20.15 -9.69 20.43 -9.69Q20.83 -9.69 21.6 -9.35Q22.37 -9.01 22.77 -9.01Q24.08 -9.01 24.65 -9.86Q24.88 -10.26 25.56 -10.2Q26.25 -10.15 26.7 -9.75Q27.61 -8.89 26.7 -7.35Q26.25 -7.07 25.39 -6.21Q25.16 -5.81 24.71 -4.96Q24.59 -4.73 24.05 -4.28Q23.51 -3.82 23.51 -3.48Q23.51 -3.36 23.57 -3.13Q23.62 -2.91 23.71 -2.68Q23.8 -2.45 24.42 -2.62Q24.71 -2.85 25.33 -3.25Q26.13 -3.48 27.67 -3.99Q27.79 -4.05 28.7 -4.56Q29.44 -4.96 29.61 -4.96ZM21.74 -7.01Q21.63 -7.18 20.77 -6.9Q20.38 -6.61 19.46 -6.04Q18.95 -5.93 17.81 -5.42Q17.35 -5.13 16.67 -4.62Q16.27 -4.5 15.76 -3.93Q15.7 -3.71 15.87 -3.71Q16.04 -3.71 16.58 -3.93Q17.13 -4.16 17.35 -4.16Q17.47 -4.16 17.75 -4.1Q17.98 -4.1 18.15 -4.1Q18.67 -4.1 19.15 -4.5Q19.63 -4.9 20.09 -5.19Q20.55 -5.47 21.06 -5.67Q21.57 -5.87 21.69 -6.38Q21.8 -6.9 21.74 -7.01ZM30.78 -9.8Q30.32 -9.75 30.15 -9.18Q30.03 -8.61 30.32 -8.21Q30.66 -8.21 31.23 -7.87Q31.46 -7.64 31.46 -7.3Q31.52 -6.73 31.15 -6.24Q30.78 -5.76 29.52 -4.79Q28.67 -4.56 27.58 -4.22Q26.27 -3.93 26.9 -2.39Q26.96 -2.28 27.9 -2.68Q28.84 -3.08 28.84 -2.96Q28.84 -1.82 28.84 -1.82Q28.78 -1.48 28.38 -0.97Q27.98 -0.46 27.98 -0.17Q27.98 0.46 28.64 0.94Q29.29 1.43 29.92 1.43Q31.52 1.43 33.62 -0.46Q34.25 -1.03 34.94 -1.17Q35.62 -1.31 36.25 -1.48Q37.33 -1.54 39.9 -2.39Q41.66 -3.36 41.66 -3.99Q41.66 -4.28 41.32 -4.59Q40.98 -4.9 40.69 -4.9Q40.47 -4.9 40.01 -4.5Q39.55 -4.1 39.33 -3.99Q38.36 -3.82 36.13 -3.31Q35.51 -3.14 34.45 -2.37Q33.4 -1.6 32.71 -1.6Q31.12 -1.6 31.12 -2.85Q31.12 -3.42 31.57 -4.22Q31.91 -4.79 32.94 -5.42Q34.31 -6.21 34.77 -6.61Q34.88 -6.73 35.16 -7.98Q35.28 -8.72 36.7 -8.55Q40.41 -8.04 40.69 -8.78Q41.32 -10.26 40.35 -10.83Q39.95 -11.06 38.87 -10.77Q37.56 -10.43 37.33 -10.43Q36.76 -10.43 36.82 -10.94Q36.87 -11.57 37.73 -11.8Q38.93 -12.2 39.21 -12.43Q40.12 -13.05 41.09 -13.68Q42.06 -14.31 42.06 -15.28Q42.06 -15.62 41.95 -15.96Q41.61 -17.5 40.75 -17.5Q40.18 -17.5 39.33 -16.87Q38.13 -16.02 37.96 -15.85Q37.79 -15.68 37.39 -15.05Q37.33 -14.42 36.82 -13.22Q36.59 -12.94 36.02 -12.74Q35.45 -12.54 35.22 -12.31Q35.11 -11.8 34.54 -10.83Q33.97 -10.09 32.91 -9.98Q31.86 -9.86 30.78 -9.8ZM42.2 -9.8Q41.75 -9.75 41.57 -9.18Q41.46 -8.61 41.75 -8.21Q42.09 -8.21 42.66 -7.87Q42.89 -7.64 42.89 -7.3Q42.94 -6.73 42.57 -6.24Q42.2 -5.76 40.95 -4.79Q40.09 -4.56 39.01 -4.22Q37.7 -3.93 38.33 -2.39Q38.38 -2.28 39.32 -2.68Q40.26 -3.08 40.26 -2.96Q40.26 -1.82 40.26 -1.82Q40.21 -1.48 39.81 -0.97Q39.41 -0.46 39.41 -0.17Q39.41 0.46 40.06 0.94Q40.72 1.43 41.35 1.43Q42.94 1.43 45.05 -0.46Q45.68 -1.03 46.36 -1.17Q47.05 -1.31 47.67 -1.48Q48.76 -1.54 51.32 -2.39Q53.09 -3.36 53.09 -3.99Q53.09 -4.28 52.75 -4.59Q52.4 -4.9 52.12 -4.9Q51.89 -4.9 51.44 -4.5Q50.98 -4.1 50.75 -3.99Q49.78 -3.82 47.56 -3.31Q46.93 -3.14 45.88 -2.37Q44.82 -1.6 44.14 -1.6Q42.54 -1.6 42.54 -2.85Q42.54 -3.42 43 -4.22Q43.34 -4.79 44.37 -5.42Q45.73 -6.21 46.19 -6.61Q46.31 -6.73 46.59 -7.98Q46.7 -8.72 48.13 -8.55Q51.83 -8.04 52.12 -8.78Q52.75 -10.26 51.78 -10.83Q51.38 -11.06 50.3 -10.77Q48.98 -10.43 48.76 -10.43Q48.19 -10.43 48.24 -10.94Q48.3 -11.57 49.16 -11.8Q50.35 -12.2 50.64 -12.43Q51.55 -13.05 52.52 -13.68Q53.49 -14.31 53.49 -15.28Q53.49 -15.62 53.37 -15.96Q53.03 -17.5 52.18 -17.5Q51.61 -17.5 50.75 -16.87Q49.55 -16.02 49.38 -15.85Q49.21 -15.68 48.81 -15.05Q48.76 -14.42 48.24 -13.22Q48.02 -12.94 47.45 -12.74Q46.88 -12.54 46.65 -12.31Q46.53 -11.8 45.96 -10.83Q45.39 -10.09 44.34 -9.98Q43.28 -9.86 42.2 -9.8ZM57.96 -10.37Q58.47 -10.32 58.59 -10.26Q58.93 -10.15 59.16 -9.69Q59.38 -9.29 58.93 -8.38Q58.87 -8.27 58.07 -7.47Q57.85 -7.24 57.28 -6.67Q56.93 -5.99 56.02 -4.5Q55.85 -4.28 55 -3.82Q54.37 -3.48 54.31 -2.96Q54.25 -2.45 54.43 -2.08Q54.6 -1.71 54.88 -1.71Q55.28 -1.71 56.02 -2.28Q57.16 -3.25 57.28 -3.31Q59.16 -4.5 61.04 -7.98Q61.04 -8.27 61.15 -8.89Q61.61 -9.92 62.63 -9.92Q64.12 -9.92 64.34 -8.44Q64.4 -7.98 63.32 -6.61Q62.98 -6.16 62.18 -5.7Q61.38 -5.24 61.04 -4.9Q59.9 -3.76 59.9 -3.71Q59.44 -3.14 59.44 -2.17Q59.44 -1.65 59.73 -1.65Q60.13 -1.65 61.61 -3.11Q63.09 -4.56 63.55 -4.67Q64.57 -4.9 64.57 -4.22Q64.57 -4.05 64.46 -3.88Q64.06 -3.14 61.89 -2Q59.38 -0.74 58.42 0.34Q57.67 1.14 57.22 1.88Q56.76 2.62 55.68 4.33Q55.57 4.5 54.2 5.99Q53.29 6.9 53.17 7.87Q53.23 8.49 53.06 9.8Q52.77 10.66 51.58 12.43Q50.21 14.42 46.45 17.56Q43.65 19.89 37.9 23.03Q37.21 23.37 35.33 25.14Q33.85 26.51 32.99 26.51Q32.14 26.51 31.6 25.74Q31.06 24.97 31.06 24.11Q31.06 23.31 32.08 20.52Q32.82 18.53 35.16 17.16Q38.69 15.22 39.38 14.59Q40.63 13.45 43.03 10.66Q45.02 8.32 46.9 6.95Q47.81 6.27 49.52 5.42Q51.23 4.56 52.34 3.73Q53.46 2.91 54.68 1.97Q55.91 1.03 56.02 0.11Q56.14 -0.85 55.91 -0.91Q55.39 -0.97 53.17 0.29Q51.97 0.97 51.46 0.11Q51.35 -0.11 51.46 -0.91Q51.58 -1.6 52.15 -2.28Q53 -3.31 53.17 -3.53Q52.32 -3.25 51.52 -2.96Q49.64 -2.11 49.47 -2.22Q49.12 -2.51 49.12 -2.85Q49.12 -3.76 50.09 -4.05Q51.86 -4.39 53.4 -5.81Q53.86 -5.99 54.82 -6.67Q55.22 -7.47 55.85 -8.61Q56.31 -9.23 56.79 -9.83Q57.28 -10.43 57.96 -10.37ZM34.48 22.12Q34.59 22.8 35.1 22.8Q35.67 22.8 37.15 21.6Q39.09 20.01 39.61 19.72Q42.11 18.3 44.62 16.19Q45.93 15.16 47.21 14.08Q48.5 13 49.41 11.63Q49.81 10.66 50.89 8.55Q51.4 7.98 52.03 6.38Q52.2 5.42 52.03 5.13Q51.92 4.9 51.69 4.9Q51.46 4.9 50.83 5.59Q50.15 6.5 49.87 6.73Q46.05 9.58 43.25 12.65Q42.51 13.85 40.4 16.19Q39.78 16.7 38.66 17.13Q37.55 17.56 36.93 18.04Q36.3 18.53 35.64 19.04Q34.99 19.55 34.7 20.29Q34.3 21.32 34.48 22.12ZM68.02 -5.47Q65.51 -4.96 64.43 -3.45Q63.34 -1.94 63.34 -1.14Q63.34 -0.74 63.51 -0.34Q64.03 1.14 66.19 1.48Q67.67 1.71 68.81 0.51Q69.78 -0.85 70.75 -2.17Q71.32 -2.79 71.86 -3.48Q72.41 -4.16 72.23 -4.9Q72.01 -5.93 70.7 -5.93Q70.3 -5.93 68.02 -5.47ZM78.82 -0.17Q80.24 -0.17 80.81 -0.68Q81.15 -1.03 81.38 -2.51Q81.5 -3.36 80.7 -4.59Q79.9 -5.81 80.01 -6.61Q80.07 -6.84 80.21 -7.21Q80.36 -7.58 80.36 -7.87Q80.36 -8.32 80.07 -8.32Q79.79 -8.32 78.76 -7.41Q77.51 -6.27 77.16 -6.04Q75.34 -4.5 71.23 -1.82Q71.01 -1.71 71.01 -2.05Q71.01 -2.39 71.15 -2.85Q71.29 -3.31 71.46 -3.42Q72.49 -4.5 75.23 -6.84Q79.61 -9.97 82.52 -10.94Q83.03 -11.17 84.12 -11.51Q85.09 -11.74 85.97 -11.34Q86.85 -10.94 86.85 -9.92Q86.85 -9.29 86.2 -8.58Q85.54 -7.87 84.92 -7.87Q84.52 -7.87 83.66 -8.29Q82.81 -8.72 82.58 -8.72Q82.29 -8.72 82.18 -8.44Q81.67 -7.12 81.95 -6.84Q82.41 -6.78 83.09 -6.5Q83.55 -5.93 83.89 -3.53Q83.89 -3.48 84 -3.48Q84.23 -3.48 85.4 -3.93Q86.57 -4.39 86.85 -4.39Q86.97 -4.39 86.97 -4.33Q86.97 -3.31 86.48 -2.94Q86 -2.56 84.94 -2.17Q83.89 -1.77 83.89 -1.71Q83.83 -1.25 83.21 -1.14Q82.41 -1.03 81.72 -0.23Q79.67 2.17 76.54 2.17Q74.09 2.17 74.09 0.06Q74.09 -0.4 74.2 -0.97Q74.54 -2.28 75.62 -2.28Q76.88 -2.28 76.88 -1.65Q76.88 -1.6 76.82 -1.4Q76.76 -1.2 76.76 -1.08Q76.76 -0.74 77.39 -0.46Q78.02 -0.17 78.82 -0.17ZM88.42 -9.8Q87.96 -9.75 87.79 -9.18Q87.68 -8.61 87.96 -8.21Q88.3 -8.21 88.87 -7.87Q89.1 -7.64 89.1 -7.3Q89.16 -6.73 88.79 -6.24Q88.42 -5.76 87.16 -4.79Q86.31 -4.56 85.23 -4.22Q83.92 -3.93 84.54 -2.39Q84.6 -2.28 85.54 -2.68Q86.48 -3.08 86.48 -2.96Q86.48 -1.82 86.48 -1.82Q86.42 -1.48 86.02 -0.97Q85.63 -0.46 85.63 -0.17Q85.63 0.46 86.28 0.94Q86.94 1.43 87.56 1.43Q89.16 1.43 91.27 -0.46Q91.9 -1.03 92.58 -1.17Q93.26 -1.31 93.89 -1.48Q94.97 -1.54 97.54 -2.39Q99.31 -3.36 99.31 -3.99Q99.31 -4.28 98.96 -4.59Q98.62 -4.9 98.34 -4.9Q98.11 -4.9 97.65 -4.5Q97.2 -4.1 96.97 -3.99Q96 -3.82 93.78 -3.31Q93.15 -3.14 92.09 -2.37Q91.04 -1.6 90.36 -1.6Q88.76 -1.6 88.76 -2.85Q88.76 -3.42 89.22 -4.22Q89.56 -4.79 90.58 -5.42Q91.95 -6.21 92.41 -6.61Q92.52 -6.73 92.81 -7.98Q92.92 -8.72 94.35 -8.55Q98.05 -8.04 98.34 -8.78Q98.96 -10.26 97.99 -10.83Q97.6 -11.06 96.51 -10.77Q95.2 -10.43 94.97 -10.43Q94.4 -10.43 94.46 -10.94Q94.52 -11.57 95.37 -11.8Q96.57 -12.2 96.85 -12.43Q97.77 -13.05 98.74 -13.68Q99.7 -14.31 99.7 -15.28Q99.7 -15.62 99.59 -15.96Q99.25 -17.5 98.39 -17.5Q97.82 -17.5 96.97 -16.87Q95.77 -16.02 95.6 -15.85Q95.43 -15.68 95.03 -15.05Q94.97 -14.42 94.46 -13.22Q94.23 -12.94 93.66 -12.74Q93.09 -12.54 92.86 -12.31Q92.75 -11.8 92.18 -10.83Q91.61 -10.09 90.56 -9.98Q89.5 -9.86 88.42 -9.8ZM96.42 -4.22Q97.79 -4.62 100.64 -6.04Q101.5 -6.78 103.49 -8.44Q104.12 -9.06 104.77 -9.72Q105.43 -10.37 106.23 -10.37Q107.6 -10.37 107.82 -9.92Q108 -9.52 107.71 -8.66Q107.54 -8.15 107.05 -7.78Q106.57 -7.41 106.11 -7.07Q105.43 -6.84 104.52 -5.81Q104.58 -5.47 104.52 -4.67Q104.4 -4.33 103.75 -4.13Q103.09 -3.93 103.04 -3.53Q102.92 -2.62 103.38 -2.39Q103.66 -2.28 103.95 -2.62Q104.46 -3.14 104.52 -3.19Q105.09 -3.59 107.14 -4.28Q108.62 -4.79 109.31 -5.81Q109.48 -6.44 110.1 -7.75Q110.56 -8.44 111.79 -8.98Q113.01 -9.52 113.41 -9.92Q113.58 -10.09 113.75 -10.09Q114.15 -10.09 114.55 -9.49Q114.95 -8.89 115.01 -8.32Q115.06 -7.7 114.46 -7.24Q113.87 -6.78 113.32 -6.44Q112.78 -6.1 111.7 -5.24Q111.02 -4.62 110.33 -3.93Q109.65 -3.25 109.76 -2.39Q109.88 -1.77 110.1 -1.48Q110.33 -1.2 110.67 -1.2Q111.07 -1.2 111.9 -1.74Q112.73 -2.28 113.07 -2.39Q114.15 -3.08 116.6 -4.33Q117 -4.5 117.06 -3.93Q117.12 -3.42 116.83 -3.08Q116.2 -2.34 112.61 -0.91Q112.21 -0.74 110.73 0.11Q109.71 0.74 109.02 0.74Q108.51 0.74 108.05 0.46Q106.57 -0.4 106.57 -1.48Q106.57 -1.88 107.14 -2.34Q107.71 -2.79 107.71 -2.96Q107.71 -3.36 107.2 -3.36Q106.97 -3.36 106.51 -3.08Q106.06 -2.79 105.89 -2.74Q105.03 -2.45 104.03 -1.05Q103.04 0.34 102.01 0.46Q99.45 0.68 99.16 -0.23Q99.05 -0.63 99.73 -2.17Q99.9 -2.51 100.53 -3.13Q101.16 -3.76 101.21 -4.33Q101.27 -4.79 100.93 -4.79Q100.53 -4.79 98.68 -3.59Q96.82 -2.39 96.31 -2.39Q95.91 -2.39 95.97 -2.85Q95.97 -3.25 95.97 -3.59Q96.03 -3.93 96.42 -4.22ZM152.77 -28.61Q152.6 -27.19 151.34 -26.13Q150.09 -25.08 148.89 -24.05Q146.15 -21.09 142.05 -17.78Q140.34 -16.42 138 -14.88Q135.15 -12.94 133.96 -12.08Q133.96 -12.08 131.56 -10.66Q130.25 -9.92 129.62 -8.78Q129.45 -8.21 128.94 -6.84Q128.31 -6.21 127.57 -4.56Q127.46 -3.48 127.74 -3.25Q128.03 -3.02 128.54 -3.08Q129.11 -3.19 129.4 -3.08Q129.68 -2.85 130.54 -2.51Q131.11 -2.39 131.68 -2.85Q132.59 -3.53 132.82 -3.65Q133.67 -3.93 135.67 -4.56Q135.72 -4.56 136.46 -5.02Q136.86 -5.24 137.26 -5.13Q138.17 -4.96 138.17 -4.39Q138.17 -4.05 137.49 -3.76Q136.46 -3.25 136.41 -3.25Q135.55 -2.96 133.73 -2Q133.39 -1.48 132.36 -0.57Q132.13 -0.4 129.74 0.11Q129.62 0.11 128.77 0.46Q128.26 0.63 127.8 0.57Q126.09 0.34 125.29 -1.94Q125.18 -2.28 125.29 -3.02Q125.41 -3.71 125.18 -4.1Q124.72 -4.84 124.21 -4.84Q123.81 -4.84 123.53 -3.99Q123.13 -2.91 122.9 -2.62Q122.5 -2.11 121.42 -0.91Q121.3 -0.8 121.19 -0.8Q121.02 -0.8 120.65 -1Q120.28 -1.2 120.05 -1.14Q119.76 -0.8 119.02 -0.23Q118.45 0.06 117.83 0.06Q116.17 0.06 115.77 -1.14Q115.72 -1.37 115.72 -1.88Q115.77 -2.39 115.77 -2.51Q115.72 -2.74 115.49 -2.62Q115.26 -2.51 115.09 -2.51Q114.69 -2.51 114.75 -3.14Q114.75 -3.65 114.92 -3.99Q115.09 -4.33 116.12 -4.82Q117.14 -5.3 117.31 -5.47Q117.94 -6.04 119.36 -7.3Q120.33 -8.27 122.78 -9.92Q123.47 -10.15 124.95 -10.72Q125.29 -11 126.2 -11.29Q126.55 -11.34 127.06 -11.03Q127.57 -10.72 127.91 -10.72Q128.43 -10.72 129.45 -11.37Q130.48 -12.03 130.99 -13.45Q131.62 -15.33 132.02 -15.85Q132.82 -16.99 135.41 -19.69Q138 -22.4 140.23 -24.28Q141.77 -25.71 143.39 -27.16Q145.01 -28.61 146.95 -28.96Q147.69 -28.79 149.23 -29.07Q149.52 -29.24 149.75 -29.75Q149.97 -30.27 150.26 -30.44Q151.17 -31.01 151.8 -31.01Q152.31 -31.01 152.65 -30.67Q152.99 -30.32 152.99 -29.75Q152.88 -29.18 152.77 -28.61ZM150.54 -29.24Q150.32 -29.24 149.86 -28.44Q149.35 -27.47 149 -27.25Q148.38 -26.85 147.41 -26.62Q146.15 -26.39 145.7 -26.22Q142.39 -24.85 140.17 -22.91Q138.29 -21.2 136.01 -17.9Q135.61 -17.33 135.21 -17.1Q134.81 -16.87 134.64 -16.44Q134.47 -16.02 134.47 -15.79Q134.47 -15.39 134.87 -15.5Q135.61 -15.73 135.84 -16.02Q136.07 -16.3 136.12 -16.36Q138.57 -18.07 140.8 -19.84Q142.22 -21.26 145.7 -24.17Q146.21 -24.57 148.43 -25.37Q149.97 -25.94 150.51 -27.19Q151.06 -28.44 151.06 -28.56Q151.06 -29.24 150.54 -29.24ZM124.72 -8.21Q124.67 -8.61 124.44 -8.61Q124.04 -8.61 123.24 -7.92Q122.44 -7.24 121.76 -6.61Q121.76 -6.61 120.22 -5.7Q119.25 -5.13 119.25 -4.73Q119.25 -4.56 119.48 -4.33Q119.88 -3.93 120.5 -3.88Q121.07 -3.82 121.53 -4.25Q121.99 -4.67 122.44 -5.13Q123.18 -5.59 124.38 -6.95Q124.78 -7.75 124.72 -8.21ZM133.75 -3.93Q134.78 -5.24 135.69 -5.24Q135.81 -5.24 136.01 -5.19Q136.21 -5.13 136.32 -5.13Q136.72 -5.13 137.06 -5.61Q137.4 -6.1 137.63 -6.21Q138.26 -6.27 139.51 -6.84Q139.97 -7.18 140.11 -8.12Q140.25 -9.06 140.65 -9.29Q141.96 -10.03 142.19 -10.03Q142.42 -10.03 142.59 -9.98Q142.76 -9.92 142.87 -9.8Q142.99 -9.69 143.05 -9.63Q143.56 -9.8 144.36 -9.52Q144.64 -9.23 144.41 -8.44Q144.36 -8.15 143.79 -7.47Q143.44 -6.9 142.3 -5.99Q141.85 -5.93 140.94 -5.64Q140.42 -5.36 139.97 -4.84Q139.23 -3.93 139.17 -3.88Q139.11 -3.82 138.31 -3.31Q137.8 -3.02 137.92 -2.62Q138.09 -2 138.49 -2Q138.66 -2 139.03 -2.34Q139.4 -2.68 139.57 -2.74Q140.31 -3.14 142.1 -3.85Q143.9 -4.56 144.01 -4.56Q144.93 -4.56 144.93 -4.16Q144.93 -3.93 143.9 -3.02Q143.9 -3.02 142.3 -2.28Q141.62 -2 140.2 -1.14Q139.85 -0.91 139.17 0.11Q138.66 0.91 137.97 1.03Q137.17 1.14 136.83 1.03Q136.03 0.68 135.92 0.23Q135.98 -0.06 135.98 -0.51Q135.86 -0.68 135.55 -0.71Q135.24 -0.74 135.12 -0.85Q134.89 -1.2 135.18 -2.02Q135.46 -2.85 135.46 -2.96Q135.41 -3.19 135.29 -3.19Q135.07 -3.19 134.44 -2.76Q133.81 -2.34 133.58 -2.34Q133.36 -2.34 133.3 -2.51Q133.07 -3.08 133.75 -3.93ZM143.73 -12.03Q143.79 -12.6 144.24 -13.85Q144.76 -14.65 146.24 -15.45Q147.55 -16.13 147.55 -16.13Q147.78 -16.13 147.95 -16.02Q148.06 -15.62 148.57 -15.11Q148.69 -15.11 148.86 -15.16Q149.03 -15.22 149.09 -15.16Q149.26 -15.11 149.26 -15.05Q149.26 -14.88 148.77 -14.45Q148.29 -14.02 148.18 -13.85Q148 -13.4 147.32 -12.71Q146.98 -12.71 146.24 -12.65Q145.9 -12.6 145.44 -11.97Q144.98 -11.34 144.53 -11.46Q143.62 -11.69 143.73 -12.03ZM150.6 -1.03Q149.11 -0.17 147.97 0.11Q145.92 0.68 145.12 0.34Q144.27 0 143.84 -0.97Q143.41 -1.94 143.01 -2.85Q142.56 -2.68 142.16 -2.68Q141.08 -2.68 141.08 -3.59Q141.08 -3.88 141.25 -4.1Q141.42 -4.33 141.85 -4.42Q142.27 -4.5 142.39 -4.56Q142.84 -4.79 143.64 -5.47Q144.27 -6.5 146.26 -8.09Q146.83 -8.15 148.14 -8.44Q148.71 -8.89 150.03 -9.8Q150.48 -10.15 150.97 -10.52Q151.45 -10.89 151.96 -10.83Q152.25 -10.66 152.93 -10.37Q153.33 -10.26 153.99 -10.52Q154.64 -10.77 154.87 -10.77Q155.67 -10.77 156.3 -8.66Q156.64 -7.58 155.61 -6.67Q155.44 -6.27 153.79 -3.99Q153.73 -3.93 153.9 -3.93Q154.13 -3.93 155.21 -4.16Q156.3 -4.39 156.52 -4.39Q156.69 -4.39 156.64 -4.33Q156.58 -4.28 156.72 -3.96Q156.87 -3.65 156.87 -3.42Q156.87 -2.96 156.18 -2.62Q153.9 -2.11 150.6 -1.03ZM153.16 -7.41Q153.16 -7.81 153.16 -8.15Q153.05 -8.49 152.19 -8.78Q151.91 -8.89 151.62 -8.89Q150.94 -8.89 150.17 -8.09Q149.4 -7.3 148.66 -6.5Q147.8 -5.99 146.92 -5.47Q146.04 -4.96 146.15 -3.76Q146.26 -2.79 146.66 -2.65Q147.06 -2.51 147.52 -2.39Q148.2 -2.22 148.66 -3.31Q149.23 -4.62 149.65 -4.87Q150.08 -5.13 150.94 -5.27Q151.79 -5.42 152.19 -5.81Q153.16 -6.73 153.16 -7.41Z"/></svg></div>
+  <button class="mh-btn" type="button" aria-expanded="false" aria-controls="mp"><span>menu</span></button></header>
+<nav class="mp" id="mp" aria-label="menu">
+  <div class="mp-grp"><p class="mp-k">my work</p><div class="mp-big">
+    <a href="https://battystudio.xyz/plume">plume<sup>(1)</sup></a>
+    <a href="https://digital-aura-demo.framer.website/" target="_blank" rel="noopener">digital aura<sup>(2)</sup></a>
+    <a href="https://www.subvert.fm/darkcore-truth/ungated" target="_blank" rel="noopener">batty.sound<sup>(3)</sup></a>
+    <a href="#aspca" data-lb="aspca">aspca<sup>(4)</sup></a>
+    <a href="#slowly-slowly" data-lb="slowly-slowly">slowly slowly<sup>(5)</sup></a>
+    <a href="#nrdc-our-planet" data-lb="nrdc-our-planet">nrdc<sup>(6)</sup></a>
+  </div></div>
+  <div class="mp-grp mp-big"><a href="https://www.subvert.fm/darkcore-truth/ungated" target="_blank" rel="noopener">my music</a></div>
+  <p class="mp-cta">Interested in chatting? <a href="mailto:janelsheehan@gmail.com">Get in touch!</a></p>
+  <div class="mp-soc"><a href="https://dribbble.com/battydesigns" target="_blank" rel="noopener">dribbble</a><a href="https://soundcloud.com/darkcoretruth/sets" target="_blank" rel="noopener">soundcloud</a><a href="https://www.subvert.fm/darkcore-truth/ungated" target="_blank" rel="noopener">subvert</a></div>
+</nav>
 <main class="pg">
   <div class="w nav" style="--x:9;--y:1.5;--w:78">my work</div>
   <div class="w sub p1" style="--x:16;--y:18.5;--w:59"><a href="https://battystudio.xyz/plume">plume<sup>(1)</sup></a></div>
@@ -163,7 +231,7 @@ a{color:inherit;text-decoration:none}
   .bw-tx { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: inherit; }
 
   /* hover: the dotted underline your Readymag links show (#d285f8, square dots, ~3.5px under the baseline) */
-  .bw-tx { --bw-dot: calc(var(--k, 1) * 1px); background-repeat: no-repeat; background-position: 0 100%; background-size: 100% calc(var(--k, 1) * 1.15px);
+  .bw-tx { --bw-dot: calc(var(--k, 1) * 1px); background-repeat: no-repeat; background-position: 0 calc(50% + .42em); background-size: 100% calc(var(--k, 1) * 1.15px);   /* dots ~.18em under the baseline, tight like the live links */
     background-image: repeating-linear-gradient(90deg, var(--bw-hover-line, #d285f8) 0 var(--bw-dot), transparent var(--bw-dot) calc(var(--bw-dot) * 2)); background-size: 0% calc(var(--k, 1) * 1.15px); }
   .bw-tx:hover, .bw-tile:focus-visible .bw-tx { background-size: 100% calc(var(--k, 1) * 1.15px); }   /* only on the text, as Readymag */
   @media (hover: hover) and (pointer: fine) { .bw-label .bw-g { display: none; } }   /* desktop: the balloon cursor says it; touch keeps the glyph */
@@ -181,6 +249,7 @@ a{color:inherit;text-decoration:none}
   .is-case .bw-g { background: var(--bw-ink); color: var(--bw-bg); }
   .is-lb   .bw-g { border: 1px solid var(--bw-ink); }
   .is-case:hover .bw-g { transform: translateX(3px) rotate(-45deg); }
+  .is-ext:hover .bw-g { transform: translate(1.5px, -1.5px); }   /* already diagonal: it just nudges up-right */
   .is-lb:hover   .bw-g { transform: rotate(90deg); background: var(--bw-ink); color: var(--bw-bg); }
   /* (hover underline: see .bw-tx above) */
 
@@ -263,8 +332,8 @@ a{color:inherit;text-decoration:none}
     82.143% { scale: .9;  animation-timing-function: ease-in-out; }
     100%    { opacity: 1; translate: 0 0; scale: 1; }
   }
-  .bw-featf { transition: opacity .25s; }
-  html.bw-cur-on .bw-featf { opacity: 0; }                     /* the cursor balloon takes over while you hover a tile */
+  .bw-featf { transition: opacity .7s ease .25s; }                       /* comes back slowly, after a beat, once the cursor leaves */
+  html.bw-cur-on .bw-featf { opacity: 0; transition: opacity .2s; }        /* steps aside quickly */                     /* the cursor balloon takes over while you hover a tile */
   .is-feat .bw-badge { display: none; }                                    /* on touch, featured stands in for this tile's badge */
   .bw-float .bw-ov img, .bw-media .bw-ov img, .bw-media .bw-ov video {
     position: static; width: 100%; height: auto; object-fit: contain; transform: none !important; transition: none;
@@ -299,7 +368,8 @@ a{color:inherit;text-decoration:none}
   .bw-arrow.on { opacity: 1; pointer-events: auto; }                       /* always shown while there is more to see: it is the drag cue */
   .bw-arrow.next:hover .bw-ar { transform: translateX(3px); } .bw-arrow.prev:hover .bw-ar { transform: translateX(-3px); }
   .bw-arrow.prev { display: none; }
-  .bw-arrow.next { width: max(40px, calc(var(--k, 1) * 40px)); }
+  /* the drag cue sits centred on the divider between the last whole tile and the peeking one, so the line runs through its gap */
+  .bw-arrow.next { width: max(48px, calc(var(--k, 1) * 50px)); right: auto; left: var(--bw-seam, auto); translate: -50% -50%; }
   .bw-arrow .bw-dragi { width: 100%; height: auto; overflow: visible; }
   .bw-dragi path { stroke: currentColor; stroke-width: var(--bw-line); vector-effect: non-scaling-stroke; stroke-linecap: square; stroke-linejoin: miter; transition: transform .45s var(--bw-ease); }
   .bw-arrow.next:hover .bw-dragi .l { transform: translateX(-2px); } .bw-arrow.next:hover .bw-dragi .r { transform: translateX(2px); }
@@ -308,10 +378,11 @@ a{color:inherit;text-decoration:none}
   /* ---- cursor follower (mounted on <body>) ---- */
   .bw-cursor {
     position: fixed; left: 0; top: 0; z-index: 2147483000; pointer-events: none;
-    width: var(--bw-cur, 104px); height: var(--bw-cur, 104px); margin: 14px 0 0 14px;   /* offset below-right: never covers the click point */
-    display: flex; align-items: center; justify-content: center; gap: .3em; text-align: center; line-height: 1; white-space: nowrap;
+    width: var(--bw-cur-w, 77px); height: var(--bw-cur-h, 76px); margin: 14px 0 0 14px;   /* offset below-right: never covers the click point */
+    padding-top: var(--bw-cur-pt, 10px);                                     /* same box, type and optical centre as "featured" */
+    display: flex; align-items: center; justify-content: center; gap: .25em; text-align: center; line-height: 1; white-space: nowrap;
     -webkit-font-smoothing: antialiased;
-    font-family: var(--bw-font); font-weight: 400; font-size: var(--bw-cur-fs, 13px);
+    font-family: var(--bw-font); font-weight: 438; font-size: var(--bw-cur-fs, 13px);
     background: #000; color: var(--bw-balloon-ink);
     -webkit-mask: var(--bw-balloon) center / 100% 100% no-repeat; mask: var(--bw-balloon) center / 100% 100% no-repeat;
     opacity: 0; transform: scale(.4); transition: opacity .25s, transform .45s var(--bw-ease), background .25s;
@@ -320,8 +391,20 @@ a{color:inherit;text-decoration:none}
   /* over dark parts of a tile the balloon turns lavender with black type (the page's own two colours, swapped) */
   .bw-cursor { transition: opacity .25s, transform .45s var(--bw-ease), background .3s, color .3s; }
   .bw-cursor.inv, .is-dark .bw-badge, .is-dark + .bw-featf .bw-feat { background: var(--bw-balloon-ink); color: #000; }
-  .bw-cursor .bw-i { width: .85em; height: .85em; translate: 0 var(--bw-glyph-drop, .1em); }   /* sit on the text's x-height centre, not the line box */
-  @media (hover: none), (pointer: coarse) { .bw-cursor { display: none; } }
+  .bw-cursor .bw-i { width: .8em; height: .8em; translate: 0 var(--bw-glyph-drop, .08em); }   /* sit on the text's x-height centre, not the line box */
+  @media (hover: none), (pointer: coarse) {
+    .bw-cursor { display: none; }
+    .bw-badge { display: none; }   /* touch: no balloon on every tile (it sat on top of the bat); plume keeps its "featured" */
+    /* touch targets: 44px (Apple's minimum), 12px clear of the frame; the drawn ring stays 32px inside */
+    .bw-play { width: 44px; height: 44px; padding: 6px; left: 6px; bottom: 6px; }
+    .bw-arrow.next { width: 52px; height: 44px; }
+  }
+  /* phones: labels at a readable size with room around them, and the rule under them as heavy as the tile frames */
+  @media (max-width: 639px) {
+    .bw-label { font-size: 15px; line-height: 20px; padding: 10px 16px 0 .8em; }
+    .bw-m { font-size: 12px; }
+    .bw-work { --bw-line: 1.5px; }
+  }
 
   /* ---- lightbox (mounted on <body>) ---- */
   .bw-lb {
@@ -511,9 +594,10 @@ a{color:inherit;text-decoration:none}
     plus: '<svg class="bw-i" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>',
     right: '<svg class="bw-i" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5"/></svg>',
     navR: '<svg viewBox="0 0 56 56" fill="none" aria-hidden="true"><circle cx="28" cy="28" r="23" stroke="currentColor" stroke-width="2"/><path class="bw-ar" d="M19 28h18M30.5 21.5 37 28l-6.5 6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    drag: '<svg class="bw-dragi" viewBox="0 0 30 10" fill="none" aria-hidden="true"><path class="l" d="M11 5H1.5M5 1.5 1.5 5 5 8.5"/><path class="r" d="M19 5h9.5M25 1.5 28.5 5 25 8.5"/></svg>',
+    drag: '<svg class="bw-dragi" viewBox="0 0 44 12" fill="none" aria-hidden="true"><path class="l" d="M15 6H1.5M6 1.5 1.5 6 6 10.5"/><path class="r" d="M29 6h13.5M38 1.5 42.5 6 38 10.5"/></svg>',
     navL: '<svg viewBox="0 0 56 56" fill="none" aria-hidden="true"><circle cx="28" cy="28" r="23" stroke="currentColor" stroke-width="2"/><path class="bw-ar" d="M37 28H19M25.5 21.5 19 28l6.5 6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    left: '<svg class="bw-i" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8h-11M7 3.5 2.5 8 7 12.5"/></svg>'
+    left: '<svg class="bw-i" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8h-11M7 3.5 2.5 8 7 12.5"/></svg>',
+    ext: '<svg class="bw-i" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 12.5 12 4M5.5 4H12v6.5"/></svg>'   // leaves the site (opens a new tab)
   };
   var inl = function (svg) { return svg.replace('class="bw-i"', 'class="bw-i inl"'); };
   var isVid = function (s) { return /\.(mp4|webm|mov)(\?|$)/i.test(s); };
@@ -560,7 +644,7 @@ a{color:inherit;text-decoration:none}
       a.href = isCase ? p.href : "#lb-" + p.slug;
       a.setAttribute("data-slug", p.slug);
       a.setAttribute("aria-label", p.title + (isCase ? " — read the case study" : " — open gallery"));
-      if (isCase && p.newTab) { a.target = "_blank"; a.rel = "noopener"; }
+      if (isCase && p.newTab) { a.target = "_blank"; a.rel = "noopener"; a.classList.add("is-ext"); }
       if (p.cursor) a.setAttribute("data-cur", p.cursor);                 // per-project cursor word (e.g. "listen")
       if (p.pixel) a.classList.add("is-pixel");                          // pixel art / dither (pixel: true): hard-edged scaling, no blur
       if (p.dark) a.classList.add("is-dark");                            // very dark image (dark: true): the cursor balloon / badge go lavender here
@@ -569,11 +653,11 @@ a{color:inherit;text-decoration:none}
           ? '<video muted loop playsinline preload="metadata" poster="' + (p.thumb || "") + '" src="' + p.video + '"></video>' + PLAY
           : '<img alt="" decoding="async" src="' + p.thumb + '">') +
         (p.overlay && !p.overlay.float ? overlayHTML(p.overlay) : "") +
-        badgeHTML(isCase, p.cursor) + "</div>";
+        badgeHTML(isCase, p.cursor, isCase && p.newTab) + "</div>";
       a.innerHTML = media +
         '<span class="bw-label"><span class="bw-tx"><span class="bw-t">' + p.title + "</span>" +
         (p.meta ? ' <span class="bw-m">(' + p.meta + ")</span>" : "") + "</span>" +
-        '<span class="bw-g" aria-hidden="true">' + (isCase ? ICON.right : ICON.plus) + "</span></span>";
+        '<span class="bw-g" aria-hidden="true">' + (isCase ? (p.newTab ? ICON.ext : ICON.right) : ICON.plus) + "</span></span>";
       a.addEventListener("pointerenter", function () {
         if (!isCase && p.images && p.images[0]) { var im = new Image(); im.src = norm(p.images[0]).src; }
       });
@@ -620,7 +704,9 @@ a{color:inherit;text-decoration:none}
       }
       // mouse drag (trackpads/touch scroll natively; vertical wheel is left alone so the page never gets stuck)
       var sx = 0, sl = 0, down = false;
-      ["pointerdown", "wheel", "touchstart", "keydown"].forEach(function (ev) { root.addEventListener(ev, function () { touched = true; }, { passive: true, capture: true }); });
+      ["pointerdown", "wheel", "touchstart", "keydown"].forEach(function (ev) { root.addEventListener(ev, function (e) {
+        touched = true; if (e.type !== "keydown" && gliding) killGlide();   // a finger or mouse on the strip always wins over a running nudge or glide
+      }, { passive: true, capture: true }); });
       track.addEventListener("pointerdown", function (e) {
         if (e.pointerType !== "mouse" || e.button !== 0 || root.getAttribute("data-layout") !== "rail") return;
         down = true; dragged = false; sx = e.clientX; sl = track.scrollLeft; samples = []; killGlide();
@@ -704,7 +790,7 @@ a{color:inherit;text-decoration:none}
   function layoutRow2() {
     if (!r2) return;
     var W = r2.offsetWidth, c = cols(W), rows = Math.ceil(r2Tiles.length / c), inRM2 = !!r2.closest(".rmwidget");
-    var kk = inRM2 ? 1 : W / (OPTIONS.designW || 1026), L = Math.round(OPTIONS.labelH * kk);
+    var kk = inRM2 ? 1 : W / (OPTIONS.designW || 1026), L = W < 640 ? 40 : Math.round(OPTIONS.labelH * kk);
     var mediaH = OPTIONS.tileH && W >= 640 ? OPTIONS.tileH * kk : W / c / OPTIONS.ratio, H = Math.round(rows * (mediaH + L));
     r2.style.height = H + "px";
     if (r2._h !== H) { r2._h = H; console.info("[bw-work] row 2 height " + H + "px at width " + W + "px: set the row 2 Code widget to this height."); }
@@ -917,19 +1003,23 @@ a{color:inherit;text-decoration:none}
     var combo = OPTIONS.glMotion === "ribbon-in-curve-drag";
     var mode = OPTIONS.glMotion === "ribbon" ? 1 : OPTIONS.glMotion === "flex" ? 2 : 0, M = GLM[OPTIONS.glMotion] || GLM.curve;
     var y = scrollPos();
+    // frame-rate independent: everything below is tuned for 60fps. On a 120Hz screen (ProMotion) a frame is half as long,
+    // so per-frame movement is half as big; without this the bend was stronger in one browser than another.
+    var now = performance.now(), f = G0.lastT ? Math.max(0.25, Math.min(4, (now - G0.lastT) / 16.667)) : 1; G0.lastT = now;
     var rr = root.getBoundingClientRect(), bleed = Math.round(rr.height * 0.2);
     // every card bends from its OWN movement on screen (drag, throw, page scroll and the load-in all count),
     // through its own spring, and, when GL_RIPPLE is on, a few frames later the further it is from the pointer
     G0.cards.forEach(function (cd) {
       var r = cd.media.getBoundingClientRect();
-      var vx = cd.px == null ? 0 : r.left - cd.px, vy = cd.py == null ? 0 : r.top - cd.py; cd.px = r.left; cd.py = r.top;
+      var vx = cd.px == null ? 0 : (r.left - cd.px) / f, vy = cd.py == null ? 0 : (r.top - cd.py) / f; cd.px = r.left; cd.py = r.top;   // px per 60fps-frame
       var nx = Math.max(-1, Math.min(1, -vx / 40)), ny = G0.introDone ? 0 : Math.max(-1, Math.min(1, -vy / 30)) * (M.vy || 0);
       cd.buf = cd.buf || []; cd.buf.push([nx, ny]); if (cd.buf.length > 40) cd.buf.shift();
       var dly = 0;
-      if (GL_RIPPLE.on && G0.ptr != null) dly = Math.min(cd.buf.length - 1, Math.round(Math.abs(r.left + r.width / 2 - G0.ptr) / r.width * GL_RIPPLE.step));
+      if (GL_RIPPLE.on && G0.ptr != null) dly = Math.min(cd.buf.length - 1, Math.round(Math.abs(r.left + r.width / 2 - G0.ptr) / r.width * GL_RIPPLE.step / f));   // ripple delay in time, not frames
       var tv = cd.buf[cd.buf.length - 1 - dly];
-      cd.sx += (tv[0] - cd.sx) * cd.k; cd.sy += (tv[1] - cd.sy) * cd.k;
-      cd.hz += (cd.hovT * GL_ZOOM - cd.hz) * 0.055; if (Math.abs(cd.hz - cd.hovT * GL_ZOOM) < 0.0002) cd.hz = cd.hovT * GL_ZOOM;   // eases like the CSS .9s
+      var kf = 1 - Math.pow(1 - cd.k, f);                             // the same spring per second at any frame rate
+      cd.sx += (tv[0] - cd.sx) * kf; cd.sy += (tv[1] - cd.sy) * kf;
+      cd.hz += (cd.hovT * GL_ZOOM - cd.hz) * (1 - Math.pow(1 - 0.055, f)); if (Math.abs(cd.hz - cd.hovT * GL_ZOOM) < 0.0002) cd.hz = cd.hovT * GL_ZOOM;   // eases like the CSS .9s
       if (Math.abs(cd.sx) < 0.0005) cd.sx = 0; if (Math.abs(cd.sy) < 0.0005) cd.sy = 0;
       if (combo) { if (cd.mode == null) cd.mode = 1; if (cd.mode === 1 && G0.introDone && Math.abs(cd.sx) < 0.003 && Math.abs(cd.sy) < 0.003) cd.mode = 0; }   // ribbon until it has landed and settled, then curve (switch only when flat: no pop)
     });
@@ -943,7 +1033,7 @@ a{color:inherit;text-decoration:none}
     gl.uniform2f(U.res, w, h); gl.uniform1f(U.mode, mode);
     gl.uniform1f(U.persp, w * 1.4); gl.uniform1f(U.turn, M.turn || 0); gl.uniform1f(U.depth, M.depth || 0);
     gl.uniform1f(U.curl, M.curl || 0); gl.uniform1f(U.shear, M.shear || 0); gl.uniform1f(U.bow, M.bow || 0); gl.uniform1f(U.drift, (M.drift || 0) * dpr);
-    var line = parseFloat(getComputedStyle(root).getPropertyValue("--k")) || 1, bwpx = Math.max(1, 1.25 * line) * dpr;
+    var line = parseFloat(getComputedStyle(root).getPropertyValue("--k")) || 1, bwpx = (root.offsetWidth < 640 ? 1.5 : Math.max(1, 1.25 * line)) * dpr;   // same weight as the CSS --bw-line (1.5px on phones)
     var tiles = G0.cards, last = tiles[tiles.length - 1];
     tiles.slice().reverse().forEach(function (cd) {
       if (!cd.ok) return;
@@ -1019,18 +1109,25 @@ a{color:inherit;text-decoration:none}
       io.observe(root);
     });
   }
-  // load sequence: tiles deal in -> "featured" drops in + pulses (look here first) -> then the strip nudges (or drag on)
+  // load sequence: tiles deal in -> "featured" drops in + pulses (look here first) -> the visitor pauses -> the strip nudges
   var FEAT_MS = 2800;                                                // length of the featured animation (CSS bw-feat-in)
+  var NUDGE_IDLE = 2500;                                             // ms of no mouse / scroll / keys before the nudge plays
   function introDone() {
     releaseVideos(); if (GL) GL.introDone = true;
     setTimeout(function () { root.classList.add("bw-feat-in"); }, 150);
     if (!OPTIONS.dragHint || reduce || touched || root.getAttribute("data-layout") !== "rail" || maxScroll() < 4) return;
-    setTimeout(function () {                                         // a small push-and-return: shows the strip moves (and, with WebGL, how it bends)
-      if (touched || !G() || track.scrollLeft > 2) return;
-      killGlide(); gliding = true;
+    // wait for featured to finish, then for the visitor to go still; any activity restarts the wait. Plays once at most.
+    var idleT = 0, done = false, evs = ["pointermove", "scroll", "wheel", "keydown", "touchstart"];
+    function arm() { clearTimeout(idleT); if (!done) idleT = setTimeout(nudge, NUDGE_IDLE); }
+    function stop() { done = true; clearTimeout(idleT); evs.forEach(function (ev) { removeEventListener(ev, arm, true); }); }
+    function nudge() {
+      if (touched || !G() || track.scrollLeft > 2) return stop();     // they've already found the strip
+      stop(); killGlide(); gliding = true;                            // a small push-and-return: shows the strip moves (and how it bends)
       glide = G().to(track, { scrollLeft: Math.min(maxScroll(), tileW() * 0.045), duration: 0.7, ease: "sine.inOut", yoyo: true, repeat: 1, repeatDelay: 0.04,
         onComplete: function () { gliding = false; glide = null; } });
-    }, 150 + (document.querySelector(".bw-feat") ? FEAT_MS + 250 : 400));
+    }
+    setTimeout(function () { if (touched) return; evs.forEach(function (ev) { addEventListener(ev, arm, { capture: true, passive: true }); }); arm(); },
+      150 + (document.querySelector(".bw-feat") ? FEAT_MS : 0));
   }
   function whenGsap(cb) {
     var n = 0; (function wait() { if (window.gsap) return cb(window.gsap); if (++n < 40) setTimeout(wait, 75); })();   // up to 3s
@@ -1045,7 +1142,7 @@ a{color:inherit;text-decoration:none}
   function layout() {
     var W = root.offsetWidth, H = root.offsetHeight, n = PROJECTS.length;
     var kk = inRM ? 1 : W / (OPTIONS.designW || 1026);       // design px → px here
-    var L = Math.round(OPTIONS.labelH * kk);
+    var L = W < 640 ? 40 : Math.round(OPTIONS.labelH * kk);   // phones: a fixed 40px label row (scaled, it would be 11px)
     var mode = OPTIONS.gridMode === "overlay" ? "rail" : OPTIONS.layout;
     n = track ? track.querySelectorAll(".bw-tile").length : n;
     if (W < 640 && mode !== "grid") mode = "rail";          // phones: always swipe
@@ -1061,6 +1158,9 @@ a{color:inherit;text-decoration:none}
       if (lastH !== H) { lastH = H; console.info("[bw-work] strip height " + H + "px at width " + W + "px: set the Code widget to this height (" + (S ? "incl. " + S + "px switch row" : "") + (TOP ? ", " + TOP + "px overhang" : "") + ")."); }
     } else mediaH = (H - S - TOP) / rows - L;
     var tw = (100 / per) + "%";
+    var whole = Math.floor(per + 1e-6), seam = whole * W / per;                // x of the divider before the peeking tile
+    if (seam > W - 30) seam = W - 34;                                          // no peek: keep it clear of the edge
+    root.style.setProperty("--bw-seam", Math.round(seam) + "px");
     var t = OPTIONS.textScale || 1;
     root.style.setProperty("--bw-top", TOP + "px");
     root.style.setProperty("--bw-switch-h", S + "px");
@@ -1141,8 +1241,8 @@ a{color:inherit;text-decoration:none}
   }
 
   /* ---------- badge ---------- */
-  function badgeHTML(isCase, word) {
-    return '<span class="bw-badge" aria-hidden="true">' + (isCase ? "<span>" + (word || OPTIONS.caseLabel) + inl(ICON.right) + "</span>" : '<span class="bw-x">view</span>' + ICON.plus) + "</span>";
+  function badgeHTML(isCase, word, ext) {
+    return '<span class="bw-badge" aria-hidden="true">' + (isCase ? "<span>" + (word || OPTIONS.caseLabel) + inl(ext ? ICON.ext : ICON.right) + "</span>" : '<span class="bw-x">view</span>' + ICON.plus) + "</span>";
   }
 
   /* follow: the badge leaves its corner and trails the pointer (16px below-right, flips near edges), springs back on leave */
@@ -1201,13 +1301,16 @@ a{color:inherit;text-decoration:none}
     var c = document.querySelector(".bw-cursor");
     if (c) return;                                            // already running from another instance
     c = document.createElement("div"); c.className = "bw-cursor"; c.setAttribute("aria-hidden", "true"); document.body.appendChild(c);
-    function size() { var k = pageScale(); c.style.setProperty("--bw-cur", Math.round(Math.max(72, Math.min(126, 72 * k))) + "px"); c.style.setProperty("--bw-cur-fs", Math.max(11, 10.5 * k).toFixed(1) + "px"); }
+    // the cursor balloon is the "featured" balloon, size for size: 77x76 design px, 13px weight 438 (Readymag's widget)
+    function size() { var k = pageScale(), st = c.style;
+      st.setProperty("--bw-cur-w", Math.max(66, 77 * k).toFixed(1) + "px"); st.setProperty("--bw-cur-h", Math.max(65, 76 * k).toFixed(1) + "px");
+      st.setProperty("--bw-cur-fs", Math.max(11, 13 * k).toFixed(1) + "px"); st.setProperty("--bw-cur-pt", (10 * k).toFixed(1) + "px"); }
     size(); window.addEventListener("resize", size);
     var x = 0, y = 0, cx = 0, cy = 0, raf = 0;
     function loop() { cx += (x - cx) * .22; cy += (y - cy) * .22; c.style.translate = cx + "px " + cy + "px"; raf = requestAnimationFrame(loop); }
     function kindOf(e) {
       var a = e.target.closest && e.target.closest("a[href]"); if (!a) return null;
-      if (a.classList.contains("bw-tile")) return e.target.closest(".bw-media") && !a.closest(".is-dragging") ? (a.classList.contains("is-case") ? "case:" + (a.getAttribute("data-cur") || OPTIONS.caseLabel) : "lb") : null;
+      if (a.classList.contains("bw-tile")) return e.target.closest(".bw-media") && !a.closest(".is-dragging") ? (a.classList.contains("is-case") ? (a.target === "_blank" ? "ext:" : "case:") + (a.getAttribute("data-cur") || OPTIONS.caseLabel) : "lb") : null;
       var r = e.target.getBoundingClientRect(); if (r.width < 120 || r.height < 120) return null;   // skip text links
       var h = a.getAttribute("href");
       if (h.indexOf("#lb-") > -1 && BY[h.split("#lb-")[1]]) return "lb";
@@ -1228,7 +1331,7 @@ a{color:inherit;text-decoration:none}
       var kind = lb.classList.contains("open") ? null : kindOf(e);
       if (kind) {
         if (kind === "case") kind = "case:" + OPTIONS.caseLabel;
-        if (c.getAttribute("data-kind") !== kind) { c.setAttribute("data-kind", kind); c.innerHTML = kind.indexOf("case:") === 0 ? "<span>" + kind.slice(5) + "</span>" + ICON.right : "<span>view</span>" + ICON.plus; }
+        if (c.getAttribute("data-kind") !== kind) { c.setAttribute("data-kind", kind); c.innerHTML = kind.indexOf("case:") === 0 ? "<span>" + kind.slice(5) + "</span>" + ICON.right : kind.indexOf("ext:") === 0 ? "<span>" + kind.slice(4) + "</span>" + ICON.ext : "<span>view</span>" + ICON.plus; }
         if (!c.classList.contains("on")) { cx = x; cy = y; c.classList.add("on"); document.documentElement.classList.add("bw-cur-on"); }
         var tl = e.target.closest(".bw-tile");
         c.classList.toggle("inv", !!(tl && tl.classList.contains("is-dark")));
@@ -1377,7 +1480,83 @@ a{color:inherit;text-decoration:none}
   <span class="w star foot" style="--x:923.5;--b:24.8" aria-hidden="true">*</span>
   <a class="w lk foot" style="--x:946.2;--b:23.5;color:#040303" href="https://www.subvert.fm/darkcore-truth/ungated" target="_blank" rel="noopener">Subvert.fm</a>
 </main>
-<nav class="bw-demo" style="position:fixed;left:50%;transform:translateX(-50%);bottom:8px;z-index:60;opacity:.85;font:14px/1 Helvetica,Arial,sans-serif;background:#ddd5e9;border:1px solid #000;border-radius:99px;padding:10px 14px">test page · build 12-30 21:16 UTC · load-in: <a href="#intro=deal" onclick="return bwP('intro','deal')" style="color:#000;text-decoration:underline">deal</a> / <a href="#intro=focus" onclick="return bwP('intro','focus')" style="color:#000;text-decoration:underline">focus</a> / <a href="#intro=none" onclick="return bwP('intro','none')" style="color:#000;text-decoration:underline">none</a></nav><script>if(location.protocol!=="file:"&&!/demo/.test(location.hash))document.querySelector(".bw-demo").remove();</script><script>function bwP(k,v){var h=location.hash.slice(1).split("&").filter(function(x){return x&&x.indexOf(k+"=")!==0});h.push(k+"="+v);location.hash=h.join("&");location.reload();return false}</script>
+<script>window.BW_TRACKS = /*TRACKS*/[];</script>
+<script>
+/* desktop: hover the IT GLA FL mark -> the codes fade and each place's local time sits where its code was.
+   Hover "Get in touch!" -> the time where you are, underneath. HOME is a placeholder until the home city is set. */
+(function () {
+  var HOME = ["Europe/London", "glasgow"];
+  var Z = [["Europe/Rome", .076], ["Europe/London", .497], ["America/New_York", .927]];   // centres of IT / GLA / FL in the lettering
+  function hm(z) { return new Intl.DateTimeFormat("en-GB", { timeZone: z, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date()); }
+  var im = document.querySelector(".ltr");
+  if (im) {
+    var tz = document.createElement("p"); tz.className = "w tz"; tz.setAttribute("aria-hidden", "true");
+    tz.style.cssText = im.getAttribute("style") + ";height:calc(var(--u) * 23.1)";
+    tz.innerHTML = Z.map(function (z) { return '<span style="left:' + (z[1] * 100) + '%"></span>'; }).join("");
+    im.after(tz);
+    var sp = tz.querySelectorAll("span"), t = 0;
+    function fill() { Z.forEach(function (z, i) { sp[i].textContent = hm(z[0]); }); }
+    im.addEventListener("mouseenter", function () { fill(); t = setInterval(fill, 15000); document.body.classList.add("tz-on"); });
+    im.addEventListener("mouseleave", function () { clearInterval(t); document.body.classList.remove("tz-on"); });
+    im.title = "";
+  }
+  var ct = document.querySelector(".contact a");
+  if (ct) {
+    var s = document.createElement("span"); s.className = "ct-t"; s.setAttribute("aria-hidden", "true"); ct.after(s);
+    function local() { s.textContent = "it\u2019s " + new Intl.DateTimeFormat("en-US", { timeZone: HOME[0], hour: "numeric", minute: "2-digit" }).format(new Date()).toLowerCase().replace(" ", "") + " in " + HOME[1]; }
+    ct.addEventListener("mouseenter", local); ct.addEventListener("focus", local);
+  }
+})();
+/* mini player: only when there are tracks (window.BW_TRACKS = [{title, artist, src}]). Never autoplays. */
+(function () {
+  var T = window.BW_TRACKS || []; if (!T.length) return;
+  var i = 0, au = new Audio(); au.preload = "none";
+  var el = document.createElement("div"); el.className = "pl"; el.setAttribute("role", "region"); el.setAttribute("aria-label", "music player");
+  el.innerHTML = '<button type="button" class="pl-pp" aria-label="play"><svg viewBox="0 0 56 56" fill="none" aria-hidden="true">' +
+    '<circle cx="28" cy="28" r="23" stroke="currentColor" stroke-width="2" opacity=".25"/>' +
+    '<circle class="ring" cx="28" cy="28" r="23" stroke="currentColor" stroke-width="2" stroke-dasharray="144.51" stroke-dashoffset="144.51" transform="rotate(-90 28 28)"/>' +
+    '<path class="pl-i" d="M23 18.5v19L38 28z" fill="currentColor"/><path class="pa" d="M23 19v18M33 19v18" stroke="currentColor" stroke-width="2.5"/></svg></button>' +
+    '<span class="pl-t"><b></b><i></i></span><span class="pl-sep" aria-hidden="true">/</span>' +
+    '<button type="button" class="pl-nx">next <em></em><span aria-hidden="true">\u2192</span></button>';
+  document.body.appendChild(el);
+  var pp = el.querySelector(".pl-pp"), ring = el.querySelector(".ring"), nx = el.querySelector(".pl-nx");
+  function show() {
+    el.querySelector(".pl-t b").textContent = T[i].title; el.querySelector(".pl-t i").textContent = T[i].artist || "";
+    var n = T[(i + 1) % T.length]; nx.querySelector("em").textContent = n.title; nx.setAttribute("aria-label", "next: " + n.title);
+  }
+  function load(k, play) { i = (k + T.length) % T.length; au.src = T[i].src; show(); ring.style.strokeDashoffset = 144.51; if (play) au.play().catch(function () {}); }
+  pp.addEventListener("click", function () { if (!au.src) load(i, true); else if (au.paused) au.play().catch(function () {}); else au.pause(); });
+  nx.addEventListener("click", function () { load(i + 1, !au.paused || el.classList.contains("on")); });
+  au.addEventListener("play", function () { el.classList.add("on"); pp.setAttribute("aria-label", "pause"); });
+  au.addEventListener("pause", function () { el.classList.remove("on"); pp.setAttribute("aria-label", "play"); });
+  au.addEventListener("timeupdate", function () { if (au.duration) ring.style.strokeDashoffset = 144.51 * (1 - au.currentTime / au.duration); });
+  au.addEventListener("ended", function () { load(i + 1, true); });
+  show();
+})();
+</script>
+<script>
+/* phone header: pinned for the first 100px of scroll, then it scrolls away (Readymag's fixed widget + scroll step on /plume).
+   Menu: the two-line button opens a full-screen panel; Esc, the button or any link closes it. */
+(function () {
+  var mh = document.querySelector(".mh"), btn = document.querySelector(".mh-btn"), mp = document.getElementById("mp"), de = document.documentElement;
+  if (!mh) return;
+  // ↗ after every link that leaves the site (same diagonal arrow as the "visit" bubble)
+  mp.querySelectorAll("a[target=_blank]").forEach(function (a) { a.insertAdjacentHTML("beforeend", '<svg class="ext" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 12.5 12 4M5.5 4H12v6.5"/></svg>'); });
+  function pos() { mh.style.transform = "translateY(" + (-Math.max(0, scrollY - 100)) + "px)"; }
+  addEventListener("scroll", pos, { passive: true }); pos();
+  function set(open) { de.classList.toggle("menu-open", open); btn.setAttribute("aria-expanded", open); btn.querySelector("span").textContent = open ? "close" : "menu"; }
+  btn.addEventListener("click", function () { set(!de.classList.contains("menu-open")); });
+  mp.addEventListener("click", function (e) {
+    var a = e.target.closest("a"); if (!a) return;
+    set(false);
+    var lb = a.getAttribute("data-lb"), tile = lb && document.querySelector('.bw-tile[data-slug="' + lb + '"]');
+    if (tile) { e.preventDefault(); tile.click(); }                  // lightbox projects open over the page, as from the strip
+  });
+  addEventListener("keydown", function (e) { if (e.key === "Escape" && de.classList.contains("menu-open")) { set(false); btn.focus(); } });
+  matchMedia("(max-width:640px)").addEventListener("change", function (m) { if (!m.matches) set(false); });
+})();
+</script>
+<nav class="bw-demo" style="position:fixed;left:50%;transform:translateX(-50%);bottom:8px;z-index:60;opacity:.85;font:14px/1 Helvetica,Arial,sans-serif;background:#ddd5e9;border:1px solid #000;border-radius:99px;padding:10px 14px">test page · build 12-31 00:55 UTC · load-in: <a href="#intro=deal" onclick="return bwP('intro','deal')" style="color:#000;text-decoration:underline">deal</a> / <a href="#intro=focus" onclick="return bwP('intro','focus')" style="color:#000;text-decoration:underline">focus</a> / <a href="#intro=none" onclick="return bwP('intro','none')" style="color:#000;text-decoration:underline">none</a></nav><script>if(location.protocol!=="file:"&&!/demo/.test(location.hash))document.querySelector(".bw-demo").remove();</script><script>function bwP(k,v){var h=location.hash.slice(1).split("&").filter(function(x){return x&&x.indexOf(k+"=")!==0});h.push(k+"="+v);location.hash=h.join("&");location.reload();return false}</script>
 <script>
 (function () {
   var ct = document.querySelector(".contact"), A = [221, 213, 233], B = [170, 137, 220];   // #ddd5e9 → #aa89dc
@@ -1390,6 +1569,7 @@ a{color:inherit;text-decoration:none}
     // the darker purple only once there's a third row of projects to scroll into (grid page); otherwise stay lavender
     var grid = !!document.querySelector("[data-bw-row2]"), rows = Math.ceil(document.querySelectorAll(".bw-tile").length / 3);
     paint(grid && rows >= 3 ? ease(y / (95 * k)) : 0);
+    if (phone) { ct.style.opacity = 1; ct.style.transform = "none"; return; }   // phones: no rise, it's there from the start
     var top = ct.offsetTop + (ct.offsetParent ? ct.offsetParent.offsetTop : 0);   // resting position (transforms don't move offsetTop)
     var p = ease((y + innerHeight - top) / (70 * (phone ? 1 : k)));
     ct.style.opacity = p.toFixed(3);

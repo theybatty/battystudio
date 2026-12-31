@@ -97,7 +97,7 @@
   .bw-tx { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: inherit; }
 
   /* hover: the dotted underline your Readymag links show (#d285f8, square dots, ~3.5px under the baseline) */
-  .bw-tx { --bw-dot: calc(var(--k, 1) * 1px); background-repeat: no-repeat; background-position: 0 100%; background-size: 100% calc(var(--k, 1) * 1.15px);
+  .bw-tx { --bw-dot: calc(var(--k, 1) * 1px); background-repeat: no-repeat; background-position: 0 calc(50% + .42em); background-size: 100% calc(var(--k, 1) * 1.15px);   /* dots ~.18em under the baseline, tight like the live links */
     background-image: repeating-linear-gradient(90deg, var(--bw-hover-line, #d285f8) 0 var(--bw-dot), transparent var(--bw-dot) calc(var(--bw-dot) * 2)); background-size: 0% calc(var(--k, 1) * 1.15px); }
   .bw-tx:hover, .bw-tile:focus-visible .bw-tx { background-size: 100% calc(var(--k, 1) * 1.15px); }   /* only on the text, as Readymag */
   @media (hover: hover) and (pointer: fine) { .bw-label .bw-g { display: none; } }   /* desktop: the balloon cursor says it; touch keeps the glyph */
@@ -115,6 +115,7 @@
   .is-case .bw-g { background: var(--bw-ink); color: var(--bw-bg); }
   .is-lb   .bw-g { border: 1px solid var(--bw-ink); }
   .is-case:hover .bw-g { transform: translateX(3px) rotate(-45deg); }
+  .is-ext:hover .bw-g { transform: translate(1.5px, -1.5px); }   /* already diagonal: it just nudges up-right */
   .is-lb:hover   .bw-g { transform: rotate(90deg); background: var(--bw-ink); color: var(--bw-bg); }
   /* (hover underline: see .bw-tx above) */
 
@@ -197,8 +198,8 @@
     82.143% { scale: .9;  animation-timing-function: ease-in-out; }
     100%    { opacity: 1; translate: 0 0; scale: 1; }
   }
-  .bw-featf { transition: opacity .25s; }
-  html.bw-cur-on .bw-featf { opacity: 0; }                     /* the cursor balloon takes over while you hover a tile */
+  .bw-featf { transition: opacity .7s ease .25s; }                       /* comes back slowly, after a beat, once the cursor leaves */
+  html.bw-cur-on .bw-featf { opacity: 0; transition: opacity .2s; }        /* steps aside quickly */                     /* the cursor balloon takes over while you hover a tile */
   .is-feat .bw-badge { display: none; }                                    /* on touch, featured stands in for this tile's badge */
   .bw-float .bw-ov img, .bw-media .bw-ov img, .bw-media .bw-ov video {
     position: static; width: 100%; height: auto; object-fit: contain; transform: none !important; transition: none;
@@ -233,7 +234,8 @@
   .bw-arrow.on { opacity: 1; pointer-events: auto; }                       /* always shown while there is more to see: it is the drag cue */
   .bw-arrow.next:hover .bw-ar { transform: translateX(3px); } .bw-arrow.prev:hover .bw-ar { transform: translateX(-3px); }
   .bw-arrow.prev { display: none; }
-  .bw-arrow.next { width: max(40px, calc(var(--k, 1) * 40px)); }
+  /* the drag cue sits centred on the divider between the last whole tile and the peeking one, so the line runs through its gap */
+  .bw-arrow.next { width: max(48px, calc(var(--k, 1) * 50px)); right: auto; left: var(--bw-seam, auto); translate: -50% -50%; }
   .bw-arrow .bw-dragi { width: 100%; height: auto; overflow: visible; }
   .bw-dragi path { stroke: currentColor; stroke-width: var(--bw-line); vector-effect: non-scaling-stroke; stroke-linecap: square; stroke-linejoin: miter; transition: transform .45s var(--bw-ease); }
   .bw-arrow.next:hover .bw-dragi .l { transform: translateX(-2px); } .bw-arrow.next:hover .bw-dragi .r { transform: translateX(2px); }
@@ -242,10 +244,11 @@
   /* ---- cursor follower (mounted on <body>) ---- */
   .bw-cursor {
     position: fixed; left: 0; top: 0; z-index: 2147483000; pointer-events: none;
-    width: var(--bw-cur, 104px); height: var(--bw-cur, 104px); margin: 14px 0 0 14px;   /* offset below-right: never covers the click point */
-    display: flex; align-items: center; justify-content: center; gap: .3em; text-align: center; line-height: 1; white-space: nowrap;
+    width: var(--bw-cur-w, 77px); height: var(--bw-cur-h, 76px); margin: 14px 0 0 14px;   /* offset below-right: never covers the click point */
+    padding-top: var(--bw-cur-pt, 10px);                                     /* same box, type and optical centre as "featured" */
+    display: flex; align-items: center; justify-content: center; gap: .25em; text-align: center; line-height: 1; white-space: nowrap;
     -webkit-font-smoothing: antialiased;
-    font-family: var(--bw-font); font-weight: 400; font-size: var(--bw-cur-fs, 13px);
+    font-family: var(--bw-font); font-weight: 438; font-size: var(--bw-cur-fs, 13px);
     background: #000; color: var(--bw-balloon-ink);
     -webkit-mask: var(--bw-balloon) center / 100% 100% no-repeat; mask: var(--bw-balloon) center / 100% 100% no-repeat;
     opacity: 0; transform: scale(.4); transition: opacity .25s, transform .45s var(--bw-ease), background .25s;
@@ -254,8 +257,20 @@
   /* over dark parts of a tile the balloon turns lavender with black type (the page's own two colours, swapped) */
   .bw-cursor { transition: opacity .25s, transform .45s var(--bw-ease), background .3s, color .3s; }
   .bw-cursor.inv, .is-dark .bw-badge, .is-dark + .bw-featf .bw-feat { background: var(--bw-balloon-ink); color: #000; }
-  .bw-cursor .bw-i { width: .85em; height: .85em; translate: 0 var(--bw-glyph-drop, .1em); }   /* sit on the text's x-height centre, not the line box */
-  @media (hover: none), (pointer: coarse) { .bw-cursor { display: none; } }
+  .bw-cursor .bw-i { width: .8em; height: .8em; translate: 0 var(--bw-glyph-drop, .08em); }   /* sit on the text's x-height centre, not the line box */
+  @media (hover: none), (pointer: coarse) {
+    .bw-cursor { display: none; }
+    .bw-badge { display: none; }   /* touch: no balloon on every tile (it sat on top of the bat); plume keeps its "featured" */
+    /* touch targets: 44px (Apple's minimum), 12px clear of the frame; the drawn ring stays 32px inside */
+    .bw-play { width: 44px; height: 44px; padding: 6px; left: 6px; bottom: 6px; }
+    .bw-arrow.next { width: 52px; height: 44px; }
+  }
+  /* phones: labels at a readable size with room around them, and the rule under them as heavy as the tile frames */
+  @media (max-width: 639px) {
+    .bw-label { font-size: 15px; line-height: 20px; padding: 10px 16px 0 .8em; }
+    .bw-m { font-size: 12px; }
+    .bw-work { --bw-line: 1.5px; }
+  }
 
   /* ---- lightbox (mounted on <body>) ---- */
   .bw-lb {
@@ -446,9 +461,10 @@
     plus: '<svg class="bw-i" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>',
     right: '<svg class="bw-i" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5"/></svg>',
     navR: '<svg viewBox="0 0 56 56" fill="none" aria-hidden="true"><circle cx="28" cy="28" r="23" stroke="currentColor" stroke-width="2"/><path class="bw-ar" d="M19 28h18M30.5 21.5 37 28l-6.5 6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    drag: '<svg class="bw-dragi" viewBox="0 0 30 10" fill="none" aria-hidden="true"><path class="l" d="M11 5H1.5M5 1.5 1.5 5 5 8.5"/><path class="r" d="M19 5h9.5M25 1.5 28.5 5 25 8.5"/></svg>',
+    drag: '<svg class="bw-dragi" viewBox="0 0 44 12" fill="none" aria-hidden="true"><path class="l" d="M15 6H1.5M6 1.5 1.5 6 6 10.5"/><path class="r" d="M29 6h13.5M38 1.5 42.5 6 38 10.5"/></svg>',
     navL: '<svg viewBox="0 0 56 56" fill="none" aria-hidden="true"><circle cx="28" cy="28" r="23" stroke="currentColor" stroke-width="2"/><path class="bw-ar" d="M37 28H19M25.5 21.5 19 28l6.5 6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    left: '<svg class="bw-i" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8h-11M7 3.5 2.5 8 7 12.5"/></svg>'
+    left: '<svg class="bw-i" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8h-11M7 3.5 2.5 8 7 12.5"/></svg>',
+    ext: '<svg class="bw-i" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 12.5 12 4M5.5 4H12v6.5"/></svg>'   // leaves the site (opens a new tab)
   };
   var inl = function (svg) { return svg.replace('class="bw-i"', 'class="bw-i inl"'); };
   var isVid = function (s) { return /\.(mp4|webm|mov)(\?|$)/i.test(s); };
@@ -495,7 +511,7 @@
       a.href = isCase ? p.href : "#lb-" + p.slug;
       a.setAttribute("data-slug", p.slug);
       a.setAttribute("aria-label", p.title + (isCase ? " — read the case study" : " — open gallery"));
-      if (isCase && p.newTab) { a.target = "_blank"; a.rel = "noopener"; }
+      if (isCase && p.newTab) { a.target = "_blank"; a.rel = "noopener"; a.classList.add("is-ext"); }
       if (p.cursor) a.setAttribute("data-cur", p.cursor);                 // per-project cursor word (e.g. "listen")
       if (p.pixel) a.classList.add("is-pixel");                          // pixel art / dither (pixel: true): hard-edged scaling, no blur
       if (p.dark) a.classList.add("is-dark");                            // very dark image (dark: true): the cursor balloon / badge go lavender here
@@ -504,11 +520,11 @@
           ? '<video muted loop playsinline preload="metadata" poster="' + (p.thumb || "") + '" src="' + p.video + '"></video>' + PLAY
           : '<img alt="" decoding="async" src="' + p.thumb + '">') +
         (p.overlay && !p.overlay.float ? overlayHTML(p.overlay) : "") +
-        badgeHTML(isCase, p.cursor) + "</div>";
+        badgeHTML(isCase, p.cursor, isCase && p.newTab) + "</div>";
       a.innerHTML = media +
         '<span class="bw-label"><span class="bw-tx"><span class="bw-t">' + p.title + "</span>" +
         (p.meta ? ' <span class="bw-m">(' + p.meta + ")</span>" : "") + "</span>" +
-        '<span class="bw-g" aria-hidden="true">' + (isCase ? ICON.right : ICON.plus) + "</span></span>";
+        '<span class="bw-g" aria-hidden="true">' + (isCase ? (p.newTab ? ICON.ext : ICON.right) : ICON.plus) + "</span></span>";
       a.addEventListener("pointerenter", function () {
         if (!isCase && p.images && p.images[0]) { var im = new Image(); im.src = norm(p.images[0]).src; }
       });
@@ -555,7 +571,9 @@
       }
       // mouse drag (trackpads/touch scroll natively; vertical wheel is left alone so the page never gets stuck)
       var sx = 0, sl = 0, down = false;
-      ["pointerdown", "wheel", "touchstart", "keydown"].forEach(function (ev) { root.addEventListener(ev, function () { touched = true; }, { passive: true, capture: true }); });
+      ["pointerdown", "wheel", "touchstart", "keydown"].forEach(function (ev) { root.addEventListener(ev, function (e) {
+        touched = true; if (e.type !== "keydown" && gliding) killGlide();   // a finger or mouse on the strip always wins over a running nudge or glide
+      }, { passive: true, capture: true }); });
       track.addEventListener("pointerdown", function (e) {
         if (e.pointerType !== "mouse" || e.button !== 0 || root.getAttribute("data-layout") !== "rail") return;
         down = true; dragged = false; sx = e.clientX; sl = track.scrollLeft; samples = []; killGlide();
@@ -639,7 +657,7 @@
   function layoutRow2() {
     if (!r2) return;
     var W = r2.offsetWidth, c = cols(W), rows = Math.ceil(r2Tiles.length / c), inRM2 = !!r2.closest(".rmwidget");
-    var kk = inRM2 ? 1 : W / (OPTIONS.designW || 1026), L = Math.round(OPTIONS.labelH * kk);
+    var kk = inRM2 ? 1 : W / (OPTIONS.designW || 1026), L = W < 640 ? 40 : Math.round(OPTIONS.labelH * kk);
     var mediaH = OPTIONS.tileH && W >= 640 ? OPTIONS.tileH * kk : W / c / OPTIONS.ratio, H = Math.round(rows * (mediaH + L));
     r2.style.height = H + "px";
     if (r2._h !== H) { r2._h = H; console.info("[bw-work] row 2 height " + H + "px at width " + W + "px: set the row 2 Code widget to this height."); }
@@ -852,19 +870,23 @@
     var combo = OPTIONS.glMotion === "ribbon-in-curve-drag";
     var mode = OPTIONS.glMotion === "ribbon" ? 1 : OPTIONS.glMotion === "flex" ? 2 : 0, M = GLM[OPTIONS.glMotion] || GLM.curve;
     var y = scrollPos();
+    // frame-rate independent: everything below is tuned for 60fps. On a 120Hz screen (ProMotion) a frame is half as long,
+    // so per-frame movement is half as big; without this the bend was stronger in one browser than another.
+    var now = performance.now(), f = G0.lastT ? Math.max(0.25, Math.min(4, (now - G0.lastT) / 16.667)) : 1; G0.lastT = now;
     var rr = root.getBoundingClientRect(), bleed = Math.round(rr.height * 0.2);
     // every card bends from its OWN movement on screen (drag, throw, page scroll and the load-in all count),
     // through its own spring, and, when GL_RIPPLE is on, a few frames later the further it is from the pointer
     G0.cards.forEach(function (cd) {
       var r = cd.media.getBoundingClientRect();
-      var vx = cd.px == null ? 0 : r.left - cd.px, vy = cd.py == null ? 0 : r.top - cd.py; cd.px = r.left; cd.py = r.top;
+      var vx = cd.px == null ? 0 : (r.left - cd.px) / f, vy = cd.py == null ? 0 : (r.top - cd.py) / f; cd.px = r.left; cd.py = r.top;   // px per 60fps-frame
       var nx = Math.max(-1, Math.min(1, -vx / 40)), ny = G0.introDone ? 0 : Math.max(-1, Math.min(1, -vy / 30)) * (M.vy || 0);
       cd.buf = cd.buf || []; cd.buf.push([nx, ny]); if (cd.buf.length > 40) cd.buf.shift();
       var dly = 0;
-      if (GL_RIPPLE.on && G0.ptr != null) dly = Math.min(cd.buf.length - 1, Math.round(Math.abs(r.left + r.width / 2 - G0.ptr) / r.width * GL_RIPPLE.step));
+      if (GL_RIPPLE.on && G0.ptr != null) dly = Math.min(cd.buf.length - 1, Math.round(Math.abs(r.left + r.width / 2 - G0.ptr) / r.width * GL_RIPPLE.step / f));   // ripple delay in time, not frames
       var tv = cd.buf[cd.buf.length - 1 - dly];
-      cd.sx += (tv[0] - cd.sx) * cd.k; cd.sy += (tv[1] - cd.sy) * cd.k;
-      cd.hz += (cd.hovT * GL_ZOOM - cd.hz) * 0.055; if (Math.abs(cd.hz - cd.hovT * GL_ZOOM) < 0.0002) cd.hz = cd.hovT * GL_ZOOM;   // eases like the CSS .9s
+      var kf = 1 - Math.pow(1 - cd.k, f);                             // the same spring per second at any frame rate
+      cd.sx += (tv[0] - cd.sx) * kf; cd.sy += (tv[1] - cd.sy) * kf;
+      cd.hz += (cd.hovT * GL_ZOOM - cd.hz) * (1 - Math.pow(1 - 0.055, f)); if (Math.abs(cd.hz - cd.hovT * GL_ZOOM) < 0.0002) cd.hz = cd.hovT * GL_ZOOM;   // eases like the CSS .9s
       if (Math.abs(cd.sx) < 0.0005) cd.sx = 0; if (Math.abs(cd.sy) < 0.0005) cd.sy = 0;
       if (combo) { if (cd.mode == null) cd.mode = 1; if (cd.mode === 1 && G0.introDone && Math.abs(cd.sx) < 0.003 && Math.abs(cd.sy) < 0.003) cd.mode = 0; }   // ribbon until it has landed and settled, then curve (switch only when flat: no pop)
     });
@@ -878,7 +900,7 @@
     gl.uniform2f(U.res, w, h); gl.uniform1f(U.mode, mode);
     gl.uniform1f(U.persp, w * 1.4); gl.uniform1f(U.turn, M.turn || 0); gl.uniform1f(U.depth, M.depth || 0);
     gl.uniform1f(U.curl, M.curl || 0); gl.uniform1f(U.shear, M.shear || 0); gl.uniform1f(U.bow, M.bow || 0); gl.uniform1f(U.drift, (M.drift || 0) * dpr);
-    var line = parseFloat(getComputedStyle(root).getPropertyValue("--k")) || 1, bwpx = Math.max(1, 1.25 * line) * dpr;
+    var line = parseFloat(getComputedStyle(root).getPropertyValue("--k")) || 1, bwpx = (root.offsetWidth < 640 ? 1.5 : Math.max(1, 1.25 * line)) * dpr;   // same weight as the CSS --bw-line (1.5px on phones)
     var tiles = G0.cards, last = tiles[tiles.length - 1];
     tiles.slice().reverse().forEach(function (cd) {
       if (!cd.ok) return;
@@ -954,18 +976,25 @@
       io.observe(root);
     });
   }
-  // load sequence: tiles deal in -> "featured" drops in + pulses (look here first) -> then the strip nudges (or drag on)
+  // load sequence: tiles deal in -> "featured" drops in + pulses (look here first) -> the visitor pauses -> the strip nudges
   var FEAT_MS = 2800;                                                // length of the featured animation (CSS bw-feat-in)
+  var NUDGE_IDLE = 2500;                                             // ms of no mouse / scroll / keys before the nudge plays
   function introDone() {
     releaseVideos(); if (GL) GL.introDone = true;
     setTimeout(function () { root.classList.add("bw-feat-in"); }, 150);
     if (!OPTIONS.dragHint || reduce || touched || root.getAttribute("data-layout") !== "rail" || maxScroll() < 4) return;
-    setTimeout(function () {                                         // a small push-and-return: shows the strip moves (and, with WebGL, how it bends)
-      if (touched || !G() || track.scrollLeft > 2) return;
-      killGlide(); gliding = true;
+    // wait for featured to finish, then for the visitor to go still; any activity restarts the wait. Plays once at most.
+    var idleT = 0, done = false, evs = ["pointermove", "scroll", "wheel", "keydown", "touchstart"];
+    function arm() { clearTimeout(idleT); if (!done) idleT = setTimeout(nudge, NUDGE_IDLE); }
+    function stop() { done = true; clearTimeout(idleT); evs.forEach(function (ev) { removeEventListener(ev, arm, true); }); }
+    function nudge() {
+      if (touched || !G() || track.scrollLeft > 2) return stop();     // they've already found the strip
+      stop(); killGlide(); gliding = true;                            // a small push-and-return: shows the strip moves (and how it bends)
       glide = G().to(track, { scrollLeft: Math.min(maxScroll(), tileW() * 0.045), duration: 0.7, ease: "sine.inOut", yoyo: true, repeat: 1, repeatDelay: 0.04,
         onComplete: function () { gliding = false; glide = null; } });
-    }, 150 + (document.querySelector(".bw-feat") ? FEAT_MS + 250 : 400));
+    }
+    setTimeout(function () { if (touched) return; evs.forEach(function (ev) { addEventListener(ev, arm, { capture: true, passive: true }); }); arm(); },
+      150 + (document.querySelector(".bw-feat") ? FEAT_MS : 0));
   }
   function whenGsap(cb) {
     var n = 0; (function wait() { if (window.gsap) return cb(window.gsap); if (++n < 40) setTimeout(wait, 75); })();   // up to 3s
@@ -980,7 +1009,7 @@
   function layout() {
     var W = root.offsetWidth, H = root.offsetHeight, n = PROJECTS.length;
     var kk = inRM ? 1 : W / (OPTIONS.designW || 1026);       // design px → px here
-    var L = Math.round(OPTIONS.labelH * kk);
+    var L = W < 640 ? 40 : Math.round(OPTIONS.labelH * kk);   // phones: a fixed 40px label row (scaled, it would be 11px)
     var mode = OPTIONS.gridMode === "overlay" ? "rail" : OPTIONS.layout;
     n = track ? track.querySelectorAll(".bw-tile").length : n;
     if (W < 640 && mode !== "grid") mode = "rail";          // phones: always swipe
@@ -996,6 +1025,9 @@
       if (lastH !== H) { lastH = H; console.info("[bw-work] strip height " + H + "px at width " + W + "px: set the Code widget to this height (" + (S ? "incl. " + S + "px switch row" : "") + (TOP ? ", " + TOP + "px overhang" : "") + ")."); }
     } else mediaH = (H - S - TOP) / rows - L;
     var tw = (100 / per) + "%";
+    var whole = Math.floor(per + 1e-6), seam = whole * W / per;                // x of the divider before the peeking tile
+    if (seam > W - 30) seam = W - 34;                                          // no peek: keep it clear of the edge
+    root.style.setProperty("--bw-seam", Math.round(seam) + "px");
     var t = OPTIONS.textScale || 1;
     root.style.setProperty("--bw-top", TOP + "px");
     root.style.setProperty("--bw-switch-h", S + "px");
@@ -1076,8 +1108,8 @@
   }
 
   /* ---------- badge ---------- */
-  function badgeHTML(isCase, word) {
-    return '<span class="bw-badge" aria-hidden="true">' + (isCase ? "<span>" + (word || OPTIONS.caseLabel) + inl(ICON.right) + "</span>" : '<span class="bw-x">view</span>' + ICON.plus) + "</span>";
+  function badgeHTML(isCase, word, ext) {
+    return '<span class="bw-badge" aria-hidden="true">' + (isCase ? "<span>" + (word || OPTIONS.caseLabel) + inl(ext ? ICON.ext : ICON.right) + "</span>" : '<span class="bw-x">view</span>' + ICON.plus) + "</span>";
   }
 
   /* follow: the badge leaves its corner and trails the pointer (16px below-right, flips near edges), springs back on leave */
@@ -1136,13 +1168,16 @@
     var c = document.querySelector(".bw-cursor");
     if (c) return;                                            // already running from another instance
     c = document.createElement("div"); c.className = "bw-cursor"; c.setAttribute("aria-hidden", "true"); document.body.appendChild(c);
-    function size() { var k = pageScale(); c.style.setProperty("--bw-cur", Math.round(Math.max(72, Math.min(126, 72 * k))) + "px"); c.style.setProperty("--bw-cur-fs", Math.max(11, 10.5 * k).toFixed(1) + "px"); }
+    // the cursor balloon is the "featured" balloon, size for size: 77x76 design px, 13px weight 438 (Readymag's widget)
+    function size() { var k = pageScale(), st = c.style;
+      st.setProperty("--bw-cur-w", Math.max(66, 77 * k).toFixed(1) + "px"); st.setProperty("--bw-cur-h", Math.max(65, 76 * k).toFixed(1) + "px");
+      st.setProperty("--bw-cur-fs", Math.max(11, 13 * k).toFixed(1) + "px"); st.setProperty("--bw-cur-pt", (10 * k).toFixed(1) + "px"); }
     size(); window.addEventListener("resize", size);
     var x = 0, y = 0, cx = 0, cy = 0, raf = 0;
     function loop() { cx += (x - cx) * .22; cy += (y - cy) * .22; c.style.translate = cx + "px " + cy + "px"; raf = requestAnimationFrame(loop); }
     function kindOf(e) {
       var a = e.target.closest && e.target.closest("a[href]"); if (!a) return null;
-      if (a.classList.contains("bw-tile")) return e.target.closest(".bw-media") && !a.closest(".is-dragging") ? (a.classList.contains("is-case") ? "case:" + (a.getAttribute("data-cur") || OPTIONS.caseLabel) : "lb") : null;
+      if (a.classList.contains("bw-tile")) return e.target.closest(".bw-media") && !a.closest(".is-dragging") ? (a.classList.contains("is-case") ? (a.target === "_blank" ? "ext:" : "case:") + (a.getAttribute("data-cur") || OPTIONS.caseLabel) : "lb") : null;
       var r = e.target.getBoundingClientRect(); if (r.width < 120 || r.height < 120) return null;   // skip text links
       var h = a.getAttribute("href");
       if (h.indexOf("#lb-") > -1 && BY[h.split("#lb-")[1]]) return "lb";
@@ -1163,7 +1198,7 @@
       var kind = lb.classList.contains("open") ? null : kindOf(e);
       if (kind) {
         if (kind === "case") kind = "case:" + OPTIONS.caseLabel;
-        if (c.getAttribute("data-kind") !== kind) { c.setAttribute("data-kind", kind); c.innerHTML = kind.indexOf("case:") === 0 ? "<span>" + kind.slice(5) + "</span>" + ICON.right : "<span>view</span>" + ICON.plus; }
+        if (c.getAttribute("data-kind") !== kind) { c.setAttribute("data-kind", kind); c.innerHTML = kind.indexOf("case:") === 0 ? "<span>" + kind.slice(5) + "</span>" + ICON.right : kind.indexOf("ext:") === 0 ? "<span>" + kind.slice(4) + "</span>" + ICON.ext : "<span>view</span>" + ICON.plus; }
         if (!c.classList.contains("on")) { cx = x; cy = y; c.classList.add("on"); document.documentElement.classList.add("bw-cur-on"); }
         var tl = e.target.closest(".bw-tile");
         c.classList.toggle("inv", !!(tl && tl.classList.contains("is-dark")));
