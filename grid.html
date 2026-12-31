@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head>
-<!-- build 12-31 02:50 UTC --><meta charset="utf-8"><meta name="theme-color" content="#ddd5e9"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- build 12-31 03:02 UTC --><meta charset="utf-8"><meta name="theme-color" content="#ddd5e9"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>batty.studio — work</title>
 <meta name="robots" content="noindex">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
@@ -58,7 +58,7 @@ a{color:inherit;text-decoration:none}
 .lk{font-size:calc(var(--u) * 14);line-height:1.21;text-transform:lowercase;white-space:nowrap;font-weight:482;width:auto!important}
 .star{font-size:calc(var(--u) * 23);line-height:1.21;font-weight:482;width:auto!important}
 /* link hover: Readymag's dotted underline (#d285f8, square dots ~1 design px, 1.15 thick) */
-.sub a,.lk{background-repeat:no-repeat;background-position:0 calc(100% - .06em);background-size:0% calc(var(--u) * 1.15);
+.sub a,.lk{background-repeat:no-repeat;background-position:0 calc(100% - .03em);background-size:0% calc(var(--u) * 1.15);
   background-image:repeating-linear-gradient(90deg,#d285f8 0 var(--u),transparent var(--u) calc(var(--u) * 2))}
 .sub a:hover,.lk:hover,.sub a:focus-visible,.lk:focus-visible{background-size:100% calc(var(--u) * 1.15)}
 /* phone header + menu: hidden on desktop */
@@ -110,11 +110,11 @@ a{color:inherit;text-decoration:none}
 /* ---- desktop extras: local times on the IT GLA FL mark, the time beside "Get in touch!", the mini player ---- */
 /* each code is its own hover zone: hover IT and only IT turns into Italy's time (a page-coloured tile covers the code) */
 .tz{position:absolute;margin:0;pointer-events:none}
-.tz span{position:absolute;top:0;bottom:0;translate:-50% 0;display:flex;align-items:center;justify-content:center;gap:calc(var(--u) * 3);padding:0 calc(var(--u) * 3);background:var(--page);
+.tz span{position:absolute;top:0;bottom:0;translate:-50% 0;display:flex;align-items:baseline;justify-content:center;gap:calc(var(--u) * 4);padding:calc(var(--u) * 7) calc(var(--u) * 5) 0;background:var(--page);
   pointer-events:auto;cursor:default;opacity:0;transition:opacity .25s}
-.tz span b{font-weight:400;font-size:calc(var(--u) * 10);line-height:1;letter-spacing:.02em;font-variant-numeric:tabular-nums;white-space:nowrap;
+.tz span b{font-weight:400;font-size:calc(var(--u) * 10.5);line-height:1;letter-spacing:-.01em;white-space:nowrap;
   translate:0 calc(var(--u) * 3);transition:translate .4s cubic-bezier(.2,.7,.2,1)}
-.tz span i{font-style:normal;font-size:calc(var(--u) * 7.5);letter-spacing:.06em;opacity:.55;translate:0 calc(var(--u) * 3);transition:translate .4s .05s cubic-bezier(.2,.7,.2,1)}
+.tz span i{font-style:normal;font-size:calc(var(--u) * 7.5);letter-spacing:.05em;opacity:.55;translate:0 calc(var(--u) * 3);transition:translate .4s .05s cubic-bezier(.2,.7,.2,1)}
 .tz span:hover{opacity:1}.tz span:hover b,.tz span:hover i{translate:0 0}
 .bw-ln{display:block;overflow:hidden;padding-bottom:.12em;margin-bottom:-.12em}.bw-li{display:block}   /* bio load-in: one mask per line */
 .ct-t{position:absolute;right:0;top:100%;margin-top:calc(var(--u) * 6);font-size:calc(var(--u) * 11);line-height:1;letter-spacing:0;font-variant-numeric:tabular-nums;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
@@ -141,12 +141,12 @@ a{color:inherit;text-decoration:none}
   <button class="mh-btn" type="button" aria-expanded="false" aria-controls="mp"><span>menu</span></button></header>
 <nav class="mp" id="mp" aria-label="menu">
   <div class="mp-grp"><p class="mp-k">my work</p><div class="mp-big">
-    <a href="https://battystudio.xyz/plume">plume<sup>(1)</sup></a>
-    <a href="https://digital-aura-demo.framer.website/" target="_blank" rel="noopener">digital aura<sup>(2)</sup></a>
-    <a href="https://www.subvert.fm/darkcore-truth/ungated" target="_blank" rel="noopener">batty.sound<sup>(3)</sup></a>
-    <a href="#aspca" data-lb="aspca">aspca<sup>(4)</sup></a>
-    <a href="#slowly-slowly" data-lb="slowly-slowly">slowly slowly<sup>(5)</sup></a>
-    <a href="#nrdc-our-planet" data-lb="nrdc-our-planet">nrdc<sup>(6)</sup></a>
+    <a href="#plume" data-go="plume">plume<sup>(1)</sup></a>
+    <a href="#digital-aura" data-go="digital-aura">digital aura<sup>(2)</sup></a>
+    <a href="#batty-sound" data-go="batty-sound">batty.sound<sup>(3)</sup></a>
+    <a href="#aspca" data-go="aspca">aspca<sup>(4)</sup></a>
+    <a href="#slowly-slowly" data-go="slowly-slowly">slowly slowly<sup>(5)</sup></a>
+    <a href="#nrdc-our-planet" data-go="nrdc-our-planet">nrdc<sup>(6)</sup></a>
   </div></div>
   <div class="mp-grp mp-big"><a href="https://www.subvert.fm/darkcore-truth/ungated" target="_blank" rel="noopener">my music</a></div>
   <div class="mp-cta"><p class="mp-k">interested in chatting?</p><a href="mailto:janelsheehan@gmail.com">get in touch</a></div>
@@ -191,12 +191,12 @@ a{color:inherit;text-decoration:none}
   <nav class="w wk" style="--x:9;--y:1.5;--w:200" aria-label="my work">
     <button class="nav wk-b" type="button"><span class="wk-u">my work</span><sup>(6)</sup></button>
     <div class="sub wk-l">
-      <a class="p1" href="https://battystudio.xyz/plume">plume<sup>(1)</sup></a>
-      <a href="https://digital-aura-demo.framer.website/" target="_blank" rel="noopener">digital aura<sup>(2)</sup></a>
-      <a href="https://www.subvert.fm/darkcore-truth/ungated" target="_blank" rel="noopener">batty.sound<sup>(3)</sup></a>
-      <a href="#aspca" data-lb="aspca">aspca<sup>(4)</sup></a>
-      <a href="#slowly-slowly" data-lb="slowly-slowly">slowly slowly<sup>(5)</sup></a>
-      <a href="#nrdc-our-planet" data-lb="nrdc-our-planet">nrdc<sup>(6)</sup></a>
+      <a class="p1" href="#plume" data-go="plume">plume<sup>(1)</sup></a>
+      <a href="#digital-aura" data-go="digital-aura">digital aura<sup>(2)</sup></a>
+      <a href="#batty-sound" data-go="batty-sound">batty.sound<sup>(3)</sup></a>
+      <a href="#aspca" data-go="aspca">aspca<sup>(4)</sup></a>
+      <a href="#slowly-slowly" data-go="slowly-slowly">slowly slowly<sup>(5)</sup></a>
+      <a href="#nrdc-our-planet" data-go="nrdc-our-planet">nrdc<sup>(6)</sup></a>
     </div>
   </nav>
   <img class="w ltr" style="--x:456;--y:9.95;--w:113" src="assets/shared/it-gla-fl.svg" alt="IT GLA FL">
@@ -271,7 +271,7 @@ a{color:inherit;text-decoration:none}
     transition: --hv .9s var(--bw-ease), filter .6s var(--bw-ease);
   }
   .bw-tile:hover .bw-media > img, .bw-tile:hover .bw-media > video,
-  .bw-tile:focus-visible .bw-media > img { --hv: 1.035; }
+  .bw-tile:focus-visible .bw-media > img, .bw-tile.bw-pick .bw-media > img { --hv: 1.035; }   /* bw-pick: picked from the project list */
 
   .bw-play {
     position: absolute; left: calc(var(--k, 1) * 12px); bottom: calc(var(--k, 1) * 12px); z-index: 3;
@@ -294,7 +294,7 @@ a{color:inherit;text-decoration:none}
   .bw-tx { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: inherit; }
 
   /* hover: the dotted underline your Readymag links show (#d285f8, square dots, ~3.5px under the baseline) */
-  .bw-tx { --bw-dot: calc(var(--k, 1) * 1px); background-repeat: no-repeat; background-position: 0 calc(50% + .47em); background-size: 100% calc(var(--k, 1) * 1.15px);   /* dots ~.18em under the baseline, tight like the live links */
+  .bw-tx { --bw-dot: calc(var(--k, 1) * 1px); background-repeat: no-repeat; background-position: 0 calc(50% + .5em); background-size: 100% calc(var(--k, 1) * 1.15px);   /* dots ~.18em under the baseline, tight like the live links */
     background-image: repeating-linear-gradient(90deg, var(--bw-hover-line, #d285f8) 0 var(--bw-dot), transparent var(--bw-dot) calc(var(--bw-dot) * 2)); background-size: 0% calc(var(--k, 1) * 1.15px); }
   .bw-tx:hover, .bw-tile:focus-visible .bw-tx { background-size: 100% calc(var(--k, 1) * 1.15px); }   /* only on the text, as Readymag */
   @media (hover: hover) and (pointer: fine) { .bw-label .bw-g { display: none; } }   /* desktop: the balloon cursor says it; touch keeps the glyph */
@@ -376,7 +376,7 @@ a{color:inherit;text-decoration:none}
   /* measured from the live widgets: icon 77x76 at x940.3 y55.6 (5.4 over the strip's top, 8.7 in from the tile's right),
      "featured" 13px weight 438 #ddd5e9, arrow 11px, sitting ~5px below the shape's centre (under its highlight) */
   .bw-feat {
-    position: absolute; top: calc(var(--k, 1) * -1.4px - 1px); right: calc(var(--k, 1) * 8.7px);   /* low enough that the strip's top line never shows through the highlight */
+    position: absolute; top: calc(var(--k, 1) * -1.4px - 2px); right: calc(var(--k, 1) * 8.7px);   /* low enough that the strip's top line never shows through the highlight */
     /* at rest it IS the hover balloon: same box, type, weight and arrow (sizes from the cursor code, same fallbacks) */
     width: var(--bw-cur, clamp(72px, calc(var(--k, 1) * 72px), 126px)); height: var(--bw-cur, clamp(72px, calc(var(--k, 1) * 72px), 126px));
     display: flex; align-items: center; justify-content: center; gap: .3em; text-align: center;
@@ -439,7 +439,7 @@ a{color:inherit;text-decoration:none}
   .bw-arrow .bw-dragi { width: 100%; height: auto; overflow: visible; }
   /* "DRAG": the one UI word in caps, tracked out wide; it sits left of the arrows so it never straddles the tile divider */
   .bw-dl { position: absolute; right: 100%; top: 50%; translate: 0 -50%; margin-right: calc(var(--k, 1) * 4px); line-height: 1;
-    font-family: var(--bw-font); font-size: max(9px, calc(var(--k, 1) * 7.5px)); font-weight: 500; letter-spacing: .24em; text-transform: uppercase; white-space: nowrap; }
+    font-family: var(--bw-font); font-size: max(10px, calc(var(--k, 1) * 7.5px + 1px)); font-weight: 500; letter-spacing: .34em; text-transform: uppercase; white-space: nowrap; }
   .bw-dragi path { stroke: currentColor; stroke-width: var(--bw-line); vector-effect: non-scaling-stroke; stroke-linecap: square; stroke-linejoin: miter; transition: transform .45s var(--bw-ease); }
   .bw-arrow.next:hover .bw-dragi .l { transform: translateX(-2px); } .bw-arrow.next:hover .bw-dragi .r { transform: translateX(2px); }
   .bw-arrow:focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 50%; }
@@ -466,7 +466,7 @@ a{color:inherit;text-decoration:none}
     /* touch targets: 44px (Apple's minimum), 12px clear of the frame; the drawn ring stays 32px inside */
     .bw-play { width: 44px; height: 44px; padding: 6px; left: 6px; bottom: 6px; }
     .bw-arrow.next { width: 64px; height: 48px; }
-    .bw-dl { font-size: 10px; margin-right: 2px; }
+    .bw-dl { font-size: 11px; margin-right: 2px; }
   }
   /* phones: labels at a readable size with room around them, and the rule under them as heavy as the tile frames */
   @media (max-width: 639px) {
@@ -1189,11 +1189,13 @@ a{color:inherit;text-decoration:none}
     });
   }
   // load sequence: tiles deal in -> "featured" drops in + pulses (look here first) -> the visitor pauses -> the strip nudges
+  // the page's load-in, in order: tiles deal (0-1.2s) -> logo inks in (0.9s) -> bio lines rise (1.6s) -> "featured" drops in (~2.8s) -> nudge when idle
+  var FEAT_DELAY = 1600;                                             // ms after the deal lands, so the logo and bio get their moment first
   var FEAT_MS = 2800;                                                // length of the featured animation (CSS bw-feat-in)
   var NUDGE_IDLE = 2500;                                             // ms of no mouse / scroll / keys before the nudge plays
   function introDone() {
     releaseVideos(); if (GL) GL.introDone = true;
-    setTimeout(function () { root.classList.add("bw-feat-in"); }, 150);
+    setTimeout(function () { root.classList.add("bw-feat-in"); }, FEAT_DELAY);
     if (!OPTIONS.dragHint || reduce || touched || root.getAttribute("data-layout") !== "rail" || maxScroll() < 4) return;
     // wait for featured to finish, then for the visitor to go still; any activity restarts the wait. Plays once at most.
     var idleT = 0, done = false, evs = ["pointermove", "scroll", "wheel", "keydown", "touchstart"];
@@ -1206,7 +1208,7 @@ a{color:inherit;text-decoration:none}
         onComplete: function () { gliding = false; glide = null; } });
     }
     setTimeout(function () { if (touched) return; evs.forEach(function (ev) { addEventListener(ev, arm, { capture: true, passive: true }); }); arm(); },
-      150 + (document.querySelector(".bw-feat") ? FEAT_MS : 0));
+      FEAT_DELAY + (document.querySelector(".bw-feat") ? FEAT_MS : 0));
   }
   function whenGsap(cb) {
     var n = 0; (function wait() { if (window.gsap) return cb(window.gsap); if (++n < 40) setTimeout(wait, 75); })();   // up to 3s
@@ -1600,11 +1602,24 @@ a{color:inherit;text-decoration:none}
 </svg>
 </template>
 <script>
-/* any link with data-lb opens that project's lightbox, as a click on its tile would (phone menu + the "my work" list) */
+/* the project lists (desktop "my work", phone menu) are an index of the strip: a click brings that tile into view,
+   slides the strip to it and gives it its hover zoom for a moment. The tile itself is what opens the project. */
 document.addEventListener("click", function (e) {
-  var a = e.target.closest && e.target.closest("a[data-lb]"); if (!a) return;
-  var tile = document.querySelector('.bw-tile[data-slug="' + a.getAttribute("data-lb") + '"]');
-  if (tile) { e.preventDefault(); tile.click(); }
+  var a = e.target.closest && e.target.closest("a[data-go]"); if (!a) return;
+  var tile = document.querySelector('.bw-tile[data-slug="' + a.getAttribute("data-go") + '"]'); if (!tile) return;
+  e.preventDefault();
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();     // closes the "my work" list
+  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches, track = tile.closest(".bw-track"), root = tile.closest(".bw-work");
+  var r = tile.getBoundingClientRect();
+  if (r.top < 0 || r.bottom > innerHeight) scrollTo({ top: scrollY + r.top + r.height / 2 - innerHeight / 2, behavior: reduce ? "auto" : "smooth" });
+  if (track && root && root.getAttribute("data-layout") === "rail") {
+    var x = Math.min(tile.offsetLeft, track.scrollWidth - track.clientWidth);
+    if (window.gsap && !reduce) gsap.to(track, { scrollLeft: x, duration: .9, ease: "power3.inOut", overwrite: true }); else track.scrollLeft = x;
+  }
+  setTimeout(function () {
+    tile.classList.add("bw-pick"); tile.dispatchEvent(new MouseEvent("mouseenter"));
+    setTimeout(function () { tile.classList.remove("bw-pick"); tile.dispatchEvent(new MouseEvent("mouseleave")); }, 1100);
+  }, reduce ? 0 : 750);
 });
 </script>
 <script>
@@ -1621,7 +1636,7 @@ document.addEventListener("click", function (e) {
     function seen(el, fn) { if (!el) return; var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); fn(); } }, { threshold: .3 }); io.observe(el); }
     seen(logo, function () {
       logo.style.filter = "url(#bw-ink)";
-      gs.timeline({ delay: .3, onComplete: function () { logo.style.filter = ""; } })
+      gs.timeline({ delay: .9, onComplete: function () { logo.style.filter = ""; } })   // as the tiles land
         .fromTo(logo, { opacity: 0, scale: .94, transformOrigin: "50% 60%" }, { opacity: 1, scale: 1, duration: 1.5, ease: "power2.out", clearProps: "transform,transformOrigin" }, 0)
         .fromTo(blur, { attr: { stdDeviation: 5 } }, { attr: { stdDeviation: 0 }, duration: 1.5, ease: "power2.out" }, 0)
         .fromTo(disp, { attr: { scale: 3 } }, { attr: { scale: 0 }, duration: 1.5, ease: "power2.out" }, 0);
@@ -1636,7 +1651,7 @@ document.addEventListener("click", function (e) {
       bio.querySelectorAll(".bw-wd").forEach(function (w) { if (w.offsetTop !== top) { top = w.offsetTop; lines.push([]); } lines[lines.length - 1].push(w.innerHTML); });
       bio.innerHTML = lines.map(function (l) { return '<span class="bw-ln"><span class="bw-li">' + l.join(" ") + "</span></span>"; }).join("");
       bio.style.visibility = "";
-      gs.fromTo(bio.querySelectorAll(".bw-li"), { yPercent: 110, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1.1, ease: "power3.out", stagger: .09, delay: .5,
+      gs.fromTo(bio.querySelectorAll(".bw-li"), { yPercent: 110, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1.2, ease: "power3.out", stagger: .14, delay: 1.6,
         onComplete: function () { bio.innerHTML = html; } });
     }); });
   }
@@ -1721,8 +1736,8 @@ document.addEventListener("click", function (e) {
   matchMedia("(max-width:640px)").addEventListener("change", function (m) { if (!m.matches) set(false); });
 })();
 </script>
-<script>console.info("batty.studio build 12-31 02:50 UTC")</script>
-<nav class="bw-demo" style="position:fixed;left:50%;transform:translateX(-50%);bottom:8px;z-index:60;opacity:.85;font:14px/1 Helvetica,Arial,sans-serif;background:#ddd5e9;border:1px solid #000;border-radius:99px;padding:10px 14px">test page · build 12-31 02:50 UTC · load-in: <a href="#intro=deal" onclick="return bwP('intro','deal')" style="color:#000;text-decoration:underline">deal</a> / <a href="#intro=focus" onclick="return bwP('intro','focus')" style="color:#000;text-decoration:underline">focus</a> / <a href="#intro=none" onclick="return bwP('intro','none')" style="color:#000;text-decoration:underline">none</a></nav><script>if(!/demo/.test(location.hash))document.querySelector(".bw-demo").remove();</script><script>function bwP(k,v){var h=location.hash.slice(1).split("&").filter(function(x){return x&&x.indexOf(k+"=")!==0});h.push(k+"="+v);location.hash=h.join("&");location.reload();return false}</script>
+<script>console.info("batty.studio build 12-31 03:02 UTC")</script>
+<nav class="bw-demo" style="position:fixed;left:50%;transform:translateX(-50%);bottom:8px;z-index:60;opacity:.85;font:14px/1 Helvetica,Arial,sans-serif;background:#ddd5e9;border:1px solid #000;border-radius:99px;padding:10px 14px">test page · build 12-31 03:02 UTC · load-in: <a href="#intro=deal" onclick="return bwP('intro','deal')" style="color:#000;text-decoration:underline">deal</a> / <a href="#intro=focus" onclick="return bwP('intro','focus')" style="color:#000;text-decoration:underline">focus</a> / <a href="#intro=none" onclick="return bwP('intro','none')" style="color:#000;text-decoration:underline">none</a></nav><script>if(!/demo/.test(location.hash))document.querySelector(".bw-demo").remove();</script><script>function bwP(k,v){var h=location.hash.slice(1).split("&").filter(function(x){return x&&x.indexOf(k+"=")!==0});h.push(k+"="+v);location.hash=h.join("&");location.reload();return false}</script>
 <script>
 (function () {
   var ct = document.querySelector(".contact"), A = [221, 213, 233], B = [170, 137, 220];   // #ddd5e9 → #aa89dc

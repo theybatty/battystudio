@@ -1,1 +1,1 @@
-feat: logo ink load-in, bio line-by-line reveal, zone names on hover times
+feat: project lists scroll to their tile, staggered load-in; fix: drag label, time zone type, underline, featured

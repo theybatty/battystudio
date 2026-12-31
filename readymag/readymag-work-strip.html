@@ -73,7 +73,7 @@
     transition: --hv .9s var(--bw-ease), filter .6s var(--bw-ease);
   }
   .bw-tile:hover .bw-media > img, .bw-tile:hover .bw-media > video,
-  .bw-tile:focus-visible .bw-media > img { --hv: 1.035; }
+  .bw-tile:focus-visible .bw-media > img, .bw-tile.bw-pick .bw-media > img { --hv: 1.035; }   /* bw-pick: picked from the project list */
 
   .bw-play {
     position: absolute; left: calc(var(--k, 1) * 12px); bottom: calc(var(--k, 1) * 12px); z-index: 3;
@@ -96,7 +96,7 @@
   .bw-tx { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: inherit; }
 
   /* hover: the dotted underline your Readymag links show (#d285f8, square dots, ~3.5px under the baseline) */
-  .bw-tx { --bw-dot: calc(var(--k, 1) * 1px); background-repeat: no-repeat; background-position: 0 calc(50% + .47em); background-size: 100% calc(var(--k, 1) * 1.15px);   /* dots ~.18em under the baseline, tight like the live links */
+  .bw-tx { --bw-dot: calc(var(--k, 1) * 1px); background-repeat: no-repeat; background-position: 0 calc(50% + .5em); background-size: 100% calc(var(--k, 1) * 1.15px);   /* dots ~.18em under the baseline, tight like the live links */
     background-image: repeating-linear-gradient(90deg, var(--bw-hover-line, #d285f8) 0 var(--bw-dot), transparent var(--bw-dot) calc(var(--bw-dot) * 2)); background-size: 0% calc(var(--k, 1) * 1.15px); }
   .bw-tx:hover, .bw-tile:focus-visible .bw-tx { background-size: 100% calc(var(--k, 1) * 1.15px); }   /* only on the text, as Readymag */
   @media (hover: hover) and (pointer: fine) { .bw-label .bw-g { display: none; } }   /* desktop: the balloon cursor says it; touch keeps the glyph */
@@ -178,7 +178,7 @@
   /* measured from the live widgets: icon 77x76 at x940.3 y55.6 (5.4 over the strip's top, 8.7 in from the tile's right),
      "featured" 13px weight 438 #ddd5e9, arrow 11px, sitting ~5px below the shape's centre (under its highlight) */
   .bw-feat {
-    position: absolute; top: calc(var(--k, 1) * -1.4px - 1px); right: calc(var(--k, 1) * 8.7px);   /* low enough that the strip's top line never shows through the highlight */
+    position: absolute; top: calc(var(--k, 1) * -1.4px - 2px); right: calc(var(--k, 1) * 8.7px);   /* low enough that the strip's top line never shows through the highlight */
     /* at rest it IS the hover balloon: same box, type, weight and arrow (sizes from the cursor code, same fallbacks) */
     width: var(--bw-cur, clamp(72px, calc(var(--k, 1) * 72px), 126px)); height: var(--bw-cur, clamp(72px, calc(var(--k, 1) * 72px), 126px));
     display: flex; align-items: center; justify-content: center; gap: .3em; text-align: center;
@@ -241,7 +241,7 @@
   .bw-arrow .bw-dragi { width: 100%; height: auto; overflow: visible; }
   /* "DRAG": the one UI word in caps, tracked out wide; it sits left of the arrows so it never straddles the tile divider */
   .bw-dl { position: absolute; right: 100%; top: 50%; translate: 0 -50%; margin-right: calc(var(--k, 1) * 4px); line-height: 1;
-    font-family: var(--bw-font); font-size: max(9px, calc(var(--k, 1) * 7.5px)); font-weight: 500; letter-spacing: .24em; text-transform: uppercase; white-space: nowrap; }
+    font-family: var(--bw-font); font-size: max(10px, calc(var(--k, 1) * 7.5px + 1px)); font-weight: 500; letter-spacing: .34em; text-transform: uppercase; white-space: nowrap; }
   .bw-dragi path { stroke: currentColor; stroke-width: var(--bw-line); vector-effect: non-scaling-stroke; stroke-linecap: square; stroke-linejoin: miter; transition: transform .45s var(--bw-ease); }
   .bw-arrow.next:hover .bw-dragi .l { transform: translateX(-2px); } .bw-arrow.next:hover .bw-dragi .r { transform: translateX(2px); }
   .bw-arrow:focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 50%; }
@@ -268,7 +268,7 @@
     /* touch targets: 44px (Apple's minimum), 12px clear of the frame; the drawn ring stays 32px inside */
     .bw-play { width: 44px; height: 44px; padding: 6px; left: 6px; bottom: 6px; }
     .bw-arrow.next { width: 64px; height: 48px; }
-    .bw-dl { font-size: 10px; margin-right: 2px; }
+    .bw-dl { font-size: 11px; margin-right: 2px; }
   }
   /* phones: labels at a readable size with room around them, and the rule under them as heavy as the tile frames */
   @media (max-width: 639px) {
@@ -992,11 +992,13 @@
     });
   }
   // load sequence: tiles deal in -> "featured" drops in + pulses (look here first) -> the visitor pauses -> the strip nudges
+  // the page's load-in, in order: tiles deal (0-1.2s) -> logo inks in (0.9s) -> bio lines rise (1.6s) -> "featured" drops in (~2.8s) -> nudge when idle
+  var FEAT_DELAY = 1600;                                             // ms after the deal lands, so the logo and bio get their moment first
   var FEAT_MS = 2800;                                                // length of the featured animation (CSS bw-feat-in)
   var NUDGE_IDLE = 2500;                                             // ms of no mouse / scroll / keys before the nudge plays
   function introDone() {
     releaseVideos(); if (GL) GL.introDone = true;
-    setTimeout(function () { root.classList.add("bw-feat-in"); }, 150);
+    setTimeout(function () { root.classList.add("bw-feat-in"); }, FEAT_DELAY);
     if (!OPTIONS.dragHint || reduce || touched || root.getAttribute("data-layout") !== "rail" || maxScroll() < 4) return;
     // wait for featured to finish, then for the visitor to go still; any activity restarts the wait. Plays once at most.
     var idleT = 0, done = false, evs = ["pointermove", "scroll", "wheel", "keydown", "touchstart"];
@@ -1009,7 +1011,7 @@
         onComplete: function () { gliding = false; glide = null; } });
     }
     setTimeout(function () { if (touched) return; evs.forEach(function (ev) { addEventListener(ev, arm, { capture: true, passive: true }); }); arm(); },
-      150 + (document.querySelector(".bw-feat") ? FEAT_MS : 0));
+      FEAT_DELAY + (document.querySelector(".bw-feat") ? FEAT_MS : 0));
   }
   function whenGsap(cb) {
     var n = 0; (function wait() { if (window.gsap) return cb(window.gsap); if (++n < 40) setTimeout(wait, 75); })();   // up to 3s
