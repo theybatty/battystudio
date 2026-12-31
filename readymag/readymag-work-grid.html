@@ -278,7 +278,7 @@
   }
   /* phones: labels at a readable size with room around them, and the rule under them as heavy as the tile frames */
   @media (max-width: 639px) {
-    .bw-label { font-size: 16px; line-height: 20px; font-weight: 438; padding: 0 16px 0 .8em; align-items: center; gap: 8px; }   /* centred between the frame and the rule */
+    .bw-label { font-size: 16px; line-height: 20px; font-weight: 438; padding: 0 16px; align-items: center; justify-content: flex-start; gap: 8px; }   /* left, like the bio and the CTA; centred between the frame and the rule */
     .bw-m { display: none; }                                      /* the bracketed meta: not on phones */
     .bw-label .bw-g { width: 20px; height: 20px; font-size: 13px; }    /* tap-sized cue, centred on the title */
     .bw-label .bw-g .bw-i { width: 12px; height: 12px; }               /* whole pixels: the + and arrow sit dead centre */
