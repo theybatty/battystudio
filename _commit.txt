@@ -1,0 +1,1 @@
+feat: logo ink load-in, bio line-by-line reveal, zone names on hover times

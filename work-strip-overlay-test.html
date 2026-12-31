@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head>
-<!-- build 12-31 02:31 UTC --><meta charset="utf-8"><meta name="theme-color" content="#ddd5e9"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- build 12-31 02:50 UTC --><meta charset="utf-8"><meta name="theme-color" content="#ddd5e9"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Work strip test (grid overlay)</title>
 <meta name="robots" content="noindex">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
@@ -108,13 +108,15 @@ a{color:inherit;text-decoration:none}
 @media (max-width:640px) and (prefers-reduced-motion:reduce){.mh-logo{animation:none}.mp,.mp-grp,.mp-cta,.mp-soc{transition:none}}
 
 /* ---- desktop extras: local times on the IT GLA FL mark, the time beside "Get in touch!", the mini player ---- */
-.tz{position:absolute;margin:0;pointer-events:none;opacity:0;transition:opacity .3s}
-.tz{opacity:1}
-.tz span{position:absolute;top:50%;translate:-50% -40%;font-size:calc(var(--u) * 11);line-height:1;letter-spacing:.02em;font-variant-numeric:tabular-nums;white-space:nowrap;
-  opacity:0;transition:opacity .25s,translate .35s cubic-bezier(.2,.7,.2,1)}
-.tz span:nth-child(2){transition-delay:.06s}.tz span:nth-child(3){transition-delay:.12s}
-.ltr{transition:opacity .2s}
-.tz-on .ltr{opacity:0}.tz-on .tz span{opacity:1;translate:-50% -50%}   /* the codes step aside; the times come in one after another, at the codes' size */
+/* each code is its own hover zone: hover IT and only IT turns into Italy's time (a page-coloured tile covers the code) */
+.tz{position:absolute;margin:0;pointer-events:none}
+.tz span{position:absolute;top:0;bottom:0;translate:-50% 0;display:flex;align-items:center;justify-content:center;gap:calc(var(--u) * 3);padding:0 calc(var(--u) * 3);background:var(--page);
+  pointer-events:auto;cursor:default;opacity:0;transition:opacity .25s}
+.tz span b{font-weight:400;font-size:calc(var(--u) * 10);line-height:1;letter-spacing:.02em;font-variant-numeric:tabular-nums;white-space:nowrap;
+  translate:0 calc(var(--u) * 3);transition:translate .4s cubic-bezier(.2,.7,.2,1)}
+.tz span i{font-style:normal;font-size:calc(var(--u) * 7.5);letter-spacing:.06em;opacity:.55;translate:0 calc(var(--u) * 3);transition:translate .4s .05s cubic-bezier(.2,.7,.2,1)}
+.tz span:hover{opacity:1}.tz span:hover b,.tz span:hover i{translate:0 0}
+.bw-ln{display:block;overflow:hidden;padding-bottom:.12em;margin-bottom:-.12em}.bw-li{display:block}   /* bio load-in: one mask per line */
 .ct-t{position:absolute;right:0;top:100%;margin-top:calc(var(--u) * 6);font-size:calc(var(--u) * 11);line-height:1;letter-spacing:0;font-variant-numeric:tabular-nums;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
 .contact:has(a:hover) .ct-t,.contact a:focus-visible ~ .ct-t{opacity:.7}
 /* mini player: same type size and pill as the scroll/grid switch, bottom right */
@@ -1558,6 +1560,13 @@ a{color:inherit;text-decoration:none}
   <span class="w star foot" style="--x:923.5;--b:24.8" aria-hidden="true">*</span>
   <a class="w lk foot" style="--x:946.2;--b:23.5;color:#040303" href="https://www.subvert.fm/darkcore-truth/ungated" target="_blank" rel="noopener">Subvert.fm</a>
 </main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <filter id="bw-ink" x="-15%" y="-40%" width="130%" height="180%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="7" result="n"/>
+    <feGaussianBlur in="SourceGraphic" stdDeviation="5" result="b"/>
+    <feDisplacementMap in="b" in2="n" scale="3" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feColorMatrix in="d" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 14 -5"/>
+  </filter></defs></svg>
 <template id="ico-subvert"><svg class="ico" aria-hidden="true" focusable="false" fill="currentColor" role="img" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg" fill-rule="evenodd">
   <path d="M4.19694 1.88377C5.29514 1.3128 6.70757 1.10033 8.16651 1.27736C9.62588 1.45445 11.1382 2.02167 12.4366 2.80437C12.5649 2.88166 12.6061 3.04822 12.5288 3.17639C12.4515 3.30456 12.2848 3.3458 12.1566 3.26851C10.9133 2.51903 9.47335 1.98192 8.10116 1.81542C6.72853 1.64886 5.4302 1.85352 4.44714 2.36462C4.3143 2.43369 4.15061 2.38203 4.08152 2.24925C4.01242 2.11647 4.0641 1.95284 4.19694 1.88377Z"/>
   <path d="M16.0805 7.89533C16.2244 7.85423 16.3745 7.93758 16.4156 8.0815C16.9421 9.92431 17.1142 12.0977 16.8125 13.9943C16.5115 15.887 15.7355 17.52 14.7329 18.4942C13.7458 19.5089 12.329 20.0587 10.8453 19.8869C9.36805 19.7157 7.85276 18.8327 6.69341 17.602C6.59076 17.4931 6.59592 17.3216 6.70493 17.219C6.81394 17.1164 6.98552 17.1215 7.08817 17.2305C8.18472 18.3945 9.58933 19.1957 10.9077 19.3485C12.2183 19.5003 13.4716 19.0149 14.3466 18.1138L14.3494 18.1109L14.3523 18.108C15.2503 17.2371 15.9886 15.7225 16.277 13.9092C16.5651 12.0978 16.4011 10.0044 15.8942 8.23033C15.8531 8.08642 15.9365 7.93643 16.0805 7.89533Z"/>
@@ -1598,25 +1607,66 @@ document.addEventListener("click", function (e) {
   if (tile) { e.preventDefault(); tile.click(); }
 });
 </script>
+<script>
+/* load-in for the logo and the intro text (desktop). Logo: the plume headline's GSAP blur-in (blur 20px -> 0, 1.5s, power2.out),
+   but the blur runs through a threshold, so the letters wick in with inky edges instead of focusing like a lens. The filter comes
+   off when it lands, so the logo stays crisp. Bio: the plume page's text load-in (fade + 15 design px rise, 1.4s). */
+(function () {
+  if (innerWidth <= 640 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var logo = document.querySelector(".logo .lt"), bio = document.querySelector(".bio"), u = innerWidth / 1026;
+  if (logo) logo.style.opacity = 0;
+  if (bio) bio.style.visibility = "hidden";
+  function go(gs) {
+    var f = document.getElementById("bw-ink"), blur = f && f.querySelector("feGaussianBlur"), disp = f && f.querySelector("feDisplacementMap");
+    function seen(el, fn) { if (!el) return; var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); fn(); } }, { threshold: .3 }); io.observe(el); }
+    seen(logo, function () {
+      logo.style.filter = "url(#bw-ink)";
+      gs.timeline({ delay: .3, onComplete: function () { logo.style.filter = ""; } })
+        .fromTo(logo, { opacity: 0, scale: .94, transformOrigin: "50% 60%" }, { opacity: 1, scale: 1, duration: 1.5, ease: "power2.out", clearProps: "transform,transformOrigin" }, 0)
+        .fromTo(blur, { attr: { stdDeviation: 5 } }, { attr: { stdDeviation: 0 }, duration: 1.5, ease: "power2.out" }, 0)
+        .fromTo(disp, { attr: { scale: 3 } }, { attr: { scale: 0 }, duration: 1.5, ease: "power2.out" }, 0);
+    });
+    // bio: each line rises out of its own mask, one after another; the original markup comes back when it lands
+    seen(bio, function () { (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {   // measure lines with the real font
+      var html = bio.innerHTML;
+      bio.innerHTML = html.split(/<br\s*\/?>/i).map(function (seg) {
+        return seg.trim().split(/\s+/).map(function (w) { return '<span class="bw-wd">' + w + "</span>"; }).join(" ");
+      }).join("<br>");
+      var lines = [], top = null;
+      bio.querySelectorAll(".bw-wd").forEach(function (w) { if (w.offsetTop !== top) { top = w.offsetTop; lines.push([]); } lines[lines.length - 1].push(w.innerHTML); });
+      bio.innerHTML = lines.map(function (l) { return '<span class="bw-ln"><span class="bw-li">' + l.join(" ") + "</span></span>"; }).join("");
+      bio.style.visibility = "";
+      gs.fromTo(bio.querySelectorAll(".bw-li"), { yPercent: 110, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1.1, ease: "power3.out", stagger: .09, delay: .5,
+        onComplete: function () { bio.innerHTML = html; } });
+    }); });
+  }
+  var tries = 0, w = setInterval(function () {                                   // GSAP comes from the CDN; give it a moment
+    if (window.gsap) { clearInterval(w); go(window.gsap); }
+    else if (++tries > 40) { clearInterval(w); if (logo) logo.style.opacity = ""; if (bio) bio.style.visibility = ""; }
+  }, 50);
+})();
+</script>
 <script>window.BW_TRACKS = /*TRACKS*/[{"title": "test tone a", "src": "assets/audio/test-1.mp3"}, {"title": "test tone b", "src": "assets/audio/test-2.mp3"}, {"title": "test tone c", "src": "assets/audio/test-3.mp3"}];</script>
 <script>
 /* desktop: hover the IT GLA FL mark -> the codes fade and each place's local time sits where its code was.
    Hover "Get in touch!" -> the time where you are, underneath. HOME is a placeholder until the home city is set. */
 (function () {
   var HOME = ["Europe/London", "glasgow"];
-  var Z = [["Europe/Rome", .076], ["Europe/London", .497], ["America/New_York", .927]];   // centres of IT / GLA / FL in the lettering
+  // zone, centre of the code in the lettering, code width %, locale whose short zone name reads best (CET/CEST, GMT/BST, EST/EDT)
+  var Z = [["Europe/Rome", .076, 18, "en-GB"], ["Europe/London", .497, 28, "en-GB"], ["America/New_York", .927, 18, "en-US"]];
+  function zn(z, loc) { var p = new Intl.DateTimeFormat(loc, { timeZone: z, timeZoneName: "short" }).formatToParts(new Date()).filter(function (x) { return x.type === "timeZoneName"; })[0]; return p ? p.value : ""; }
   function hm(z) { return new Intl.DateTimeFormat("en-GB", { timeZone: z, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date()); }
   var im = document.querySelector(".ltr");
   if (im) {
     var tz = document.createElement("p"); tz.className = "w tz"; tz.setAttribute("aria-hidden", "true");
     tz.style.cssText = im.getAttribute("style") + ";height:calc(var(--u) * 23.1)";
-    tz.innerHTML = Z.map(function (z) { return '<span style="left:' + (z[1] * 100) + '%"></span>'; }).join("");
+    tz.innerHTML = Z.map(function (z) { return '<span style="left:' + (z[1] * 100) + '%;min-width:' + z[2] + '%"><b></b><i></i></span>'; }).join("");
     im.after(tz);
-    var sp = tz.querySelectorAll("span"), t = 0;
-    function fill() { Z.forEach(function (z, i) { sp[i].textContent = hm(z[0]); }); }
-    im.addEventListener("mouseenter", function () { fill(); t = setInterval(fill, 15000); document.body.classList.add("tz-on"); });
-    im.addEventListener("mouseleave", function () { clearInterval(t); document.body.classList.remove("tz-on"); });
-    im.title = "";
+    tz.querySelectorAll("span").forEach(function (sp, i) {
+      var t = 0, b = sp.firstChild, n = sp.lastChild; function fill() { b.textContent = hm(Z[i][0]); n.textContent = zn(Z[i][0], Z[i][3]); }
+      sp.addEventListener("mouseenter", function () { fill(); t = setInterval(fill, 15000); });
+      sp.addEventListener("mouseleave", function () { clearInterval(t); });
+    });
   }
   var ct = document.querySelector(".contact a");
   if (ct) {
@@ -1671,8 +1721,8 @@ document.addEventListener("click", function (e) {
   matchMedia("(max-width:640px)").addEventListener("change", function (m) { if (!m.matches) set(false); });
 })();
 </script>
-<script>console.info("batty.studio build 12-31 02:31 UTC")</script>
-<nav class="bw-demo" style="position:fixed;left:50%;transform:translateX(-50%);bottom:8px;z-index:60;opacity:.85;font:14px/1 Helvetica,Arial,sans-serif;background:#ddd5e9;border:1px solid #000;border-radius:99px;padding:10px 14px">test page · build 12-31 02:31 UTC · load-in: <a href="#intro=deal" onclick="return bwP('intro','deal')" style="color:#000;text-decoration:underline">deal</a> / <a href="#intro=focus" onclick="return bwP('intro','focus')" style="color:#000;text-decoration:underline">focus</a> / <a href="#intro=none" onclick="return bwP('intro','none')" style="color:#000;text-decoration:underline">none</a></nav><script>if(!/demo/.test(location.hash))document.querySelector(".bw-demo").remove();</script><script>function bwP(k,v){var h=location.hash.slice(1).split("&").filter(function(x){return x&&x.indexOf(k+"=")!==0});h.push(k+"="+v);location.hash=h.join("&");location.reload();return false}</script>
+<script>console.info("batty.studio build 12-31 02:50 UTC")</script>
+<nav class="bw-demo" style="position:fixed;left:50%;transform:translateX(-50%);bottom:8px;z-index:60;opacity:.85;font:14px/1 Helvetica,Arial,sans-serif;background:#ddd5e9;border:1px solid #000;border-radius:99px;padding:10px 14px">test page · build 12-31 02:50 UTC · load-in: <a href="#intro=deal" onclick="return bwP('intro','deal')" style="color:#000;text-decoration:underline">deal</a> / <a href="#intro=focus" onclick="return bwP('intro','focus')" style="color:#000;text-decoration:underline">focus</a> / <a href="#intro=none" onclick="return bwP('intro','none')" style="color:#000;text-decoration:underline">none</a></nav><script>if(!/demo/.test(location.hash))document.querySelector(".bw-demo").remove();</script><script>function bwP(k,v){var h=location.hash.slice(1).split("&").filter(function(x){return x&&x.indexOf(k+"=")!==0});h.push(k+"="+v);location.hash=h.join("&");location.reload();return false}</script>
 <script>
 (function () {
   var ct = document.querySelector(".contact"), A = [221, 213, 233], B = [170, 137, 220];   // #ddd5e9 → #aa89dc
