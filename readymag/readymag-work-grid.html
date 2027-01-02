@@ -297,6 +297,7 @@
   .bw-lb.open { opacity: 1; visibility: visible; transition: opacity .45s var(--bw-ease); }
   /* cascade entrance: the real image waits underneath while the WebGL tiles fly in, then takes over */
   .bw-lb.bw-fx .bw-lb-fig img, .bw-lb.bw-fx .bw-lb-fig video { opacity: 0; animation: none; }
+  .bw-grain { position: absolute; pointer-events: none; image-rendering: pixelated; }   /* the dither's leftover dots, kept on the image */
   .bw-lbfx { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 2147483002; pointer-events: none; }
   .bw-lb-top, .bw-lb-bot {
     display: flex; align-items: baseline; justify-content: space-between; gap: 1em;
@@ -392,7 +393,7 @@
 
   /*PROJECTS_START*/
   var PROJECTS = [
-    { slug: "digital-aura", title: "digital aura", meta: "framer template", type: "case",
+    { slug: "digital-aura", title: "digital aura", meta: "framer demo", type: "case",
       href: "https://digital-aura-demo.framer.website/", newTab: true, cursor: "visit",
       thumb: ASSET + "digital-aura/thumb.jpg" },
     { slug: "batty-sound", title: "batty.sound", meta: "subvert.fm", type: "case",
@@ -406,7 +407,7 @@
     { slug: "plume", title: "plume", meta: "case study", type: "case", featured: true, cursor: "featured",   // the cursor takes over the bubble's word
       href: "/plume", thumb: ASSET + "plume/thumb-3.jpg" },
     // fx: how the lightbox opens from this tile (cascade | pixel | dissolve | fluid | mosaic | pushdown | scan | blinds | bloom | dither | hatch | bloomdither). Leave it out for the default (cascade).
-    { slug: "aspca", title: "aspca", meta: "a/b pushdown", type: "lightbox", dark: true, fx: "dither",
+    { slug: "aspca", title: "aspca", meta: "a/b pushdown", type: "lightbox", dark: true, fx: "bloomdither",
       thumb: ASSET + "aspca/thumb.jpg", images: [ ASSET + "aspca/01.jpg" ] },
     { slug: "slowly-slowly", title: "slowly slowly", meta: "brand tiles", type: "lightbox", pixel: true, fx: "pixel",   // dithered art: scale it up with hard pixels
       thumb: ASSET + "slowly-slowly/thumb.jpg", images: [ ASSET + "slowly-slowly/01.jpg" ] },
@@ -1334,7 +1335,7 @@
     var vsQ = "attribute vec2 aC; uniform vec4 uR; uniform vec2 uV; varying vec2 vU; varying vec2 vP;" +
       "void main(){ vec2 pos=uR.xy+aC*uR.zw; vU=aC; vP=pos; gl_Position=vec4(pos.x/uV.x*2.-1., 1.-pos.y/uV.y*2., 0., 1.); }";
     var fsQ = "precision highp float; uniform sampler2D uA; uniform sampler2D uB; uniform vec4 uCrop; uniform vec4 uR; uniform float uRad; uniform float uOp;" +
-      "uniform float uP; uniform float uT; uniform float uMode; uniform vec2 uK; uniform vec3 uPal[8]; uniform float uPN; uniform vec3 uTint; varying vec2 vU; varying vec2 vP;" +
+      "uniform float uP; uniform float uT; uniform float uMode; uniform vec2 uK; uniform vec3 uPal[8]; uniform float uPN; uniform vec3 uTint; uniform float uResid; uniform float uGrain; uniform float uKeep; varying vec2 vU; varying vec2 vP;" +
       "float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }" +
       "float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1.,0.)),f.x), mix(h(i+vec2(0.,1.)),h(i+1.),f.x), f.y); }" +
       "float fbm(vec2 p){ float s=0., a=.5; for(int i=0;i<4;i++){ s+=a*n(p); p*=2.03; a*=.5; } return s; }" +
@@ -1375,7 +1376,9 @@
       "     vec3 qs=mix(q,sb,.5); qs=mix(qs,vec3(dot(qs,vec3(.299,.587,.114))),.18); o=mix(qs,src,k);" +
       "     float lu=dot(sb,vec3(.299,.587,.114)); float near=smoothstep(1.3,0.,dist);" +
       "     o=mix(o,sb,g*.4)+uTint*max(lu-.25,0.)*1.4*g; o=1.-(1.-o)*(1.-uTint*g*.42*near); o=min(o,uTint+.04); }" +
-      "   col=vec4(o,1.); }" +
+      "   col=vec4(o,1.);" +
+      // grain (uResid): the same frame, but only the dots that still stand out from the finished image; they're frozen on top from then on
+      "   if(uResid>.5) col = length(o-b)>uGrain && h(floor((vP-uR.xy)/2.)+7.)<uKeep ? vec4(o,1.) : vec4(0.); }" +
       // hatch: diagonal lines like the donate button, starting as hairlines and widening until they fill, drifting along as they go
       " else { float per=9.; float d=fract(((vP.x-uR.x)+(vP.y-uR.y))/per - uT*.6); float w=clamp(uP*1.45-dist*.45,0.,1.); w=w*w*(3.-2.*w);" +
       "   float on=step(d,w*1.02); col=mix(A(u),B(u),on); col.rgb*=1.-.18*(1.-on)*step(.02,w); }" +
@@ -1389,7 +1392,7 @@
     }
     try {
       var T = prog(vsT, fsT, ["uG", "uR", "uV", "uT", "uDur", "uA", "uB", "uCrop", "uRad", "uOp"], ["aC", "aK", "aD"]);
-      var Q = prog(vsQ, fsQ, ["uR", "uV", "uA", "uB", "uCrop", "uRad", "uOp", "uP", "uT", "uMode", "uK", "uPal", "uPN", "uTint"], ["aC"]);
+      var Q = prog(vsQ, fsQ, ["uR", "uV", "uA", "uB", "uCrop", "uRad", "uOp", "uP", "uT", "uMode", "uK", "uPal", "uPN", "uTint", "uResid", "uGrain", "uKeep"], ["aC"]);
     } catch (err) { console.warn("[bw-lbfx]", err); return (FX = false); }
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     return (FX = { c: c, gl: gl, T: T, Q: Q, buf: gl.createBuffer(), tA: gl.createTexture(), tB: gl.createTexture() });
@@ -1477,15 +1480,41 @@
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, X.tA); gl.uniform1i(P.U.uA, 0);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, X.tB); gl.uniform1i(P.U.uB, 1);
       gl.uniform2f(P.U.uV, W, H); gl.uniform4f(P.U.uCrop, crop[0], crop[1], crop[2], crop[3]);
+      // grain: dither / bloomdither leave their last few dots on the image for good (project fxGrain: false turns it off)
+      // grain: dither / bloomdither freeze the dots still showing at GRAIN_AT of the way through and keep them on the image for good.
+      // GRAIN_CUT = how different from the finished image a dot must be to stay (higher = fewer); GRAIN_KEEP = the share of those that stay, picked at random so they scatter: project fxGrain: .16 sets it, fxGrain: false turns it off.
+      var gq = (location.search.match(/[?&]grain=([\d.]+)/) || [])[1];   // ?grain=.16 to try a cut-off
+      var kq = (location.search.match(/[?&]keep=([\d.]+)/) || [])[1];    // ?keep=.3 to try how many of them stay
+      var GRAIN_AT = .86, GRAIN_CUT = +(gq || (cur && typeof cur.fxGrain === "number" && cur.fxGrain) || .1), GRAIN_KEEP = +(kq || .18), frozen = null;
+      var grain = P === X.Q && /dither/.test(mode) && !(cur && cur.fxGrain === false);
+      if (P.U.uResid) { gl.uniform1f(P.U.uResid, 0); gl.uniform1f(P.U.uGrain, GRAIN_CUT); gl.uniform1f(P.U.uKeep, GRAIN_KEEP); }
+      function residue(R) {                              // this frame, dots only, copied out of the canvas and laid on top
+        gl.uniform1f(P.U.uResid, 1); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, n);
+        var g = document.createElement("canvas"); g.width = Math.round(R[2] * dpr); g.height = Math.round(R[3] * dpr);
+        g.getContext("2d").drawImage(c, R[0] * dpr, R[1] * dpr, R[2] * dpr, R[3] * dpr, 0, 0, g.width, g.height);   // same task as the draw, so the buffer is still there
+        gl.uniform1f(P.U.uResid, 0);
+        g.className = "bw-grain"; g.setAttribute("aria-hidden", "true");
+        g.style.cssText = "position:fixed;z-index:2147483003;left:" + R[0] + "px;top:" + R[1] + "px;width:" + R[2] + "px;height:" + R[3] + "px";
+        document.body.appendChild(g); return g;
+      }
+      function pinGrain(g) {                              // sits exactly over the lightbox image; goes when the image changes (render() replaces the figure)
+        var fig = $(".bw-lb-fig"), im = fig && fig.querySelector("img, video"); if (!im) return g.remove();
+        g.style.position = "absolute"; g.style.zIndex = ""; fig.appendChild(g);
+        function place() { var a = im.getBoundingClientRect(), b = fig.getBoundingClientRect();
+          g.style.left = (a.left - b.left) + "px"; g.style.top = (a.top - b.top) + "px"; g.style.width = a.width + "px"; g.style.height = a.height + "px"; }
+        place(); if (window.ResizeObserver) new ResizeObserver(place).observe(im);
+      }
       var t0 = performance.now(), ease = function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
       (function frame() {
         var t = (performance.now() - t0) / 1000, m = ease(Math.min(1, t / MOVE)), R = [0, 1, 2, 3].map(function (q) { return S[q] + (D[q] - S[q]) * m; });
         gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
         gl.uniform4f(P.U.uR, R[0], R[1], R[2], R[3]); gl.uniform1f(P.U.uT, t); gl.uniform1f(P.U.uRad, 22 * m); gl.uniform1f(P.U.uOp, 1);
         if (P.U.uP) gl.uniform1f(P.U.uP, Math.min(1, t / 1.15));
+        if (grain && !frozen && t / 1.15 >= GRAIN_AT) frozen = residue(R);
         gl.drawArrays(gl.TRIANGLES, 0, n);
         if (t < END && lb.classList.contains("open")) return requestAnimationFrame(frame);
         done();                                                                 // the real image is in place underneath: hand over
+        if (frozen) { if (lb.classList.contains("open")) pinGrain(frozen); else frozen.remove(); }
         c.style.transition = "opacity .18s"; c.style.opacity = 0;
         setTimeout(function () { if (c.parentNode) c.parentNode.removeChild(c); }, 220);
       })();
