@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head>
-<!-- build 01-02 17:13 UTC --><meta charset="utf-8"><meta name="theme-color" content="#ddd5e9"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- build 01-02 17:35 UTC --><meta charset="utf-8"><meta name="theme-color" content="#ddd5e9"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>batty.studio — work</title>
 <meta name="robots" content="noindex">
 <script>if(location.protocol==="file:")location.replace("work-strip-webgl-test.html"+location.hash)</script>
@@ -138,28 +138,33 @@ a{color:inherit;text-decoration:none}
 .bw-ln{display:block;overflow:hidden;padding-bottom:.12em;margin-bottom:-.12em}.bw-li{display:block}   /* bio load-in: one mask per line */
 .ct-t{position:absolute;right:0;top:100%;margin-top:calc(var(--u) * 6);font-size:calc(var(--u) * 11);line-height:1;letter-spacing:0;font-variant-numeric:tabular-nums;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
 .contact:has(a:hover) .ct-t,.contact a:focus-visible ~ .ct-t{opacity:.7}
-/* mini player: no container. A hairline on top is the track's progress (filled in ink as it plays), bottom right, pinned to the window */
-.pl{position:fixed;z-index:50;right:calc(var(--u) * 16);bottom:calc(var(--u) * 14);display:flex;align-items:center;gap:calc(var(--u) * 8);
-  min-width:calc(var(--u) * 218);padding-top:calc(var(--u) * 8);border-top:1px solid rgba(0,0,0,.22);
-  font-size:max(9px,calc(var(--u) * 8.5));letter-spacing:.01em;line-height:1;white-space:nowrap}
-.pl-bar{position:absolute;left:0;top:-1px;height:1px;width:0;background:var(--ink);pointer-events:none}
+/* mini player: no container. A rule on top is the track's progress (fills in ink as it plays), bottom right, pinned to the window.
+   The title is drawn in Roanoke Script at the size where its x-height matches the 11px text beside it */
+.pl{position:fixed;z-index:50;right:calc(var(--u) * 16);bottom:calc(var(--u) * 16);display:flex;align-items:center;gap:calc(var(--u) * 11);
+  min-width:calc(var(--u) * 262);padding-top:calc(var(--u) * 10);border-top:var(--plw) solid rgba(0,0,0,.28);
+  font-size:max(11px,calc(var(--u) * 11));letter-spacing:.01em;line-height:1;white-space:nowrap;--plw:max(1px,calc(var(--u) * 1.25))}
+.pl-bar{position:absolute;left:0;top:calc(var(--plw) * -1.5);height:calc(var(--plw) * 2);width:0;background:var(--ink);pointer-events:none}
 .pl button,.pl a{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
-.pl-pp{width:max(16px,calc(var(--u) * 16));height:max(16px,calc(var(--u) * 16));display:block}
-.pl-pp svg{display:block;width:100%;height:100%;overflow:visible}
+.pl .pl-pp{width:max(30px,calc(var(--u) * 30));height:max(30px,calc(var(--u) * 30));flex:none;display:flex;align-items:center;justify-content:center;
+  border:max(1.5px,calc(var(--u) * 1.6)) solid var(--ink)}
+.pl-pp svg{display:block;width:52%;height:52%}
 .pl-pp .pa{display:none}.pl.on .pl-pp .pa{display:inline}.pl.on .pl-pp .pl-i{display:none}
-.pl-t{flex:1}
+.pl-t{flex:1;display:flex;align-items:center;gap:.35em}
 .pl-k{opacity:.5}
 .pl-t b{font-weight:438}
-.pl-nx{display:flex;align-items:center;gap:.35em;opacity:.7}.pl-nx:hover,.pl-nx:focus-visible{opacity:1}
-.pl-nx svg{width:1em;height:1em;display:block}
+.pl-t .pl-scr{position:relative;display:block;width:calc(var(--u) * var(--w));height:1em}   /* takes no more height than the text */
+.pl-scr svg{position:absolute;left:0;top:50%;width:100%;height:calc(var(--u) * (var(--a) + var(--d)));overflow:visible;
+  translate:0 calc(-50% + var(--u) * ((var(--d) - var(--a)) / 2 + 3))}   /* its x-height centred on the text's (3 = half Roanoke's x-height at this size) */
+.pl-nx{display:flex;align-items:center;gap:.4em;opacity:.85}.pl-nx:hover,.pl-nx:focus-visible{opacity:1}
+.pl-nx svg{width:max(15px,calc(var(--u) * 15));height:max(15px,calc(var(--u) * 15));display:block}
 .pl-nx em{font-style:normal;order:-1;max-width:0;overflow:hidden;opacity:.7;transition:max-width .45s cubic-bezier(.2,.7,.2,1)}
 .pl-nx:hover em,.pl-nx:focus-visible em{max-width:12em}
-.pl-all{display:block;opacity:.7}.pl-all:hover{opacity:1}
-.pl-all .ico{width:max(12px,calc(var(--u) * 10.5));height:max(12px,calc(var(--u) * 10.5));display:block}
-/* tooltip: [data-tip] on anything. Ink block, page-coloured text, no arrow, no shadow. Waits .35s the first time, then shows at once
+.pl-all{display:block;opacity:.85}.pl-all:hover{opacity:1}
+.pl-all .ico{width:max(17px,calc(var(--u) * 17));height:max(17px,calc(var(--u) * 17));display:block}
+/* tooltip: [data-tip] on anything. Square ink block, small page-coloured text, no arrow, no shadow. Waits .35s the first time, then shows at once
    while you move between tips (as native tooltips do) */
 .tt{position:fixed;z-index:2147483600;left:0;top:0;pointer-events:none;background:var(--ink);color:var(--page);
-  font:450 max(10px,calc(var(--u) * 9))/1 "Inter Tight",system-ui,sans-serif;letter-spacing:.01em;padding:.55em .75em;border-radius:3px;white-space:nowrap;
+  font:500 max(9px,calc(var(--u) * 7.5))/1 "Inter Tight",system-ui,sans-serif;letter-spacing:.02em;padding:.6em .7em .55em;border-radius:0;white-space:nowrap;
   opacity:0;translate:0 3px;transition:opacity .14s,translate .14s cubic-bezier(.2,.7,.2,1)}
 .tt.on{opacity:1;translate:0 0}
 @media (max-width:640px){.tz,.ct-t,.pl{display:none}}
@@ -478,7 +483,7 @@ a{color:inherit;text-decoration:none}
 
   /* ---- cursor follower (mounted on <body>) ---- */
   .bw-cursor {
-    position: fixed; left: 0; top: 0; z-index: 2147483000; pointer-events: none;
+    position: fixed; left: 0; top: 0; z-index: 2147483500; pointer-events: none;
     width: var(--bw-cur, 104px); height: var(--bw-cur, 104px); margin: 14px 0 0 14px;   /* offset below-right: never covers the click point */
     display: flex; align-items: center; justify-content: center; gap: .3em; text-align: center; line-height: 1; white-space: nowrap;
     -webkit-font-smoothing: antialiased;
@@ -491,7 +496,8 @@ a{color:inherit;text-decoration:none}
   /* over dark parts of a tile the balloon turns lavender with black type (the page's own two colours, swapped) */
   .bw-cursor { transition: opacity .25s, transform .45s var(--bw-ease), background .3s, color .3s; }
   .bw-cursor.inv, .is-dark .bw-badge, .is-dark + .bw-featf .bw-feat { background: var(--bw-balloon-ink); color: #000; }
-  .bw-cursor .bw-i { width: .85em; height: .85em; translate: 0 var(--bw-glyph-drop, .1em); }   /* sit on the text's x-height centre, not the line box */
+  .bw-cursor .bw-i { width: .85em; height: .85em; translate: 0 var(--bw-glyph-drop, .1em); transition: rotate .45s var(--bw-ease); }   /* sit on the text's x-height centre, not the line box */
+  .bw-cursor.is-close .bw-i { rotate: 45deg; }                    /* in the lightbox "view +" turns into "close ×" */
   @media (hover: none), (pointer: coarse) {
     .bw-cursor { display: none; }
     .bw-badge { display: none; }   /* touch: no balloon on every tile (it sat on top of the bat); plume keeps its "featured" */
@@ -616,10 +622,10 @@ a{color:inherit;text-decoration:none}
 
   /*PROJECTS_START*/
   var PROJECTS = [
-    { slug: "digital-aura", title: "digital aura", meta: "framer demo", type: "case",
+    { slug: "digital-aura", title: "digital aura", meta: "framer demo", type: "case", intro: "focus", tip: "view on framer",
       href: "https://digital-aura-demo.framer.website/", newTab: true, cursor: "visit",
       thumb: ASSET + "digital-aura/thumb.jpg" },
-    { slug: "batty-sound", title: "batty.sound", meta: "subvert.fm", type: "case",
+    { slug: "batty-sound", title: "batty.sound", meta: "subvert.fm", type: "case", intro: "signal", tip: "listen on subvert",
       href: "https://www.subvert.fm/darkcore-truth/ungated", newTab: true, cursor: "listen",   // same link as "my music"
       thumb: ASSET + "batty-sound/thumb-3.jpg", video: ASSET + "batty-sound/loop-1.mp4",
       // the bat inside the tile (scrolls with it). Delete this line to keep the bat a Readymag widget.
@@ -627,7 +633,7 @@ a{color:inherit;text-decoration:none}
       // first frame = the one showing before and after hover: bat-1, the heaviest line weight
       overlay: { float: true, frames: [ ASSET + "shared/bat-1.webp", ASSET + "shared/bat-2.webp", ASSET + "shared/bat-3.webp", ASSET + "shared/bat-4.webp" ],
                  fps: 12, left: "36.04%", top: "-7.54%", width: "80.07%" } },   // 9 design px down + right: clear of "FL"
-    { slug: "plume", title: "plume", meta: "case study", type: "case", featured: true, cursor: "featured",   // the cursor takes over the bubble's word
+    { slug: "plume", title: "plume", meta: "case study", type: "case", featured: true, cursor: "featured", intro: "pearl",   // the cursor takes over the bubble's word
       href: "https://battystudio.xyz/plume", thumb: ASSET + "plume/thumb-3.jpg" },
     // fx: how the lightbox opens from this tile (cascade | pixel | dissolve | fluid | mosaic | pushdown | scan | blinds | bloom | dither | hatch | bloomdither). Leave it out for the default (cascade).
     { slug: "aspca", title: "aspca", meta: "a/b pushdown", type: "lightbox", dark: true, fx: "bloomdither",
@@ -658,7 +664,8 @@ a{color:inherit;text-decoration:none}
     overhang: 0,           // px of empty space above the strip for the bat to overhang into (raise if Readymag clips it)
     textScale: 1,          // multiply all strip text sizes (e.g. 0.9 = 10% smaller)
     // motion (needs GSAP on the page; without it everything still works, just without these)
-    intro: (location.hash.match(/intro=(\w+)/) || [])[1] || "deal",         // strip load-in, one tile at a time: "deal" | "focus" | "none"
+    intro: "fx",           // strip load-in: "fx" (each tile resolves in place through its own WebGL effect) | "deal" | "focus" | "none"
+    introFx: "dither",     // the "fx" load-in for a project without its own intro:
     lbFx: "cascade",       // lightbox entrance from a tile (WebGL): cascade | pixel | dissolve | fluid | mosaic | pushdown | scan | blinds | bloom | dither | hatch | bloomdither | "" (plain fade). ?fx=name in the address overrides it
     webgl: true,          // WebGL planes: cards bend while the strip or page moves (flat and identical at rest)
     glMotion: "ribbon-in-curve-drag",   // how they bend: "ribbon-in-curve-drag" (ribbon on load-in, then curve when dragged) | "curve" (drum) | "ribbon" (film edges curl) | "flex" (each card on its own spring)
@@ -765,7 +772,7 @@ a{color:inherit;text-decoration:none}
         (p.overlay && !p.overlay.float ? overlayHTML(p.overlay) : "") +
         badgeHTML(isCase, p.cursor, isCase && p.newTab) + "</div>";
       a.innerHTML = media +
-        '<span class="bw-label"><span class="bw-tx"><span class="bw-t">' + p.title + "</span>" +
+        '<span class="bw-label"><span class="bw-tx"' + (p.tip ? ' data-tip="' + p.tip + '"' : "") + '><span class="bw-t">' + p.title + "</span>" +
         (p.meta ? ' <span class="bw-m">(' + p.meta + ")</span>" : "") + "</span>" +
         '<span class="bw-g" aria-hidden="true">' + (isCase ? (p.newTab ? ICON.ext : ICON.right) : ICON.plus) + "</span></span>";
       a.addEventListener("pointerenter", function () {
@@ -1179,10 +1186,76 @@ a{color:inherit;text-decoration:none}
       return gs.timeline().from(tiles, { x: function (i, t) { return (x0 - t.offsetLeft) * DEAL.travel; }, rotation: function (i) { return i ? (i % 2 ? -1 : 1) * DEAL.tilt : 0; },
         opacity: 0, duration: DEAL.dur, ease: "expo.out", stagger: DEAL.stagger, clearProps: "transform,opacity,zIndex" });
     },
+    fx: function (gs, tiles) { return tileFx(gs, tiles) || INTRO.deal(gs, tiles); },   // each tile resolves in place with its own WebGL effect (project intro:)
     focus: function (gs, tiles, stagger) {            // matches your headline: blur-to-sharp, growing in from smaller
       return gs.timeline().fromTo(tiles, { opacity: 0, filter: "blur(16px)", scale: FOCUS_FROM }, { opacity: 1, filter: "blur(0px)", scale: 1, duration: 1.15, ease: "expo.out", stagger: stagger, clearProps: "filter,opacity,scale,transform" });
     }
   };
+  /* ---------- load-in "fx": each tile on screen resolves in place through its own effect ----------
+     Project intro: "focus" | "signal" | "pearl" | any lightbox effect (dither, bloomdither, fluid…); default OPTIONS.introFx.
+     Drawn on the lightbox's WebGL canvas, lent to the strip for the load-in: it covers each picture (inside its frame) and
+     starts on the tile's plain background, so nothing shows through early. At the end it fades off the real pictures. */
+  var FXI = { stagger: 0.16, dur: 1.5 };
+  function tileFx(gs, tiles) {
+    var X = fxInit(); if (!X) return null;
+    var gl = X.gl, c = X.c, P = X.Q, dpr = Math.min(2, window.devicePixelRatio || 1), k = pageScale ? pageScale() : 1;
+    var lw = Math.max(1, 1.25 * k), bg = [201, 188, 219];                                   // .bw-media background
+    var bgT = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, bgT);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([bg[0], bg[1], bg[2], 255]));
+    var items = tiles.map(function (t) {
+      var p = BY[t.getAttribute("data-slug")] || {}, it = { t: t, media: t.querySelector(".bw-media"), p: p, tex: null, pal: null,
+        mode: QMODE[p.intro] !== undefined ? p.intro : (OPTIONS.introFx || "dither") };
+      if (p.thumb) { var im = new Image(); im.onload = function () {
+        try { it.tex = gl.createTexture(); fxTex(gl, it.tex, im, t.classList.contains("is-pixel")); it.iw = im.naturalWidth; it.ih = im.naturalHeight; it.pal = fxPalette([im], p.fxPal); }
+        catch (e) { it.tex = null; } }; im.src = p.thumb; }
+      return it;
+    });
+    c.style.cssText = "position:absolute;left:0;top:0;z-index:50;pointer-events:none;opacity:1";
+    root.appendChild(c); INTRO_FX = c;
+    function size() { c.width = Math.round(root.offsetWidth * dpr); c.height = Math.round(root.offsetHeight * dpr); c.style.width = root.offsetWidth + "px"; c.style.height = root.offsetHeight + "px"; }
+    size();
+    var clock = { t: 0 };
+    function draw() {
+      if (c.parentNode !== root) return;                             // the lightbox borrowed the canvas: stop
+      if (c.width !== Math.round(root.offsetWidth * dpr)) size();
+      gl.viewport(0, 0, c.width, c.height); gl.useProgram(P.pr); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.bindBuffer(gl.ARRAY_BUFFER, X.buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 1]), gl.STATIC_DRAW);
+      for (var a = 0; a < 8; a++) gl.disableVertexAttribArray(a);
+      gl.enableVertexAttribArray(P.A.aC); gl.vertexAttribPointer(P.A.aC, 2, gl.FLOAT, false, 8, 0);
+      var RR = root.getBoundingClientRect(); gl.uniform2f(P.U.uV, RR.width, RR.height);
+      gl.uniform1f(P.U.uRad, 0); gl.uniform1f(P.U.uOp, 1); gl.uniform1f(P.U.uT, clock.t); gl.uniform1f(P.U.uResid, 0);
+      gl.uniform3f(P.U.uTint, bg[0] / 255, bg[1] / 255, bg[2] / 255); gl.uniform2f(P.U.uK, 0, 1);   // dither etc. resolve from the bottom-left corner
+      items.forEach(function (it, i) {
+        var r = it.media.getBoundingClientRect(); if (r.right < RR.left || r.left > RR.right) return;
+        var x = r.left - RR.left + lw, y = r.top - RR.top + lw, w = r.width - lw, h = r.height - 2 * lw;
+        var pr = Math.max(0, Math.min(1, (clock.t - i * FXI.stagger) / FXI.dur)), ready = !!it.tex;
+        var crop = [0, 0, 1, 1];
+        if (ready) { var ra = w / h, ri = it.iw / it.ih; crop = ri > ra ? [(1 - ra / ri) / 2, 0, ra / ri, 1] : [0, (1 - ri / ra) / 2, 1, ri / ra]; }
+        gl.uniform4f(P.U.uR, x, y, w, h); gl.uniform4f(P.U.uCrop, 0, 0, 1, 1); gl.uniform4f(P.U.uCropB, crop[0], crop[1], crop[2], crop[3]);
+        gl.uniform1f(P.U.uMode, QMODE[it.mode]); gl.uniform1f(P.U.uP, ready ? pr : 0);
+        if (it.pal) {
+          var flat = new Float32Array(24); it.pal.forEach(function (q, j) { flat.set(q.slice(0, 3), j * 3); });
+          gl.uniform3fv(P.U.uPal, flat); gl.uniform1f(P.U.uPN, it.pal.length);
+          var sat = it.pal.slice().sort(function (a, b) { return (Math.max.apply(0, b.slice(0, 3)) - Math.min.apply(0, b.slice(0, 3))) - (Math.max.apply(0, a.slice(0, 3)) - Math.min.apply(0, a.slice(0, 3))); })[0];
+          gl.uniform3f(P.U.uAcc, sat[0], sat[1], sat[2]);                               // the picture's most saturated colour (vhs fringes)
+        }
+        if (it.mode === "pearl") gl.uniform3f(P.U.uAcc, .68, .58, .88);                  // the plume page's lavender
+        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, bgT); gl.uniform1i(P.U.uA, 0);
+        gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, ready ? it.tex : bgT); gl.uniform1i(P.U.uB, 1);
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+      });
+    }
+    function cleanup() { if (c.parentNode === root) { c.removeAttribute("style"); root.removeChild(c); } INTRO_FX = null;
+      items.forEach(function (it) { if (it.tex) gl.deleteTexture(it.tex); }); gl.deleteTexture(bgT); }
+    var total = (items.length - 1) * FXI.stagger + FXI.dur;
+    draw();                                                          // covers the pictures right away, before the load-in plays
+    var tl = gs.timeline({ onInterrupt: cleanup });
+    tl.to(clock, { t: total, duration: total, ease: "none", onUpdate: draw }, 0);
+    tl.from(tiles.map(function (t) { return t.querySelector(".bw-label"); }), { opacity: 0, y: 8, duration: .9, ease: "power3.out", stagger: FXI.stagger, clearProps: "opacity,transform" }, .35);
+    tl.to(c, { opacity: 0, duration: .5, ease: "power1.inOut", onComplete: cleanup });   // long enough that the GL and the real pictures' colour handling can't "flash" (Safari)
+    return tl;
+  }
+  var INTRO_FX = null;
   function introTiles(tiles, isGrid) {
     var gs = G(), kind = isGrid ? (OPTIONS.gridIntro || OPTIONS.intro) : OPTIONS.intro;
     if (isGrid && kind === "deal") kind = "focus";          // dealing is a rail idea
@@ -1199,6 +1272,8 @@ a{color:inherit;text-decoration:none}
       gs.set(el, { transformOrigin: ox + "px " + oy + "px" });   // turn about the tile's centre, as the tile does
       tl.from(el, { x: (inView[0].offsetLeft - t.offsetLeft) * DEAL.travel, rotation: i ? (i % 2 ? -1 : 1) * DEAL.tilt : 0, opacity: 0,
         duration: DEAL.dur, ease: "power4.out", clearProps: "transform,transformOrigin,opacity" }, i * DEAL.stagger);
+    } else if (kind === "fx") {
+      tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: .7, ease: "power2.out", clearProps: "opacity" }, i * FXI.stagger + .55);
     } else if (kind === "focus") {
       tl.fromTo(el, { opacity: 0, filter: "blur(16px)", scale: FOCUS_FROM }, { opacity: 1, filter: "blur(0px)", scale: 1, duration: 1.15, ease: "expo.out", clearProps: "filter,opacity,scale,transform" }, i * (isGrid ? 0.09 : 0.14));
     }
@@ -1450,11 +1525,17 @@ a{color:inherit;text-decoration:none}
     }
     function queueRecheck() { if (!cq && c.classList.contains("on")) cq = requestAnimationFrame(recheck); }
     track.addEventListener("scroll", queueRecheck, { passive: true }); addEventListener("scroll", queueRecheck, { passive: true });
+    document.addEventListener("bw-lb", function () { requestAnimationFrame(recheck); });   // lightbox opened or closed under a still pointer
     document.addEventListener("pointermove", function (e) {
       x = e.clientX; y = e.clientY; lastPT = e.pointerType;
-      var kind = lb.classList.contains("open") ? null : kindOf(e);
+      var kind = lb.classList.contains("open") ? (e.target.closest && e.target.closest(".bw-lb-nav, .bw-lb-close, .bw-lb-top, video") ? null : "close") : kindOf(e);
       if (kind) {
         if (kind === "case") kind = "case:" + OPTIONS.caseLabel;
+        var was = c.getAttribute("data-kind");
+        if ((kind === "close" && was === "lb") || (kind === "lb" && was === "close")) {   // same balloon: the word changes, the + turns
+          c.setAttribute("data-kind", kind); c.querySelector("span").textContent = kind === "close" ? "close" : "view"; c.classList.toggle("is-close", kind === "close");
+        } else if (kind === "close" && was !== "close") { c.setAttribute("data-kind", kind); c.innerHTML = "<span>close</span>" + ICON.plus; c.classList.add("is-close"); }
+        if (kind !== "close") c.classList.remove("is-close");
         if (c.getAttribute("data-kind") !== kind) { c.setAttribute("data-kind", kind); c.innerHTML = kind.indexOf("case:") === 0 ? "<span>" + kind.slice(5) + "</span>" + ICON.right : kind.indexOf("ext:") === 0 ? "<span>" + kind.slice(4) + "</span>" + ICON.ext : "<span>view</span>" + ICON.plus; }
         if (!c.classList.contains("on")) { cx = x; cy = y; c.classList.add("on"); document.documentElement.classList.add("bw-cur-on"); }
         var tl = e.target.closest(".bw-tile");
@@ -1481,7 +1562,7 @@ a{color:inherit;text-decoration:none}
   $(".bw-lb-close").onclick = close;
   $(".bw-lb-nav.prev").onclick = function () { go(-1); };
   $(".bw-lb-nav.next").onclick = function () { go(1); };
-  lb.addEventListener("click", function (e) { if (e.target === lb || e.target.classList.contains("bw-lb-stage") || e.target.classList.contains("bw-lb-fig")) close(); });
+  lb.addEventListener("click", function (e) { if (e.target === lb || e.target.classList.contains("bw-lb-stage") || e.target.classList.contains("bw-lb-fig") || (e.target.tagName === "IMG" && e.target.closest(".bw-lb-fig"))) close(); });   // anywhere but the controls closes (the cursor says so)
   lb.addEventListener("wheel", function (e) { e.preventDefault(); }, { passive: false });
   var tx = null;
   $(".bw-lb-stage").addEventListener("pointerdown", function (e) { tx = e.clientX; });
@@ -1498,7 +1579,7 @@ a{color:inherit;text-decoration:none}
     cur = p; idx = 0; lastFocus = document.activeElement;
     $(".bw-lb-title").innerHTML = p.title + (p.meta ? " <small>(" + p.meta + ")</small>" : "");
     var fx = from && OPTIONS.lbFx && p.fx !== "none" && !reduce;      // images and videos (a video needs to be on this site's own server); fx: "none" = plain fade
-    function show() { lb.classList.add("open"); lb.setAttribute("aria-hidden", "false"); }
+    function show() { lb.classList.add("open"); lb.setAttribute("aria-hidden", "false"); document.dispatchEvent(new Event("bw-lb")); }   // the balloon turns into "close ×"
     render();
     if (fx) {                                     // the lightbox opens the moment the tiles are ready to fly (the tile stays in view until then)
       lb.classList.add("bw-fx");
@@ -1507,7 +1588,7 @@ a{color:inherit;text-decoration:none}
     setTimeout(function () { $(".bw-lb-close").focus({ preventScroll: true }); }, 30);
   }
   function close() {
-    lb.classList.remove("open"); lb.setAttribute("aria-hidden", "true");
+    lb.classList.remove("open"); lb.setAttribute("aria-hidden", "true"); document.dispatchEvent(new Event("bw-lb"));
     var v = lb.querySelector("video"); if (v) v.pause();
     if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
   }
@@ -1531,6 +1612,7 @@ a{color:inherit;text-decoration:none}
      normal fade-in, untouched. */
   var FX = null;
   var FX_MODES = ["cascade", "pixel", "dissolve", "fluid", "mosaic", "pushdown", "scan", "blinds", "bloom", "dither", "hatch", "bloomdither"];
+  var QMODE = { dissolve: 0, fluid: 1, mosaic: 2, pushdown: 3, scan: 4, blinds: 5, bloom: 6, dither: 7, hatch: 8, bloomdither: 9, focus: 10, signal: 11, pearl: 12 };
   function fxMode(p) {                                  // which effect: ?fx=name in the address (for trying them) > the project's fx > OPTIONS.lbFx
     var q = (location.search.match(/[?&]fx=([a-z]+)/) || [])[1];
     return [q, p && p.fx, OPTIONS.lbFx].filter(function (m) { return FX_MODES.indexOf(m) > -1; })[0] || "cascade";
@@ -1538,7 +1620,7 @@ a{color:inherit;text-decoration:none}
   function fxInit() {
     if (FX) return FX;
     var c = document.createElement("canvas"); c.className = "bw-lbfx"; c.setAttribute("aria-hidden", "true");
-    var gl = c.getContext("webgl", { premultipliedAlpha: true, alpha: true, antialias: true }); if (!gl) return (FX = false);
+    var gl = c.getContext("webgl", { premultipliedAlpha: true, alpha: true, antialias: true, preserveDrawingBuffer: true });   // readable after a draw: Safari needs it to copy the grain if (!gl) return (FX = false);
     var ROUND = "vec2 rd=max(abs(vP-(uR.xy+uR.zw*.5))-(uR.zw*.5-uRad),0.); if(length(rd)>uRad+.5) discard;";   // corners grow to the lightbox's 22px
     // 1. tiles: the grid flips (cascade = big tiles, pixel = tiny ones)
     var vsT = "attribute vec2 aC; attribute vec2 aK; attribute float aD;" +
@@ -1558,11 +1640,12 @@ a{color:inherit;text-decoration:none}
     var vsQ = "attribute vec2 aC; uniform vec4 uR; uniform vec2 uV; varying vec2 vU; varying vec2 vP;" +
       "void main(){ vec2 pos=uR.xy+aC*uR.zw; vU=aC; vP=pos; gl_Position=vec4(pos.x/uV.x*2.-1., 1.-pos.y/uV.y*2., 0., 1.); }";
     var fsQ = "precision highp float; uniform sampler2D uA; uniform sampler2D uB; uniform vec4 uCrop; uniform vec4 uR; uniform float uRad; uniform float uOp;" +
-      "uniform float uP; uniform float uT; uniform float uMode; uniform vec2 uK; uniform vec3 uPal[8]; uniform float uPN; uniform vec3 uTint; uniform float uResid; uniform float uGrain; uniform float uKeep; varying vec2 vU; varying vec2 vP;" +
+      "uniform float uP; uniform float uT; uniform float uMode; uniform vec2 uK; uniform vec3 uPal[8]; uniform float uPN; uniform vec3 uTint; uniform float uResid; uniform float uGrain; uniform float uKeep; uniform vec4 uCropB; uniform vec3 uAcc; varying vec2 vU; varying vec2 vP;" +
       "float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }" +
       "float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1.,0.)),f.x), mix(h(i+vec2(0.,1.)),h(i+1.),f.x), f.y); }" +
       "float fbm(vec2 p){ float s=0., a=.5; for(int i=0;i<4;i++){ s+=a*n(p); p*=2.03; a*=.5; } return s; }" +
-      "vec4 A(vec2 u){ return texture2D(uA, uCrop.xy+clamp(u,0.,1.)*uCrop.zw); } vec4 B(vec2 u){ return texture2D(uB, clamp(u,0.,1.)); }" +
+      "vec4 A(vec2 u){ return texture2D(uA, uCrop.xy+clamp(u,0.,1.)*uCrop.zw); } vec4 B(vec2 u){ return texture2D(uB, uCropB.xy+clamp(u,0.,1.)*uCropB.zw); }" +
+      "vec3 BL(vec2 u,float r,float asp){ vec3 s=vec3(0.); for(int i=0;i<12;i++){ float an=float(i)*.5236; vec2 of=vec2(cos(an),sin(an)*asp)*r; s+=B(u+of).rgb+B(u+of*.5).rgb; } return s/24.; }" +   // soft blur of the picture
       "float b2(vec2 a){ a=floor(a); return fract(a.x/2.+a.y*a.y*.75); } float b4(vec2 a){ return b2(.5*a)*.25+b2(a); } float b8(vec2 a){ return b4(.5*a)*.25+b2(a); }" +   // Bayer matrix: ordered-dither thresholds
       "void main(){ " + ROUND +
       " vec2 u=vU; float asp=uR.z/uR.w; vec2 q=vec2(u.x*asp,u.y); float dist=length(q-vec2(uK.x*asp,uK.y))/max(asp,1.); vec4 col;" +
@@ -1586,7 +1669,7 @@ a{color:inherit;text-decoration:none}
       "   vec3 c0=mix(A(u).rgb,B(u).rgb,m); float lu=dot(s,vec3(.299,.587,.114)); vec3 bl=uTint*max(lu-.3,0.)*1.5; vec3 c1=mix(c0,s,g*.8)+bl*g;" +
       "   c1=1.-(1.-c1)*(1.-uTint*g*.38*smoothstep(1.2,0.,dist)); col=vec4(min(c1,uTint+.04),1.); }" +   // glow tinted with the thumb's lightest colour (uTint), never brighter than it
       // dither: the image arrives as an ordered (Bayer) dither, few tones at first, more and more until it's the real image (like its own grain)
-      " else if(uMode<7.5 || uMode>8.5){ vec2 c=floor((vP-uR.xy)/2.); float t=b8(c); float f=clamp(uP*1.55-dist*.5,0.,1.); vec3 a=A(u).rgb, b=B(u).rgb;" +
+      " else if(uMode<7.5 || (uMode>8.5 && uMode<9.5)){ vec2 c=floor((vP-uR.xy)/2.); float t=b8(c); float f=clamp(uP*1.55-dist*.5,0.,1.); vec3 a=A(u).rgb, b=B(u).rgb;" +
       "   float sw = uMode>8.5 ? smoothstep(t-.2,t+.2,f) : step(t,f); vec3 src=mix(a,b,sw); float pn=min(uPN, floor(mix(3.,8.99,smoothstep(.15,.75,uP))));" +
       "   vec3 p1=uPal[0], p2=uPal[0]; float d1=1e9, d2=1e9;" +
       "   for(int i=0;i<8;i++){ if(float(i)>=pn) break; vec3 pc=uPal[i]; float d=dot(src-pc,src-pc); if(d<d1){ d2=d1; p2=p1; d1=d; p1=pc; } else if(d<d2){ d2=d; p2=pc; } }" +
@@ -1602,6 +1685,27 @@ a{color:inherit;text-decoration:none}
       "   col=vec4(o,1.);" +
       // grain (uResid): the same frame, but only the dots that still stand out from the finished image; they're frozen on top from then on
       "   if(uResid>.5) col = length(o-b)>uGrain && h(floor((vP-uR.xy)/2.)+7.)<uKeep ? vec4(o,1.) : vec4(0.); }" +
+      // --- strip load-ins (uA = the tile's plain background, uB = its picture, cropped like the tile) ---
+      // All three: no per-frame randomness (that reads as old, choppy video). Every move is one eased curve, e = 1 -> 0.
+      // focus (digital aura): like a lens pulling focus. The picture starts soft and slightly large, and sharpens from its
+      // subject outwards, so the edges clear last, as in the image's own progressive blur
+      " else if(uMode<10.5){ float k=1.-pow(1.-clamp(uP,0.,1.),3.); float dd=length((u-vec2(.45,.5))*vec2(asp,1.))/max(asp,1.);" +
+      "   float loc=clamp(k*1.3-dd*.5,0.,1.); float r=.05*(1.-loc)*(1.-loc); vec2 uu=.5+(u-.5)/(1.+.05*(1.-k)); vec3 c0=BL(uu,r,asp);" +
+      "   c0=mix(c0,c0*.92+.1,(1.-k)*.8); col=vec4(mix(uTint,c0,smoothstep(0.,.35,uP)),1.); }" +
+      // signal (batty.sound): a tape signal settling. Horizontal slices sit slightly out of place and slide home, the picture's
+      // own red fringes out to one side and closes up, soft scanlines fade. Each slice has one fixed offset; only e changes
+      " else if(uMode<11.5){ float k=1.-pow(1.-clamp(uP,0.,1.),3.); float a=1.-k; float sl=floor(u.y*9.+n(vec2(u.y*2.,3.))*3.);" +
+      "   float off=((h(vec2(sl,7.))-.5)*.16*a*a)+sin(uT*5.+sl)*.004*a; vec2 uu=vec2(u.x+off,u.y); float ch=.022*a;" +
+      "   vec3 b0=B(uu).rgb; float gl=dot(B(uu+vec2(ch,0.)).rgb,vec3(.299,.587,.114)); float gr=dot(B(uu-vec2(ch*.5,0.)).rgb,vec3(.299,.587,.114));" +
+      "   vec3 c0=max(b0,gl*uAcc*1.15*a); c0=max(c0,gr*uTint*a*.8); c0*=1.-.16*a*(.5+.5*sin((vP.y-uR.y)*2.1));" +
+      "   col=vec4(mix(uTint,c0,smoothstep(0.,.3,uP)),1.); }" +
+      // pearl (plume): the picture surfaces through a milky, pearly veil, as in the case study's header. Two pale copies either
+      // side close in, the veil lifts, a lavender cast and a faint thin-film sheen pass, soft focus clears
+      " else if(uMode<12.5){ float k=1.-pow(1.-clamp(uP,0.,1.),3.); float a=1.-k; vec2 uu=.5+(u-.5)/(1.+.04*a);" +
+      "   vec3 b0=BL(uu,.03*a*a,asp); float off=.035*a; float g1=dot(B(uu+vec2(off,0.)).rgb,vec3(.299,.587,.114)); float g2=dot(B(uu-vec2(off,0.)).rgb,vec3(.299,.587,.114));" +
+      "   vec3 pl=vec3(.97,.95,1.); vec3 c0=1.-(1.-b0)*(1.-pl*((1.-g1)+(1.-g2))*.25*a); c0=mix(c0,pl,.45*a*a); c0=mix(c0,c0*uAcc*1.3,.4*a);" +
+      "   float l0=dot(c0,vec3(.299,.587,.114)); vec3 ir=.5+.5*cos(6.2832*(vec3(0.,.33,.67)+l0*.8+u.x*.35+uT*.08));" +
+      "   c0=1.-(1.-c0)*(1.-mix(vec3(.92),ir,.3)*.14*sin(clamp(uP,0.,1.)*3.14159)); col=vec4(mix(uTint,c0,smoothstep(0.,.3,uP)),1.); }" +
       // hatch: diagonal lines like the donate button, starting as hairlines and widening until they fill, drifting along as they go
       " else { float per=9.; float d=fract(((vP.x-uR.x)+(vP.y-uR.y))/per - uT*.6); float w=clamp(uP*1.45-dist*.45,0.,1.); w=w*w*(3.-2.*w);" +
       "   float on=step(d,w*1.02); col=mix(A(u),B(u),on); col.rgb*=1.-.18*(1.-on)*step(.02,w); }" +
@@ -1615,7 +1719,7 @@ a{color:inherit;text-decoration:none}
     }
     try {
       var T = prog(vsT, fsT, ["uG", "uR", "uV", "uT", "uDur", "uA", "uB", "uCrop", "uRad", "uOp"], ["aC", "aK", "aD"]);
-      var Q = prog(vsQ, fsQ, ["uR", "uV", "uA", "uB", "uCrop", "uRad", "uOp", "uP", "uT", "uMode", "uK", "uPal", "uPN", "uTint", "uResid", "uGrain", "uKeep"], ["aC"]);
+      var Q = prog(vsQ, fsQ, ["uR", "uV", "uA", "uB", "uCrop", "uRad", "uOp", "uP", "uT", "uMode", "uK", "uPal", "uPN", "uTint", "uResid", "uGrain", "uKeep", "uCropB", "uAcc"], ["aC"]);
     } catch (err) { console.warn("[bw-lbfx]", err); return (FX = false); }
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     return (FX = { c: c, gl: gl, T: T, Q: Q, buf: gl.createBuffer(), tA: gl.createTexture(), tB: gl.createTexture() });
@@ -1696,8 +1800,10 @@ a{color:inherit;text-decoration:none}
           var lt = pal.slice().sort(function (a, b) { return (b[0] + b[1] + b[2]) - (a[0] + a[1] + a[2]); })[0];   // lightest = the glow colour
           gl.uniform3fv(P.U.uPal, flat); gl.uniform1f(P.U.uPN, pal.length); gl.uniform3f(P.U.uTint, lt[0], lt[1], lt[2]);
         }
-        gl.uniform1f(P.U.uMode, { dissolve: 0, fluid: 1, mosaic: 2, pushdown: 3, scan: 4, blinds: 5, bloom: 6, dither: 7, hatch: 8, bloomdither: 9 }[mode]); gl.uniform2f(P.U.uK, cx, cy); n = 6; END = mode === "blinds" ? 1.35 : /dither|bloom/.test(mode) ? 1.4 : 1.25;
+        gl.uniform4f(P.U.uCropB, 0, 0, 1, 1);
+        gl.uniform1f(P.U.uMode, QMODE[mode]); gl.uniform2f(P.U.uK, cx, cy); n = 6; END = mode === "blinds" ? 1.35 : /dither|bloom/.test(mode) ? 1.4 : 1.25;
       }
+      c.removeAttribute("style");                                   // in case the strip's load-in still had it
       c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); c.style.opacity = 1; c.style.transition = ""; document.body.appendChild(c);
       gl.viewport(0, 0, c.width, c.height);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, X.tA); gl.uniform1i(P.U.uA, 0);
@@ -1738,8 +1844,8 @@ a{color:inherit;text-decoration:none}
         if (t < END && lb.classList.contains("open")) return requestAnimationFrame(frame);
         done();                                                                 // the real image is in place underneath: hand over
         if (frozen) { if (lb.classList.contains("open")) pinGrain(frozen); else frozen.remove(); }
-        c.style.transition = "opacity .18s"; c.style.opacity = 0;
-        setTimeout(function () { if (c.parentNode) c.parentNode.removeChild(c); }, 220);
+        c.style.transition = "opacity .5s ease"; c.style.opacity = 0;             // slow enough that any colour difference between GL and the real image settles instead of flashing
+        setTimeout(function () { if (c.parentNode === document.body) c.parentNode.removeChild(c); }, 540);
       })();
     }
   }
@@ -1908,7 +2014,7 @@ window.BW_SEQ = (function () {
   var SEQ = {
     // z (default): follows the eye's Z path. Strip (top, left to right) -> bio (bottom left, quiet rise) -> logo inks in alone (bottom right,
     // where the eye comes to rest) -> featured balloon last (it drops, the strongest pull, so it goes when everything else is still)
-    z:   { deal: 0,   logo: 2.4, inkBlur: 9, inkWarp: 7, inkDur: 1.6, inkScale: .9, bio: .6, bioDur: .9, bioStag: .1, feat: 3000 },   // bio lands ~1.8s, then ~.6s of stillness before the logo
+    z:   { deal: 0,   logo: 2.4, inkBlur: 9, inkWarp: 7, inkDur: 1.6, inkScale: .9, bio: .6, bioDur: .9, bioStag: .1, feat: 2000 },   // bio lands ~1.8s, then ~.6s of stillness before the logo
     now: { deal: 0,   logo: .9, inkBlur: 5, inkWarp: 3, inkDur: 1.5, inkScale: .94, bio: 1.6, feat: 1600 },
     a:   { deal: 1.3, logo: .2, inkBlur: 9, inkWarp: 7, inkDur: 2.0, inkScale: .9,  bio: 2.1, feat: 1400 },   // logo first, alone; the page waits for it
     b:   { deal: 0,   logo: 2.0, inkBlur: 9, inkWarp: 7, inkDur: 2.0, inkScale: .9, bio: .9,  feat: 2800 }    // everything settles, then the logo inks in last
@@ -1959,7 +2065,7 @@ window.BW_SEQ = (function () {
   var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); ct.classList.add("ct-in"); } }, { threshold: .6 }); io.observe(ct);
 })();
 </script>
-<script>window.BW_TRACKS = /*TRACKS*/[{"title": "cura dura", "src": "assets/audio/cura-dura.mp3"}, {"title": "systemic", "src": "assets/audio/systemic.mp3"}];</script>
+<script>window.BW_TRACKS = /*TRACKS*/[{"title": "cura dura", "src": "assets/audio/cura-dura.mp3", "script": {"svg": "<svg viewBox=\"0 -23.43 83.26 38.49\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M6.32 -6.74Q5.99 -6.71 5.77 -6.35Q5.44 -5.86 5.31 -5.77Q4.76 -5.41 3.53 -4.57Q3.14 -4.31 2.27 -3.56Q2.11 -3.34 1.68 -2.92Q1.43 -2.69 0.84 -2.61Q0.26 -2.53 0.03 -2.3Q-0.19 -2.07 -0.19 -1.75Q-0.19 -1.33 0.26 -1.33Q0.58 -1.33 1.1 -1.56Q1.3 -1.65 1.3 -1.46Q1.3 -1.36 1.17 -0.84Q1.04 -0.32 1.04 -0.03Q1.04 0.87 2.11 0.87Q2.72 0.87 3.63 0.32Q3.82 0.06 4.34 -0.36Q4.7 -0.36 5.44 -0.52Q5.8 -0.81 6.67 -1.23Q7.06 -1.13 7.84 -1.17Q8.23 -1.3 8.73 -1.86Q9.23 -2.43 9.23 -2.85Q9.23 -3.14 8.94 -3.11Q8.78 -3.11 8.63 -2.85Q8.49 -2.59 8.36 -2.53Q8.07 -2.49 7.39 -2.33Q6.35 -2.07 6.42 -2.07Q6.32 -2.07 6.14 -2.12Q5.96 -2.17 5.83 -2.14Q5.64 -2.04 5.18 -1.88Q3.86 -1.49 3.92 -1.49Q3.5 -1.49 3.5 -1.94Q3.5 -2.11 3.66 -2.37Q3.92 -2.75 3.99 -2.85Q4.08 -3.14 4.41 -3.73Q4.6 -3.99 5.12 -4.24Q5.8 -4.6 5.9 -4.67Q5.99 -4.73 6.17 -5.02Q6.35 -5.31 6.54 -5.31Q6.77 -5.31 6.85 -4.84Q6.93 -4.37 7.13 -4.34Q7.42 -4.28 7.74 -4.49Q8.07 -4.7 8.1 -4.92Q8.16 -5.61 8.04 -6.22Q7.84 -7.16 7.26 -7Q7.13 -6.87 6.77 -6.71Q6.64 -6.74 6.32 -6.74ZM7.83 -2.4Q8.61 -2.62 10.23 -3.43Q10.72 -3.86 11.85 -4.8Q12.21 -5.15 12.58 -5.52Q12.95 -5.9 13.41 -5.9Q14.18 -5.9 14.31 -5.64Q14.41 -5.41 14.25 -4.92Q14.15 -4.63 13.87 -4.42Q13.6 -4.21 13.34 -4.02Q12.95 -3.89 12.43 -3.3Q12.47 -3.11 12.43 -2.66Q12.37 -2.46 12 -2.35Q11.62 -2.24 11.59 -2.01Q11.53 -1.49 11.79 -1.36Q11.95 -1.3 12.11 -1.49Q12.4 -1.78 12.43 -1.81Q12.76 -2.04 13.92 -2.43Q14.77 -2.72 15.15 -3.3Q15.25 -3.66 15.61 -4.41Q15.87 -4.8 16.56 -5.1Q17.26 -5.41 17.49 -5.64Q17.58 -5.73 17.68 -5.73Q17.91 -5.73 18.14 -5.39Q18.36 -5.05 18.39 -4.73Q18.43 -4.37 18.09 -4.11Q17.75 -3.86 17.44 -3.66Q17.13 -3.47 16.52 -2.98Q16.13 -2.62 15.74 -2.24Q15.35 -1.85 15.41 -1.36Q15.48 -1 15.61 -0.84Q15.74 -0.68 15.93 -0.68Q16.16 -0.68 16.63 -0.99Q17.1 -1.3 17.29 -1.36Q17.91 -1.75 19.3 -2.46Q19.53 -2.56 19.56 -2.24Q19.59 -1.94 19.43 -1.75Q19.08 -1.33 17.03 -0.52Q16.81 -0.42 15.96 0.06Q15.38 0.42 14.99 0.42Q14.7 0.42 14.44 0.26Q13.6 -0.23 13.6 -0.84Q13.6 -1.07 13.92 -1.33Q14.25 -1.59 14.25 -1.68Q14.25 -1.91 13.96 -1.91Q13.83 -1.91 13.57 -1.75Q13.31 -1.59 13.21 -1.56Q12.72 -1.39 12.16 -0.6Q11.59 0.19 11.01 0.26Q9.55 0.39 9.39 -0.13Q9.32 -0.36 9.71 -1.23Q9.81 -1.43 10.17 -1.78Q10.52 -2.14 10.55 -2.46Q10.59 -2.72 10.39 -2.72Q10.17 -2.72 9.11 -2.04Q8.06 -1.36 7.77 -1.36Q7.54 -1.36 7.57 -1.62Q7.57 -1.85 7.57 -2.04Q7.61 -2.24 7.83 -2.4ZM18.48 -2.27Q20.01 -3.47 20.17 -3.6Q20.69 -4.05 21.33 -4.8Q21.53 -5.09 21.98 -5.64Q22.18 -5.83 22.63 -6.16Q23.28 -6.61 23.34 -6.61Q23.76 -6.61 24.06 -5.9Q24.02 -5.67 24.12 -5.31Q24.19 -5.22 24.28 -5.22Q24.41 -5.22 24.69 -5.44Q24.96 -5.67 25.03 -5.7Q25.26 -5.99 25.87 -6.29Q26.32 -6.32 26.66 -5.95Q27 -5.57 26.91 -5.12Q26.84 -4.8 26.44 -4.67Q26.03 -4.54 25.61 -4.42Q25.19 -4.31 24.25 -3.89Q23.67 -3.5 23.02 -2.33Q22.6 -1.59 22.63 -1.43Q22.66 -1.26 23.13 -1.12Q23.6 -0.97 23.73 -1.04Q24.48 -1.39 24.9 -1.36Q25.45 -1.3 25.68 -1.36Q26.16 -1.49 27.13 -2.04Q27.98 -2.53 28.27 -2.53Q28.43 -2.53 28.53 -2.46Q28.62 -2.4 28.56 -2.04Q28.46 -1.72 28.33 -1.62Q28.33 -1.62 26.78 -1.1Q25.68 -0.71 24.57 -0.32Q23.31 0.06 22.24 0.06Q22.05 0.06 21.71 0.13Q21.37 0.19 21.21 0.19Q20.85 0.19 20.69 -0.06Q20.49 -0.39 20.69 -1.04Q20.78 -1.33 21.17 -1.6Q21.56 -1.88 21.63 -2.14Q21.69 -2.4 21.85 -2.92Q21.95 -3.08 22.27 -3.24Q22.6 -3.4 22.63 -3.63Q22.76 -4.41 22.31 -4.47Q22.05 -4.5 20.69 -3.05Q19.2 -1.43 18.09 -1.1Q18 -1.07 18 -1.2Q18 -1.88 18.48 -2.27ZM37.88 -2.82Q38.01 -2.82 38.01 -2.69Q38.01 -2.04 37.23 -1.43Q36.94 -1.2 36.36 -1.13Q36.2 -1.2 35.84 -1.17Q35.71 -1.1 35.66 -0.87Q35.61 -0.65 35.55 -0.55Q35.26 -0.16 34.55 -0.06Q34.06 0 33.61 0.03Q33.25 0.13 32.88 -0.13Q32.5 -0.39 32.54 -0.75Q32.6 -1.33 32.96 -2.14Q32.99 -2.24 32.88 -2.38Q32.76 -2.53 32.73 -2.43Q32.12 -1.49 31.4 -1.3Q31.18 -1.33 30.75 -1.2Q30.72 -1.04 30.53 -0.75Q30.37 -0.58 29.9 -0.55Q29.43 -0.52 29.33 -0.45Q29.23 -0.29 29.01 -0.03Q28.55 0.26 28.13 0.03Q27.68 -0.23 27.81 -0.75Q28.23 -2.2 29.52 -3.27Q30.24 -3.89 31 -4.52Q31.76 -5.15 32.34 -5.44Q32.5 -5.51 32.67 -5.51Q32.89 -5.51 33.33 -5.31Q33.77 -5.12 33.99 -5.12Q34.74 -5.12 35.06 -5.61Q35.19 -5.83 35.58 -5.8Q35.97 -5.77 36.23 -5.54Q36.75 -5.05 36.23 -4.18Q35.97 -4.02 35.49 -3.53Q35.36 -3.3 35.1 -2.82Q35.03 -2.69 34.72 -2.43Q34.42 -2.17 34.42 -1.98Q34.42 -1.91 34.45 -1.78Q34.48 -1.65 34.53 -1.52Q34.58 -1.39 34.93 -1.49Q35.1 -1.62 35.45 -1.85Q35.91 -1.98 36.78 -2.27Q36.85 -2.3 37.36 -2.59Q37.79 -2.82 37.88 -2.82ZM33.41 -3.99Q33.35 -4.08 32.86 -3.92Q32.63 -3.76 32.12 -3.43Q31.82 -3.37 31.18 -3.08Q30.92 -2.92 30.53 -2.62Q30.3 -2.56 30.01 -2.24Q29.98 -2.11 30.07 -2.11Q30.17 -2.11 30.48 -2.24Q30.79 -2.37 30.92 -2.37Q30.98 -2.37 31.14 -2.33Q31.27 -2.33 31.37 -2.33Q31.66 -2.33 31.94 -2.56Q32.21 -2.79 32.47 -2.95Q32.73 -3.11 33.02 -3.22Q33.31 -3.34 33.38 -3.63Q33.44 -3.92 33.41 -3.99ZM64.63 -16.26Q64.53 -15.45 63.82 -14.86Q63.11 -14.26 62.43 -13.67Q60.87 -11.99 58.54 -10.11Q57.57 -9.33 56.24 -8.46Q54.62 -7.35 53.94 -6.87Q53.94 -6.87 52.58 -6.06Q51.83 -5.64 51.47 -4.99Q51.38 -4.67 51.09 -3.89Q50.73 -3.53 50.31 -2.59Q50.24 -1.98 50.4 -1.85Q50.57 -1.72 50.86 -1.75Q51.18 -1.81 51.34 -1.75Q51.51 -1.62 51.99 -1.43Q52.32 -1.36 52.64 -1.62Q53.16 -2.01 53.29 -2.07Q53.77 -2.24 54.91 -2.59Q54.94 -2.59 55.36 -2.85Q55.59 -2.98 55.82 -2.92Q56.33 -2.82 56.33 -2.49Q56.33 -2.3 55.95 -2.14Q55.36 -1.85 55.33 -1.85Q54.84 -1.68 53.81 -1.13Q53.61 -0.84 53.03 -0.32Q52.9 -0.23 51.54 0.06Q51.47 0.06 50.99 0.26Q50.7 0.36 50.44 0.32Q49.47 0.19 49.01 -1.1Q48.95 -1.3 49.01 -1.72Q49.08 -2.11 48.95 -2.33Q48.69 -2.75 48.4 -2.75Q48.17 -2.75 48.01 -2.27Q47.78 -1.65 47.65 -1.49Q47.42 -1.2 46.81 -0.52Q46.74 -0.45 46.68 -0.45Q46.58 -0.45 46.37 -0.57Q46.16 -0.68 46.03 -0.65Q45.87 -0.45 45.45 -0.13Q45.12 0.03 44.77 0.03Q43.83 0.03 43.6 -0.65Q43.57 -0.78 43.57 -1.07Q43.6 -1.36 43.6 -1.43Q43.57 -1.56 43.44 -1.49Q43.31 -1.43 43.21 -1.43Q42.99 -1.43 43.02 -1.78Q43.02 -2.07 43.11 -2.27Q43.21 -2.46 43.8 -2.74Q44.38 -3.01 44.48 -3.11Q44.83 -3.43 45.64 -4.15Q46.19 -4.7 47.59 -5.64Q47.97 -5.77 48.82 -6.09Q49.01 -6.25 49.53 -6.42Q49.72 -6.45 50.02 -6.27Q50.31 -6.09 50.5 -6.09Q50.79 -6.09 51.38 -6.46Q51.96 -6.84 52.25 -7.65Q52.61 -8.72 52.83 -9.01Q53.29 -9.66 54.76 -11.19Q56.24 -12.73 57.5 -13.8Q58.38 -14.61 59.3 -15.44Q60.22 -16.26 61.32 -16.46Q61.74 -16.36 62.62 -16.52Q62.78 -16.62 62.91 -16.91Q63.04 -17.2 63.2 -17.3Q63.72 -17.63 64.08 -17.63Q64.37 -17.63 64.56 -17.43Q64.76 -17.24 64.76 -16.91Q64.69 -16.59 64.63 -16.26ZM63.36 -16.62Q63.24 -16.62 62.98 -16.17Q62.68 -15.62 62.49 -15.49Q62.13 -15.26 61.58 -15.13Q60.87 -15 60.61 -14.9Q58.73 -14.13 57.47 -13.02Q56.4 -12.05 55.1 -10.17Q54.88 -9.85 54.65 -9.72Q54.42 -9.59 54.33 -9.35Q54.23 -9.1 54.23 -8.97Q54.23 -8.75 54.45 -8.81Q54.88 -8.94 55.01 -9.1Q55.14 -9.27 55.17 -9.3Q56.56 -10.27 57.82 -11.28Q58.63 -12.09 60.61 -13.74Q60.9 -13.96 62.17 -14.42Q63.04 -14.74 63.35 -15.45Q63.66 -16.17 63.66 -16.23Q63.66 -16.62 63.36 -16.62ZM48.69 -4.67Q48.66 -4.89 48.53 -4.89Q48.3 -4.89 47.85 -4.5Q47.39 -4.11 47 -3.76Q47 -3.76 46.13 -3.24Q45.58 -2.92 45.58 -2.69Q45.58 -2.59 45.71 -2.46Q45.93 -2.24 46.29 -2.2Q46.61 -2.17 46.87 -2.41Q47.13 -2.66 47.39 -2.92Q47.81 -3.18 48.49 -3.95Q48.72 -4.41 48.69 -4.67ZM54.15 -2.4Q54.93 -2.62 56.55 -3.43Q57.04 -3.86 58.17 -4.8Q58.53 -5.15 58.9 -5.52Q59.27 -5.9 59.73 -5.9Q60.51 -5.9 60.63 -5.64Q60.73 -5.41 60.57 -4.92Q60.47 -4.63 60.2 -4.42Q59.92 -4.21 59.66 -4.02Q59.27 -3.89 58.76 -3.3Q58.79 -3.11 58.76 -2.66Q58.69 -2.46 58.32 -2.35Q57.95 -2.24 57.91 -2.01Q57.85 -1.49 58.11 -1.36Q58.27 -1.3 58.43 -1.49Q58.72 -1.78 58.76 -1.81Q59.08 -2.04 60.25 -2.43Q61.09 -2.72 61.48 -3.3Q61.57 -3.66 61.93 -4.41Q62.19 -4.8 62.89 -5.1Q63.58 -5.41 63.81 -5.64Q63.91 -5.73 64 -5.73Q64.23 -5.73 64.46 -5.39Q64.68 -5.05 64.72 -4.73Q64.75 -4.37 64.41 -4.11Q64.07 -3.86 63.76 -3.66Q63.45 -3.47 62.84 -2.98Q62.45 -2.62 62.06 -2.24Q61.67 -1.85 61.74 -1.36Q61.8 -1 61.93 -0.84Q62.06 -0.68 62.25 -0.68Q62.48 -0.68 62.95 -0.99Q63.42 -1.3 63.62 -1.36Q64.23 -1.75 65.62 -2.46Q65.85 -2.56 65.88 -2.24Q65.92 -1.94 65.75 -1.75Q65.4 -1.33 63.36 -0.52Q63.13 -0.42 62.29 0.06Q61.7 0.42 61.32 0.42Q61.02 0.42 60.76 0.26Q59.92 -0.23 59.92 -0.84Q59.92 -1.07 60.25 -1.33Q60.57 -1.59 60.57 -1.68Q60.57 -1.91 60.28 -1.91Q60.15 -1.91 59.89 -1.75Q59.63 -1.59 59.53 -1.56Q59.05 -1.39 58.48 -0.6Q57.91 0.19 57.33 0.26Q55.87 0.39 55.71 -0.13Q55.65 -0.36 56.03 -1.23Q56.13 -1.43 56.49 -1.78Q56.84 -2.14 56.88 -2.46Q56.91 -2.72 56.71 -2.72Q56.49 -2.72 55.43 -2.04Q54.38 -1.36 54.09 -1.36Q53.86 -1.36 53.9 -1.62Q53.9 -1.85 53.9 -2.04Q53.93 -2.24 54.15 -2.4ZM64.81 -2.27Q66.33 -3.47 66.49 -3.6Q67.01 -4.05 67.66 -4.8Q67.85 -5.09 68.31 -5.64Q68.5 -5.83 68.95 -6.16Q69.6 -6.61 69.67 -6.61Q70.09 -6.61 70.38 -5.9Q70.35 -5.67 70.44 -5.31Q70.51 -5.22 70.61 -5.22Q70.74 -5.22 71.01 -5.44Q71.29 -5.67 71.35 -5.7Q71.58 -5.99 72.19 -6.29Q72.65 -6.32 72.99 -5.95Q73.33 -5.57 73.23 -5.12Q73.17 -4.8 72.76 -4.67Q72.36 -4.54 71.93 -4.42Q71.51 -4.31 70.57 -3.89Q69.99 -3.5 69.34 -2.33Q68.92 -1.59 68.95 -1.43Q68.99 -1.26 69.46 -1.12Q69.93 -0.97 70.05 -1.04Q70.8 -1.39 71.22 -1.36Q71.77 -1.3 72 -1.36Q72.48 -1.49 73.46 -2.04Q74.3 -2.53 74.59 -2.53Q74.75 -2.53 74.85 -2.46Q74.95 -2.4 74.88 -2.04Q74.79 -1.72 74.66 -1.62Q74.66 -1.62 73.1 -1.1Q72 -0.71 70.9 -0.32Q69.63 0.06 68.56 0.06Q68.37 0.06 68.03 0.13Q67.69 0.19 67.53 0.19Q67.17 0.19 67.01 -0.06Q66.81 -0.39 67.01 -1.04Q67.11 -1.33 67.5 -1.6Q67.88 -1.88 67.95 -2.14Q68.01 -2.4 68.18 -2.92Q68.27 -3.08 68.6 -3.24Q68.92 -3.4 68.95 -3.63Q69.08 -4.41 68.63 -4.47Q68.37 -4.5 67.01 -3.05Q65.52 -1.43 64.42 -1.1Q64.32 -1.07 64.32 -1.2Q64.32 -1.88 64.81 -2.27ZM84.21 -2.82Q84.33 -2.82 84.33 -2.69Q84.33 -2.04 83.56 -1.43Q83.27 -1.2 82.68 -1.13Q82.52 -1.2 82.16 -1.17Q82.03 -1.1 81.99 -0.87Q81.94 -0.65 81.87 -0.55Q81.58 -0.16 80.87 -0.06Q80.38 0 79.93 0.03Q79.57 0.13 79.2 -0.13Q78.83 -0.39 78.86 -0.75Q78.92 -1.33 79.28 -2.14Q79.31 -2.24 79.2 -2.38Q79.09 -2.53 79.05 -2.43Q78.44 -1.49 77.73 -1.3Q77.5 -1.33 77.08 -1.2Q77.04 -1.04 76.85 -0.75Q76.69 -0.58 76.22 -0.55Q75.75 -0.52 75.65 -0.45Q75.55 -0.29 75.33 -0.03Q74.87 0.26 74.45 0.03Q74 -0.23 74.13 -0.75Q74.55 -2.2 75.85 -3.27Q76.56 -3.89 77.32 -4.52Q78.08 -5.15 78.66 -5.44Q78.83 -5.51 78.99 -5.51Q79.22 -5.51 79.65 -5.31Q80.09 -5.12 80.32 -5.12Q81.06 -5.12 81.39 -5.61Q81.52 -5.83 81.9 -5.8Q82.29 -5.77 82.55 -5.54Q83.07 -5.05 82.55 -4.18Q82.29 -4.02 81.81 -3.53Q81.68 -3.3 81.42 -2.82Q81.35 -2.69 81.05 -2.43Q80.74 -2.17 80.74 -1.98Q80.74 -1.91 80.77 -1.78Q80.8 -1.65 80.85 -1.52Q80.9 -1.39 81.26 -1.49Q81.42 -1.62 81.78 -1.85Q82.23 -1.98 83.1 -2.27Q83.17 -2.3 83.69 -2.59Q84.11 -2.82 84.21 -2.82ZM79.73 -3.99Q79.67 -4.08 79.18 -3.92Q78.96 -3.76 78.44 -3.43Q78.15 -3.37 77.5 -3.08Q77.24 -2.92 76.85 -2.62Q76.62 -2.56 76.33 -2.24Q76.3 -2.11 76.4 -2.11Q76.49 -2.11 76.8 -2.24Q77.11 -2.37 77.24 -2.37Q77.3 -2.37 77.47 -2.33Q77.6 -2.33 77.69 -2.33Q77.98 -2.33 78.26 -2.56Q78.54 -2.79 78.79 -2.95Q79.05 -3.11 79.35 -3.22Q79.64 -3.34 79.7 -3.63Q79.77 -3.92 79.73 -3.99Z\"/></svg>", "w": 83.26, "asc": 23.43, "desc": 15.07}}, {"title": "systemic", "src": "assets/audio/systemic.mp3", "script": {"svg": "<svg viewBox=\"0 -23.43 63.83 38.49\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M3.6 -0.1Q4.41 -0.1 4.73 -0.39Q4.92 -0.58 5.05 -1.43Q5.12 -1.91 4.67 -2.61Q4.21 -3.3 4.28 -3.76Q4.31 -3.89 4.39 -4.1Q4.47 -4.31 4.47 -4.47Q4.47 -4.73 4.31 -4.73Q4.15 -4.73 3.56 -4.21Q2.85 -3.56 2.66 -3.43Q1.62 -2.56 -0.71 -1.04Q-0.84 -0.97 -0.84 -1.17Q-0.84 -1.36 -0.76 -1.62Q-0.68 -1.88 -0.58 -1.94Q0 -2.56 1.56 -3.89Q4.05 -5.67 5.7 -6.22Q5.99 -6.35 6.61 -6.54Q7.16 -6.67 7.66 -6.45Q8.16 -6.22 8.16 -5.64Q8.16 -5.28 7.79 -4.88Q7.42 -4.47 7.06 -4.47Q6.84 -4.47 6.35 -4.71Q5.86 -4.96 5.73 -4.96Q5.57 -4.96 5.51 -4.8Q5.22 -4.05 5.38 -3.89Q5.64 -3.86 6.03 -3.69Q6.29 -3.37 6.48 -2.01Q6.48 -1.98 6.54 -1.98Q6.67 -1.98 7.34 -2.24Q8 -2.49 8.16 -2.49Q8.23 -2.49 8.23 -2.46Q8.23 -1.88 7.95 -1.67Q7.68 -1.46 7.08 -1.23Q6.48 -1 6.48 -0.97Q6.45 -0.71 6.09 -0.65Q5.64 -0.58 5.25 -0.13Q4.08 1.23 2.3 1.23Q0.91 1.23 0.91 0.03Q0.91 -0.23 0.97 -0.55Q1.17 -1.3 1.78 -1.3Q2.49 -1.3 2.49 -0.94Q2.49 -0.91 2.46 -0.79Q2.43 -0.68 2.43 -0.62Q2.43 -0.42 2.79 -0.26Q3.14 -0.1 3.6 -0.1ZM11.79 -5.9Q12.08 -5.86 12.14 -5.83Q12.34 -5.77 12.47 -5.51Q12.6 -5.28 12.34 -4.76Q12.3 -4.7 11.85 -4.24Q11.72 -4.11 11.4 -3.79Q11.2 -3.4 10.68 -2.56Q10.59 -2.43 10.1 -2.17Q9.74 -1.98 9.71 -1.68Q9.68 -1.39 9.78 -1.18Q9.87 -0.97 10.04 -0.97Q10.26 -0.97 10.68 -1.3Q11.33 -1.85 11.4 -1.88Q12.47 -2.56 13.53 -4.54Q13.53 -4.7 13.6 -5.05Q13.86 -5.64 14.44 -5.64Q15.28 -5.64 15.41 -4.8Q15.45 -4.54 14.83 -3.76Q14.64 -3.5 14.18 -3.24Q13.73 -2.98 13.53 -2.79Q12.89 -2.14 12.89 -2.11Q12.63 -1.78 12.63 -1.23Q12.63 -0.94 12.79 -0.94Q13.02 -0.94 13.86 -1.77Q14.7 -2.59 14.96 -2.66Q15.54 -2.79 15.54 -2.4Q15.54 -2.3 15.48 -2.2Q15.25 -1.78 14.02 -1.13Q12.6 -0.42 12.04 0.19Q11.62 0.65 11.36 1.07Q11.1 1.49 10.49 2.46Q10.42 2.56 9.65 3.4Q9.13 3.92 9.06 4.47Q9.1 4.83 9 5.57Q8.84 6.06 8.16 7.06Q7.38 8.2 5.24 9.98Q3.65 11.31 0.38 13.09Q-0.01 13.28 -1.08 14.29Q-1.92 15.07 -2.41 15.07Q-2.89 15.07 -3.2 14.63Q-3.51 14.19 -3.51 13.71Q-3.51 13.25 -2.92 11.66Q-2.5 10.53 -1.17 9.75Q0.83 8.65 1.22 8.29Q1.94 7.65 3.3 6.06Q4.43 4.73 5.5 3.95Q6.02 3.56 6.99 3.08Q7.96 2.59 8.59 2.12Q9.23 1.65 9.92 1.12Q10.62 0.58 10.68 0.06Q10.75 -0.49 10.62 -0.52Q10.33 -0.55 9.06 0.16Q8.38 0.55 8.09 0.06Q8.03 -0.06 8.09 -0.52Q8.16 -0.91 8.48 -1.3Q8.97 -1.88 9.06 -2.01Q8.58 -1.85 8.12 -1.68Q7.05 -1.2 6.96 -1.26Q6.76 -1.43 6.76 -1.62Q6.76 -2.14 7.31 -2.3Q8.32 -2.49 9.19 -3.3Q9.45 -3.4 10 -3.79Q10.23 -4.24 10.59 -4.89Q10.85 -5.25 11.12 -5.59Q11.4 -5.93 11.79 -5.9ZM-1.56 12.57Q-1.5 12.96 -1.21 12.96Q-0.88 12.96 -0.04 12.28Q1.06 11.37 1.35 11.21Q2.78 10.4 4.2 9.2Q4.95 8.62 5.68 8Q6.41 7.39 6.93 6.61Q7.15 6.06 7.77 4.86Q8.06 4.54 8.42 3.63Q8.51 3.08 8.42 2.92Q8.35 2.79 8.22 2.79Q8.09 2.79 7.74 3.18Q7.35 3.69 7.18 3.82Q5.01 5.44 3.43 7.19Q3 7.87 1.81 9.2Q1.45 9.49 0.82 9.74Q0.19 9.98 -0.17 10.25Q-0.53 10.53 -0.9 10.82Q-1.27 11.11 -1.43 11.53Q-1.66 12.12 -1.56 12.57ZM17.84 -0.1Q18.65 -0.1 18.97 -0.39Q19.16 -0.58 19.29 -1.43Q19.36 -1.91 18.9 -2.61Q18.45 -3.3 18.52 -3.76Q18.55 -3.89 18.63 -4.1Q18.71 -4.31 18.71 -4.47Q18.71 -4.73 18.55 -4.73Q18.39 -4.73 17.8 -4.21Q17.09 -3.56 16.9 -3.43Q15.86 -2.56 13.53 -1.04Q13.4 -0.97 13.4 -1.17Q13.4 -1.36 13.48 -1.62Q13.56 -1.88 13.66 -1.94Q14.24 -2.56 15.79 -3.89Q18.29 -5.67 19.94 -6.22Q20.23 -6.35 20.85 -6.54Q21.4 -6.67 21.9 -6.45Q22.4 -6.22 22.4 -5.64Q22.4 -5.28 22.03 -4.88Q21.66 -4.47 21.3 -4.47Q21.08 -4.47 20.59 -4.71Q20.1 -4.96 19.97 -4.96Q19.81 -4.96 19.75 -4.8Q19.46 -4.05 19.62 -3.89Q19.88 -3.86 20.27 -3.69Q20.52 -3.37 20.72 -2.01Q20.72 -1.98 20.78 -1.98Q20.91 -1.98 21.58 -2.24Q22.24 -2.49 22.4 -2.49Q22.47 -2.49 22.47 -2.46Q22.47 -1.88 22.19 -1.67Q21.92 -1.46 21.32 -1.23Q20.72 -1 20.72 -0.97Q20.69 -0.71 20.33 -0.65Q19.88 -0.58 19.49 -0.13Q18.32 1.23 16.54 1.23Q15.15 1.23 15.15 0.03Q15.15 -0.23 15.21 -0.55Q15.41 -1.3 16.02 -1.3Q16.73 -1.3 16.73 -0.94Q16.73 -0.91 16.7 -0.79Q16.67 -0.68 16.67 -0.62Q16.67 -0.42 17.03 -0.26Q17.38 -0.1 17.84 -0.1ZM23.56 -5.57Q23.3 -5.54 23.21 -5.22Q23.14 -4.89 23.3 -4.67Q23.5 -4.67 23.82 -4.47Q23.95 -4.34 23.95 -4.15Q23.98 -3.82 23.77 -3.55Q23.56 -3.27 22.85 -2.72Q22.36 -2.59 21.75 -2.4Q21 -2.24 21.36 -1.36Q21.39 -1.3 21.93 -1.52Q22.46 -1.75 22.46 -1.68Q22.46 -1.04 22.46 -1.04Q22.43 -0.84 22.2 -0.55Q21.97 -0.26 21.97 -0.1Q21.97 0.26 22.35 0.53Q22.72 0.81 23.08 0.81Q23.98 0.81 25.18 -0.26Q25.54 -0.58 25.93 -0.66Q26.32 -0.75 26.67 -0.84Q27.29 -0.87 28.75 -1.36Q29.75 -1.91 29.75 -2.27Q29.75 -2.43 29.56 -2.61Q29.36 -2.79 29.2 -2.79Q29.07 -2.79 28.81 -2.56Q28.55 -2.33 28.42 -2.27Q27.87 -2.17 26.61 -1.88Q26.25 -1.78 25.65 -1.34Q25.05 -0.91 24.66 -0.91Q23.76 -0.91 23.76 -1.62Q23.76 -1.94 24.02 -2.4Q24.21 -2.72 24.79 -3.08Q25.57 -3.53 25.83 -3.76Q25.89 -3.82 26.06 -4.54Q26.12 -4.96 26.93 -4.86Q29.04 -4.57 29.2 -4.99Q29.56 -5.83 29.01 -6.16Q28.78 -6.29 28.16 -6.12Q27.42 -5.93 27.29 -5.93Q26.96 -5.93 27 -6.22Q27.03 -6.58 27.51 -6.71Q28.2 -6.93 28.36 -7.06Q28.88 -7.42 29.43 -7.78Q29.98 -8.13 29.98 -8.68Q29.98 -8.88 29.91 -9.07Q29.72 -9.95 29.23 -9.95Q28.91 -9.95 28.42 -9.59Q27.74 -9.1 27.64 -9.01Q27.55 -8.91 27.32 -8.55Q27.29 -8.2 27 -7.52Q26.87 -7.35 26.54 -7.24Q26.22 -7.13 26.09 -7Q26.02 -6.71 25.7 -6.16Q25.38 -5.73 24.78 -5.67Q24.18 -5.61 23.56 -5.57ZM36.45 -4.63Q36.42 -4.02 35.61 -3.63Q35.35 -3.6 34.73 -3.47Q34.47 -3.43 33.89 -3.24Q33.66 -3.08 33.11 -2.82Q32.88 -2.79 32.51 -2.98Q32.14 -3.18 31.91 -3.08Q31.75 -2.92 31.33 -2.56Q31.2 -2.46 30.49 -2.2Q30.03 -2.01 30.07 -1.65Q30.1 -1.3 30.42 -1.07Q30.65 -0.91 31.56 -1.04Q31.88 -1.2 32.66 -1.43Q32.92 -1.46 33.5 -1.54Q34.08 -1.62 34.57 -1.78Q34.93 -1.98 35.77 -2.33Q36.35 -2.56 36.51 -2.56Q36.61 -2.56 36.58 -2.2Q36.55 -1.68 36.11 -1.41Q35.67 -1.13 35.25 -0.87Q34.96 -0.62 34.18 -0.29Q33.99 -0.32 33.53 -0.32Q33.37 -0.16 32.92 0.1Q32.69 0.06 32.17 0.06Q31.91 0.06 31.52 0.21Q31.14 0.36 30.88 0.36Q30.71 0.36 30.45 0.28Q30.2 0.19 30.03 0.19Q29.87 0.19 29.61 0.32Q29.35 0.45 29.22 0.45Q28.77 0.45 28.58 -0.19Q28.51 -0.36 28.66 -0.6Q28.8 -0.84 28.8 -0.97Q28.8 -1.1 28.66 -1.3Q28.51 -1.49 28.38 -1.43Q28.09 -1.23 28.06 -1.68Q28.02 -2.11 28.28 -2.28Q28.54 -2.46 28.96 -2.72Q29.32 -3.21 30.39 -3.95Q30.45 -3.99 30.62 -4.02Q30.91 -4.15 31.26 -4.57Q31.3 -4.7 31.49 -4.89Q31.69 -4.89 32.07 -4.96Q32.17 -5.18 32.5 -5.61Q32.69 -5.73 32.98 -5.67Q33.4 -5.57 33.53 -5.61Q33.86 -5.64 34.34 -5.99Q34.83 -6.35 35.09 -6.35Q35.22 -6.35 35.38 -6.29Q35.67 -6.16 36.03 -5.57Q36.48 -4.89 36.45 -4.63ZM35.12 -5.15Q35.12 -5.22 34.99 -5.33Q34.86 -5.44 34.83 -5.49Q34.8 -5.54 34.73 -5.54Q34.54 -5.54 33.86 -5.02Q33.05 -4.44 33.11 -4.28Q33.14 -4.24 33.18 -4.24Q33.31 -4.24 33.66 -4.44Q34.15 -4.73 34.31 -4.8Q34.7 -4.86 35.12 -5.15ZM37.44 -3.76Q37.67 -3.95 38.58 -5.15Q39.19 -5.96 39.71 -5.96Q39.94 -5.96 40.17 -5.83Q40.88 -5.48 40.88 -5.18Q40.88 -4.99 40.46 -4.86Q40.04 -4.73 40.1 -4.54Q40.23 -4.08 40.81 -4.08Q41.07 -4.08 41.43 -4.37Q41.95 -4.8 42.09 -4.88Q42.24 -4.96 42.66 -5.48Q42.99 -5.83 43.34 -5.83Q43.57 -5.83 43.84 -5.61Q44.12 -5.38 44.31 -5.38Q44.54 -5.38 44.82 -5.72Q45.09 -6.06 45.35 -6.03Q46.26 -5.96 46.26 -4.99Q46.26 -4.83 46.19 -4.65Q46.13 -4.47 45.74 -4.36Q45.35 -4.24 45.35 -4.02Q45.35 -3.82 45.46 -3.61Q45.58 -3.4 45.67 -3.4Q45.84 -3.4 46.21 -4.05Q46.58 -4.7 46.84 -4.86Q48.14 -5.7 49.24 -5.7Q49.3 -5.7 49.82 -5.73Q50.15 -5.77 50.36 -5.7Q50.57 -5.64 50.73 -5.44Q50.89 -5.25 50.89 -5.02Q50.89 -4.76 50.21 -3.69Q50.02 -3.37 49.53 -3.05Q49.04 -2.72 48.85 -2.46Q48.46 -2.07 48.1 -1.68Q47.65 -1.2 47.65 -0.97Q47.65 -0.68 48.1 -0.68Q48.3 -0.68 48.56 -0.84Q48.95 -1.07 49.04 -1.1Q49.5 -1.3 50.19 -1.8Q50.89 -2.3 51.51 -2.53Q51.86 -2.66 51.86 -2.3Q51.86 -2.01 51.72 -1.77Q51.57 -1.52 50.02 -0.78Q48.23 0.1 47.04 0.26Q46.23 0.36 45.87 -0.06Q45.74 -0.23 45.74 -0.39Q45.74 -0.55 45.95 -0.96Q46.16 -1.36 46.19 -1.68Q46.23 -2.14 46.87 -2.43Q47.68 -2.75 47.88 -3.05Q48.46 -3.95 48.46 -4.02Q48.46 -4.54 47.81 -4.67Q47.42 -4.73 47.16 -4.28Q46.78 -3.56 46.65 -3.43Q46.19 -3.01 45.19 -2.61Q44.18 -2.2 43.73 -1.68Q43.5 -1.43 43.24 -0.68Q43.05 -0.1 42.63 0.13Q41.85 0.52 41.11 0.52Q40.3 0.52 40.3 -0.06Q40.3 -0.45 40.75 -0.68Q41.49 -1.07 41.59 -1.17Q42.4 -1.91 42.95 -2.72Q43.21 -3.05 43.44 -3.37Q43.67 -3.69 43.73 -4.08Q43.83 -4.63 43.73 -4.67Q43.57 -4.73 43.44 -4.73Q43.11 -4.73 42.79 -4.24Q42.3 -3.56 42.18 -3.43Q41.62 -2.85 40.3 -1.62Q39.81 -1.04 39.28 -0.44Q38.74 0.16 38.09 0.26Q37.06 0.42 37.12 0.42Q36.51 0.42 36.51 -0.1Q36.51 -0.36 36.99 -0.62Q37.61 -0.94 37.77 -1.1Q39.52 -3.05 39.39 -3.5Q39.36 -3.66 39.03 -3.73Q38.74 -3.76 38.61 -3.63Q36.34 -1.36 35.57 -1.36Q35.4 -1.36 35.5 -1.68Q35.57 -1.98 35.78 -2.24Q35.99 -2.49 37.44 -3.76ZM51.01 -2.24Q51.6 -2.98 52.11 -2.98Q52.18 -2.98 52.29 -2.95Q52.41 -2.92 52.47 -2.92Q52.7 -2.92 52.89 -3.19Q53.09 -3.47 53.22 -3.53Q53.57 -3.56 54.28 -3.89Q54.54 -4.08 54.62 -4.62Q54.71 -5.15 54.93 -5.28Q55.68 -5.7 55.81 -5.7Q55.94 -5.7 56.03 -5.67Q56.13 -5.64 56.2 -5.57Q56.26 -5.51 56.29 -5.48Q56.58 -5.57 57.04 -5.41Q57.2 -5.25 57.07 -4.8Q57.04 -4.63 56.71 -4.24Q56.52 -3.92 55.87 -3.4Q55.61 -3.37 55.09 -3.21Q54.8 -3.05 54.54 -2.75Q54.12 -2.24 54.09 -2.2Q54.06 -2.17 53.6 -1.88Q53.31 -1.72 53.38 -1.49Q53.47 -1.13 53.7 -1.13Q53.8 -1.13 54.01 -1.33Q54.22 -1.52 54.32 -1.56Q54.74 -1.78 55.76 -2.19Q56.78 -2.59 56.84 -2.59Q57.36 -2.59 57.36 -2.37Q57.36 -2.24 56.78 -1.72Q56.78 -1.72 55.87 -1.3Q55.48 -1.13 54.67 -0.65Q54.48 -0.52 54.09 0.06Q53.8 0.52 53.41 0.58Q52.96 0.65 52.76 0.58Q52.31 0.39 52.24 0.13Q52.28 -0.03 52.28 -0.29Q52.21 -0.39 52.03 -0.4Q51.85 -0.42 51.79 -0.49Q51.66 -0.68 51.82 -1.15Q51.98 -1.62 51.98 -1.68Q51.95 -1.81 51.89 -1.81Q51.76 -1.81 51.4 -1.57Q51.04 -1.33 50.91 -1.33Q50.79 -1.33 50.75 -1.43Q50.62 -1.75 51.01 -2.24ZM56.68 -6.84Q56.71 -7.16 56.97 -7.87Q57.27 -8.33 58.11 -8.78Q58.85 -9.17 58.85 -9.17Q58.98 -9.17 59.08 -9.1Q59.14 -8.88 59.44 -8.59Q59.5 -8.59 59.6 -8.62Q59.7 -8.65 59.73 -8.62Q59.82 -8.59 59.82 -8.55Q59.82 -8.46 59.55 -8.21Q59.27 -7.97 59.21 -7.87Q59.11 -7.61 58.72 -7.23Q58.53 -7.23 58.11 -7.19Q57.91 -7.16 57.65 -6.8Q57.39 -6.45 57.14 -6.51Q56.62 -6.64 56.68 -6.84ZM62.25 -6.74Q61.92 -6.71 61.7 -6.35Q61.37 -5.86 61.24 -5.77Q60.69 -5.41 59.46 -4.57Q59.07 -4.31 58.2 -3.56Q58.03 -3.34 57.61 -2.92Q57.35 -2.69 56.77 -2.61Q56.19 -2.53 55.96 -2.3Q55.73 -2.07 55.73 -1.75Q55.73 -1.33 56.19 -1.33Q56.51 -1.33 57.03 -1.56Q57.22 -1.65 57.22 -1.46Q57.22 -1.36 57.09 -0.84Q56.97 -0.32 56.97 -0.03Q56.97 0.87 58.03 0.87Q58.65 0.87 59.56 0.32Q59.75 0.06 60.27 -0.36Q60.63 -0.36 61.37 -0.52Q61.73 -0.81 62.6 -1.23Q62.99 -1.13 63.77 -1.17Q64.16 -1.3 64.66 -1.86Q65.16 -2.43 65.16 -2.85Q65.16 -3.14 64.87 -3.11Q64.71 -3.11 64.56 -2.85Q64.42 -2.59 64.29 -2.53Q64 -2.49 63.32 -2.33Q62.28 -2.07 62.34 -2.07Q62.25 -2.07 62.07 -2.12Q61.89 -2.17 61.76 -2.14Q61.57 -2.04 61.11 -1.88Q59.78 -1.49 59.85 -1.49Q59.43 -1.49 59.43 -1.94Q59.43 -2.11 59.59 -2.37Q59.85 -2.75 59.91 -2.85Q60.01 -3.14 60.33 -3.73Q60.53 -3.99 61.05 -4.24Q61.73 -4.6 61.83 -4.67Q61.92 -4.73 62.1 -5.02Q62.28 -5.31 62.47 -5.31Q62.7 -5.31 62.78 -4.84Q62.86 -4.37 63.06 -4.34Q63.35 -4.28 63.67 -4.49Q64 -4.7 64.03 -4.92Q64.09 -5.61 63.96 -6.22Q63.77 -7.16 63.19 -7Q63.06 -6.87 62.7 -6.71Q62.57 -6.74 62.25 -6.74Z\"/></svg>", "w": 63.83, "asc": 23.43, "desc": 15.07}}];</script>
 <script>
 /* desktop: hover the IT GLA FL mark -> the codes fade and each place's local time sits where its code was.
    Hover "Get in touch!" -> the time where you are, underneath. HOME is a placeholder until the home city is set. */
@@ -2013,17 +2119,19 @@ window.BW_SEQ = (function () {
   var T = window.BW_TRACKS || []; if (!T.length) return;
   var i = 0, au = new Audio(); au.preload = "none";
   var el = document.createElement("div"); el.className = "pl"; el.setAttribute("role", "region"); el.setAttribute("aria-label", "music player");
-  el.innerHTML = '<button type="button" class="pl-pp" aria-label="play"><svg viewBox="0 0 56 56" fill="none" aria-hidden="true">' +   // the tiles' play button, path for path
-    '<path class="pl-i" d="M21 34.7V21.3c0-2.33 2.54-3.77 4.54-2.57l11.17 6.7c1.94 1.17 1.94 3.98 0 5.15l-11.17 6.7c-2 1.2-4.54-.24-4.54-2.57Z" fill="currentColor" stroke="currentColor" stroke-width="2"/>' +
-    '<path class="pa" d="M23 20v16M33 20v16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' +
+  el.innerHTML = '<button type="button" class="pl-pp" aria-label="play"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">' +   // one icon set: 16 grid, filled, same corner radius
+    '<path class="pl-i" d="M5.2 3.6v8.8a.8.8 0 0 0 1.22.68l7.04-4.4a.8.8 0 0 0 0-1.36L6.42 2.92A.8.8 0 0 0 5.2 3.6Z"/><g class="pa"><rect x="4" y="3" width="2.8" height="10" rx=".7"/><rect x="9.2" y="3" width="2.8" height="10" rx=".7"/></g>' +
     '</svg></button><i class="pl-bar" aria-hidden="true"></i>' +
     '<span class="pl-t"><span class="pl-k">my music:</span> <b></b></span>' +
-    (T.length > 1 ? '<button type="button" class="pl-nx"><em></em><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4.2v7.6c0 .55.6.88 1.06.58l5.6-3.8a.7.7 0 0 0 0-1.16l-5.6-3.8C4.6 3.32 4 3.65 4 4.2Z" fill="currentColor"/><path d="M12.5 4v8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>' : '') +
+    (T.length > 1 ? '<button type="button" class="pl-nx"><em></em><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2.8 3.9v8.2a.8.8 0 0 0 1.22.68l6.08-4.1a.8.8 0 0 0 0-1.36L4.02 3.22a.8.8 0 0 0-1.22.68Z"/><rect x="11.2" y="3" width="2.4" height="10" rx=".7"/></svg></button>' : '') +
     '<a class="pl-all" href="https://www.subvert.fm/darkcore-truth/ungated" target="_blank" rel="noopener" aria-label="all tracks on subvert" data-tip="all tracks on subvert">' + document.getElementById("ico-subvert").innerHTML + '</a>';
   document.body.appendChild(el);
   var pp = el.querySelector(".pl-pp"), bar = el.querySelector(".pl-bar"), nx = el.querySelector(".pl-nx");
   function show() {
-    el.querySelector(".pl-t b").textContent = T[i].title;
+    var b = el.querySelector(".pl-t b"), sc = T[i].script;
+    if (sc) { b.innerHTML = sc.svg + '<span class="vh">' + T[i].title + "</span>"; b.className = "pl-scr";   // the title in Roanoke (outlined at build time)
+      b.style.setProperty("--w", sc.w); b.style.setProperty("--a", sc.asc); b.style.setProperty("--d", sc.desc); }
+    else { b.textContent = T[i].title; b.className = ""; }
     if (nx) { var n = T[(i + 1) % T.length]; nx.querySelector("em").textContent = n.title; nx.setAttribute("aria-label", "next: " + n.title); }
   }
   function load(k, play) { i = (k + T.length) % T.length; au.src = T[i].src; au.load(); show(); bar.style.width = 0; if (play) au.play().catch(function () {}); }   // load(): Safari ignores play() right after a src change without it
@@ -2062,8 +2170,8 @@ window.BW_SEQ = (function () {
   matchMedia("(max-width:640px)").addEventListener("change", function (m) { if (!m.matches) set(false); });
 })();
 </script>
-<script>console.info("batty.studio build 01-02 17:13 UTC")</script>
-<nav class="bw-demo" style="position:fixed;left:50%;transform:translateX(-50%);bottom:8px;z-index:60;opacity:.85;font:14px/1 Helvetica,Arial,sans-serif;background:#ddd5e9;border:1px solid #000;border-radius:99px;padding:10px 14px">test page · build 01-02 17:13 UTC · load-in: <a href="#intro=deal" onclick="return bwP('intro','deal')" style="color:#000;text-decoration:underline">deal</a> / <a href="#intro=focus" onclick="return bwP('intro','focus')" style="color:#000;text-decoration:underline">focus</a> / <a href="#intro=none" onclick="return bwP('intro','none')" style="color:#000;text-decoration:underline">none</a></nav><script>if(!/demo/.test(location.hash))document.querySelector(".bw-demo").remove();</script><script>function bwP(k,v){var h=location.hash.slice(1).split("&").filter(function(x){return x&&x.indexOf(k+"=")!==0});h.push(k+"="+v);location.hash=h.join("&");location.reload();return false}</script>
+<script>console.info("batty.studio build 01-02 17:35 UTC")</script>
+<nav class="bw-demo" style="position:fixed;left:50%;transform:translateX(-50%);bottom:8px;z-index:60;opacity:.85;font:14px/1 Helvetica,Arial,sans-serif;background:#ddd5e9;border:1px solid #000;border-radius:99px;padding:10px 14px">test page · build 01-02 17:35 UTC · load-in: <a href="#intro=deal" onclick="return bwP('intro','deal')" style="color:#000;text-decoration:underline">deal</a> / <a href="#intro=focus" onclick="return bwP('intro','focus')" style="color:#000;text-decoration:underline">focus</a> / <a href="#intro=none" onclick="return bwP('intro','none')" style="color:#000;text-decoration:underline">none</a></nav><script>if(!/demo/.test(location.hash))document.querySelector(".bw-demo").remove();</script><script>function bwP(k,v){var h=location.hash.slice(1).split("&").filter(function(x){return x&&x.indexOf(k+"=")!==0});h.push(k+"="+v);location.hash=h.join("&");location.reload();return false}</script>
 <script>
 (function () {
   var ct = document.querySelector(".contact"), A = [221, 213, 233], B = [170, 137, 220];   // #ddd5e9 → #aa89dc
