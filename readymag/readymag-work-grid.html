@@ -1001,19 +1001,19 @@
       tl.eventCallback("onComplete", introDone);              // the video starts on its poster, then plays once it has landed
       tl.pause(0);                                                   // hidden until the strip scrolls into view
       var io = new IntersectionObserver(function (ents) {
-        if (ents.some(function (e) { return e.isIntersecting; })) { io.disconnect(); tl.play(0); }
+        if (ents.some(function (e) { return e.isIntersecting; })) { io.disconnect(); var dd = +((window.BW_SEQ || {}).deal) || 0; dd ? gs.delayedCall(dd, function () { tl.play(0); }) : tl.play(0); }
       }, { threshold: 0.25 });
       io.observe(root);
     });
   }
   // load sequence: tiles deal in -> "featured" drops in + pulses (look here first) -> the visitor pauses -> the strip nudges
   // the page's load-in, in order: tiles deal (0-1.2s) -> logo inks in (0.9s) -> bio lines rise (1.6s) -> "featured" drops in (~2.8s) -> nudge when idle
-  var FEAT_DELAY = 1600;                                             // ms after the deal lands, so the logo and bio get their moment first
+  function featDelay() { return +((window.BW_SEQ || {}).feat) || 1600; }   // read late: the page's timing (BW_SEQ) may be set after this script                                             // ms after the deal lands, so the logo and bio get their moment first
   var FEAT_MS = 2800;                                                // length of the featured animation (CSS bw-feat-in)
   var NUDGE_IDLE = 2500;                                             // ms of no mouse / scroll / keys before the nudge plays
   function introDone() {
     releaseVideos(); if (GL) GL.introDone = true;
-    setTimeout(function () { root.classList.add("bw-feat-in"); }, FEAT_DELAY);
+    setTimeout(function () { root.classList.add("bw-feat-in"); }, featDelay());
     if (!OPTIONS.dragHint || reduce || touched || root.getAttribute("data-layout") !== "rail" || maxScroll() < 4) return;
     // wait for featured to finish, then for the visitor to go still; any activity restarts the wait. Plays once at most.
     var idleT = 0, done = false, evs = ["pointermove", "scroll", "wheel", "keydown", "touchstart"];
@@ -1026,7 +1026,7 @@
         onComplete: function () { gliding = false; glide = null; } });
     }
     setTimeout(function () { if (touched) return; evs.forEach(function (ev) { addEventListener(ev, arm, { capture: true, passive: true }); }); arm(); },
-      FEAT_DELAY + (document.querySelector(".bw-feat") ? FEAT_MS : 0));
+      featDelay() + (document.querySelector(".bw-feat") ? FEAT_MS : 0));
   }
   function whenGsap(cb) {
     var n = 0; (function wait() { if (window.gsap) return cb(window.gsap); if (++n < 40) setTimeout(wait, 75); })();   // up to 3s
@@ -1363,16 +1363,18 @@
       "   c1=1.-(1.-c1)*(1.-uTint*g*.38*smoothstep(1.2,0.,dist)); col=vec4(min(c1,uTint+.04),1.); }" +   // glow tinted with the thumb's lightest colour (uTint), never brighter than it
       // dither: the image arrives as an ordered (Bayer) dither, few tones at first, more and more until it's the real image (like its own grain)
       " else if(uMode<7.5 || uMode>8.5){ vec2 c=floor((vP-uR.xy)/2.); float t=b8(c); float f=clamp(uP*1.55-dist*.5,0.,1.); vec3 a=A(u).rgb, b=B(u).rgb;" +
-      "   vec3 src=step(t,f)>.5 ? b : a; float pn=min(uPN, floor(mix(3.,8.99,smoothstep(.15,.75,uP))));" +
+      "   float sw = uMode>8.5 ? smoothstep(t-.2,t+.2,f) : step(t,f); vec3 src=mix(a,b,sw); float pn=min(uPN, floor(mix(3.,8.99,smoothstep(.15,.75,uP))));" +
       "   vec3 p1=uPal[0], p2=uPal[0]; float d1=1e9, d2=1e9;" +
       "   for(int i=0;i<8;i++){ if(float(i)>=pn) break; vec3 pc=uPal[i]; float d=dot(src-pc,src-pc); if(d<d1){ d2=d1; p2=p1; d1=d; p1=pc; } else if(d<d2){ d2=d; p2=pc; } }" +
       "   vec3 e=p2-p1; float tt=clamp(dot(src-p1,e)/max(dot(e,e),1e-5),0.,1.); vec3 q = t<tt ? p2 : p1; float k=smoothstep(.75,1.,uP);" +   // dither between the two nearest colours of the image's own palette
       "   vec3 o=mix(q,src,k);" +
       // bloom into dither (fx: "bloomdither"): the same print, under a glow in the thumb's light tone that swells from the click and clears first
-      "   if(uMode>8.5){ float g=sin(clamp(uP*1.35,0.,1.)*3.14159); float r=.04*g; vec3 sb=vec3(0.);" +
-      "     for(int i=0;i<12;i++){ float an=float(i)*.5236; vec2 of=vec2(cos(an),sin(an)*asp)*r; sb+=mix(A(u+of).rgb,B(u+of).rgb,step(t,f)); } sb/=12.;" +
+      "   if(uMode>8.5){ float g=sin(clamp(uP*1.35,0.,1.)*3.14159); float r=.008+.035*g; vec3 sb=vec3(0.);" +
+      "     for(int i=0;i<12;i++){ float an=float(i)*.5236; vec2 of=vec2(cos(an),sin(an)*asp)*r; sb+=mix(A(u+of).rgb,B(u+of).rgb,sw); } sb/=12.;" +
+      // the print is softened: each dot is pulled halfway to the (blurred) image under it and slightly muted, so the pattern sits in the picture
+      "     vec3 qs=mix(q,sb,.5); qs=mix(qs,vec3(dot(qs,vec3(.299,.587,.114))),.18); o=mix(qs,src,k);" +
       "     float lu=dot(sb,vec3(.299,.587,.114)); float near=smoothstep(1.3,0.,dist);" +
-      "     o=mix(o,sb,g*.5)+uTint*max(lu-.22,0.)*1.9*g; o=1.-(1.-o)*(1.-uTint*g*.55*near); o=min(o,uTint+.04); }" +
+      "     o=mix(o,sb,g*.4)+uTint*max(lu-.25,0.)*1.4*g; o=1.-(1.-o)*(1.-uTint*g*.42*near); o=min(o,uTint+.04); }" +
       "   col=vec4(o,1.); }" +
       // hatch: diagonal lines like the donate button, starting as hairlines and widening until they fill, drifting along as they go
       " else { float per=9.; float d=fract(((vP.x-uR.x)+(vP.y-uR.y))/per - uT*.6); float w=clamp(uP*1.45-dist*.45,0.,1.); w=w*w*(3.-2.*w);" +
